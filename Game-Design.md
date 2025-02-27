@@ -18,7 +18,9 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 * Open source, community-based, competitive 
 
 ### Game Mechanics 
-* Game flow 
+* Game flow  
+![Scene flow](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/sumobot.png) 
+Splash -> Main Menu -> Game Mode -> Turn Mode -> Control Mode -> Gameplay 
 * Rules 
 * Actions 
 * Game State 
