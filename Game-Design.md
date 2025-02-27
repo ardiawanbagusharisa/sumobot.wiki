@@ -17,20 +17,21 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 * Learning course and template provided 
 * Open source, community-based, competitive 
 
-[TBD]
 ### Game Mechanics 
-- Game flow 
-- Rules 
-- Actions 
-- Game State 
-- Market 
-- Game features 
-- Other mechancis 
+* Game flow 
+* Rules 
+* Actions 
+* Game State 
+* Market 
+* Game features 
+* Other mechancis 
 
 ### Visual & Sound 
-- Screens 
-- Visual styles
-- SFX
+* Screens 
+* Visual styles
+* SFX
 
 ### Tools 
-
+* Engine: Unity & VS Studio  
+* Visual: Aseprite, Inkscape
+* Sound: Bfxr 
