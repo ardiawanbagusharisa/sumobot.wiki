@@ -3,8 +3,9 @@
 
 ${\textsf{\color{lightgreen}Green}}$
 
-| Task | Subtask | Status | Month 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 
+| Task | Subtask | Status | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | | | | | | | |
 | **1. Requirement & Planning** | **1.1 Game Design** | Todo | | | | | | | | | | | | |
 | | **1.2 Technical Design** | Todo | | | | | | | | | | | | |
 | | a. Architecture | Todo | | | | | | | | | | | | |
@@ -20,26 +21,43 @@ ${\textsf{\color{lightgreen}Green}}$
 | | a. Learn basic Git | | | | | | | | | | | | | |
 | | b. Clone & Create Local | | | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
+| **3. UI & Control Interfaces** | **3.1 Basic Control** | | | | | | | | | | | | | |
+| | a. Core UI Buttons | | | | | | | | | | | | | |
+| | b. Gameplay UI Buttons | | | | | | | | | | | | | |
+| | **3.2 Live Code Feature** | | | | | | | | | | | | | |
+| | a. Live Code UI | | | | | | | | | | | | | |
+| | b. Live Code Interface & Integration | | | | | | | | | | | | | |
+| | **3.2 AI Script Feature** | | | | | | | | | | | | | |
+| | a. Script Editor UI | | | | | | | | | | | | | |
+| | b. Script Editor Interface & Integration | TBD| | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
+| **4. PCG Module: <br/> Arena/Environment Generation** | **4.1 Arena Generator Module** | | | | | | | | | | | | | |
+| | a. Define Arena Structure Layout | | | | | | | | | | | | | |
+| | b. Define Rules and Parameters | | | | | | | | | | | | | |
+| | c. Embed with Pacing Concept | | | | | | | | | | | | | |
+| | d. Main Arena Generation | | | | | | | | | | | | | |
+| | e. Crowds Generation | | | | | | | | | | | | | |
+| | **4.2 Benchmarking** | | | | | | | | | | | | | |
+| | a. Implement 2nd method | TBD | | | | | | | | | | | | |
+| | b. Implement 3rd method | TBD | | | | | | | | | | | | |
+| | c. Compare and Analyse | TBD | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
+| **5. PCG Module: <br/> Avatar Customisation & Dialog** | **4.1 Avatar Generator Module** | | | | | | | | | | | | | |
+| | a. Define Avatar & Dialog Structure | | | | | | | | | | | | | |
+| | b. Define Rules and Parameters | | | | | | | | | | | | | |
+| | c. Embed with Pacing Concept | | | | | | | | | | | | | |
+| | d. Avatar Generation | | | | | | | | | | | | | |
+| | e. Dialog Generation | | | | | | | | | | | | | |
+| | **3.2 Benchmarking** | | | | | | | | | | | | | |
+| | a. Implement 2nd method | TBD | | | | | | | | | | | | |
+| | b. Implement 3rd method | TBD | | | | | | | | | | | | |
+| | c. Compare and Analyse | TBD | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
 
-
-Months 2–3: Core Gameplay & Physics Implementation
-Develop basic Sumobot mechanics (movement, pushing, collisions) in Unity
-Build the circular arena with physics simulations
-Set up project repository and development environment
-
-Months 3–4: UI & Control Interfaces
-Implement UI buttons for basic controls
-Develop live code interface and AI script editor (prototypes)
-Integrate UI with core gameplay
-Months 4–5: PCG Module – Arena/Environment Generation
-Design and implement procedural generation for arena layouts
-Establish rules/parameters for consistent, replayable environments
-Months 5–6: PCG Module – Avatar Customization & Dialog
-Develop a module for player avatar skins and dialog
-Ensure visual coherence and integration with pacing
 Months 6–7: PCG Module – Visual Effects (FX)
 Create dynamic FX modules for damage, smoke, etc.
 Test and adjust effects for seamless integration
+
 Months 7–8: PCG Module – Inventory & Item Fusion
 Implement systems for item mixing/fusion impacting visual and gameplay stats
 Define and test fusion rules and pacing influence
