@@ -5,7 +5,7 @@ Sumobot is a 2D, top-down sumo robot battle intended to encourage player to lear
 So, now you have read what Sumobot is about. Here is the game design you need to understand before contributing. 
 1. [Game Design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Game-Design).
 2. Technical Design (TBD). 
-3. [Roadmap & Timeline](https://github.com/ardiawanbagusharisa/sumobot/wiki/Roadmap). 
+3. [Roadmap & Timeline](https://github.com/ardiawanbagusharisa/sumobot/wiki/Roadmap-&-Timeline). 
 
 ---
 
