@@ -112,10 +112,47 @@ Notes:
 | | b. Make Appointment | | | | | | | | | | | | | |
 | | c. Pitch! | | | | | | | | | | | | | |
 
+---
 
 ## Research Roadmap 
 
-Notes: 
-* This research roadmap is highly subject to change. 
+*Notes: This research roadmap is highly subject to change. 
 
-#### Research 1: 
+### Research 1: Improving Dynamic Pacing-based Challenge in Sumobot
+* **Months 1-4:***
+  * Literature Review & Conceptual Framework: Deep dive into dynamic difficulty and pacing models.
+  * Define Metrics: Operationalize “threat” and “tempo” with clear definitions and baseline metrics.
+  * Initial Prototype: Develop basic AI modules in Unity that adjust pacing based on these metrics.
+  * Core Gameplay Integration: Implement various game modes (PvP, PvAI, AIvAI) with dynamic pacing features.
+  * Preliminary Playtesting: Run initial tests with small user groups and log pacing data.
+* **Months 5-7:**
+  * Iterative Refinement: Adjust AI algorithms based on playtest feedback; refine pacing metrics.
+  * Controlled Experiments: Design experiments to compare traditional static challenges versus dynamic pacing.
+* **Months 7-9:**
+  * Data Analysis & Validation: Analyze user feedback and gameplay data statistically.
+  * Manuscript Preparation: Write, peer-review, and prepare the paper for submission.
+
+### Research 2: PCG Experimentation to Enhance Replayability
+* **Months 1-6:**
+  * Literature Review & Design: Investigate PCG techniques for avatars, environments, FX, and inventory fusion.
+  * System Design: Draft the architecture for procedural modules and player-driven item hybridization.
+  * Development Phase I: Implement initial procedural modules in Unity (avatar skins, dialog, arena layouts, FX).
+  * Prototype Item Fusion: Develop a basic system for mixing inventory items that affect gameplay pacing.
+  * Integration & Playtesting: Integrate the PCG modules into Sumobot; conduct user studies to measure replayability and pacing changes.
+  * Iterative Tuning: Adjust systems based on user data and qualitative feedback.
+* **Months 7-9:**
+  * Final Data Analysis: Compare replayability metrics (e.g., session lengths, repeat play rates) with and without PCG interventions.
+  * Paper Drafting: Compile findings, draft the manuscript, and prepare for journal submission.
+
+### Research 3: Strategy Modelling in Sumobot
+* **Months 1-4:**
+  * Literature Review & Methodology: Review research on strategy modeling, action trees, and real-time pacing analysis.
+  * Define Data Collection Protocols: Set up robust logging of in-game actions and pacing metrics.
+  * Data Collection: Record extensive gameplay data across different modes and control schemes.
+  * Initial Analysis: Start analyzing the relationship between individual actions and pacing changes.
+* **Months 4-6:**
+  * Model Development: Use pattern recognition and machine learning techniques to derive action trees and identify branching points (using the 0.25 threshold as a hypothesis to test).
+  * Visualization Tools: Develop graphs and visualization tools to represent the evolving strategy.
+* **Months 7-9:**
+  * Validation & Refinement: Validate the strategy models through simulation and predictive testing.
+  * Manuscript Preparation: Finalize analysis, document results, and draft the paper for submission.
