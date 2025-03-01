@@ -26,7 +26,7 @@ Splash -> Main Menu -> Game Mode -> Turn Mode -> Control Mode -> Gameplay
 * Game State 
 * Market 
 * Game features 
-* Other mechancis 
+* Other mechanics 
 
 ## Visual & Sound 
 * Screens 
