@@ -116,7 +116,7 @@ Notes:
 
 ## Research Roadmap 
 
-Sumobot research more detailed document is [here](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Sumobot.pdf). 
+Sumobot research more detailed document is [here](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Sumobot.pdf).  
 Sumobot brief slide is [here](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Research%20Ideas.pdf).
 
 *Notes: This research roadmap is highly subject to change. 
