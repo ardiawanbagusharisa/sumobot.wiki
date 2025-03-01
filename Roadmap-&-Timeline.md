@@ -111,3 +111,11 @@ Notes:
 | | a. List Potential Funder (Investor/ Publisher/ Grant) | | | | | | | | | | | | | |
 | | b. Make Appointment | | | | | | | | | | | | | |
 | | c. Pitch! | | | | | | | | | | | | | |
+
+
+## Research Roadmap 
+
+Notes: 
+* This research roadmap is highly subject to change. 
+
+#### Research 1: 
