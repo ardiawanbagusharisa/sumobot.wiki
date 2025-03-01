@@ -1,7 +1,8 @@
 ## Timeline for Sumobot Development
-*This document focus on core game development, excluding the AI/ML and PCG modules development. 
 
-${\textsf{\color{lightgreen}Green}}$
+Notes: 
+* This document focus on core game development, excluding the AI/ML and PCG modules development. 
+* Possible status of a task: Todo, Doing, Done, Pending, TBD, Dropped. 
 
 | Task | Subtask | Status | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,6 +31,9 @@ ${\textsf{\color{lightgreen}Green}}$
 | | **3.2 AI Script Feature** | | | | | | | | | | | | | |
 | | a. Script Editor UI | | | | | | | | | | | | | |
 | | b. Script Editor Interface & Integration | TBD| | | | | | | | | | | | |
+| | c. AI Script Template | TBD| | | | | | | | | | | | |
+| | d. New Language Interpreter | TBD| | | | | | | | | | | | |
+| | **3.3 Analyse Impact to Pacing** | TBD | | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
 | **4. PCG Module: <br/> Arena/Environment Generation** | **4.1 Arena Generator Module** | | | | | | | | | | | | | |
 | | a. Define Arena Structure Layout | | | | | | | | | | | | | |
@@ -37,44 +41,73 @@ ${\textsf{\color{lightgreen}Green}}$
 | | c. Embed with Pacing Concept | | | | | | | | | | | | | |
 | | d. Main Arena Generation | | | | | | | | | | | | | |
 | | e. Crowds Generation | | | | | | | | | | | | | |
+| | f. Analyse Impact to Pacing | TBD | | | | | | | | | | | | |
 | | **4.2 Benchmarking** | | | | | | | | | | | | | |
 | | a. Implement 2nd method | TBD | | | | | | | | | | | | |
 | | b. Implement 3rd method | TBD | | | | | | | | | | | | |
 | | c. Compare and Analyse | TBD | | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
-| **5. PCG Module: <br/> Avatar Customisation & Dialog** | **4.1 Avatar Generator Module** | | | | | | | | | | | | | |
+| **5. PCG Module: <br/> Avatar Customisation & Dialog** | **5.1 Avatar Generator Module** | | | | | | | | | | | | | |
 | | a. Define Avatar & Dialog Structure | | | | | | | | | | | | | |
 | | b. Define Rules and Parameters | | | | | | | | | | | | | |
 | | c. Embed with Pacing Concept | | | | | | | | | | | | | |
 | | d. Avatar Generation | | | | | | | | | | | | | |
 | | e. Dialog Generation | | | | | | | | | | | | | |
-| | **3.2 Benchmarking** | | | | | | | | | | | | | |
+| | f. Analyse Item's Impact to Pacing | TBD | | | | | | | | | | | | |
+| | **5.2 Benchmarking** | | | | | | | | | | | | | |
 | | a. Implement 2nd method | TBD | | | | | | | | | | | | |
 | | b. Implement 3rd method | TBD | | | | | | | | | | | | |
 | | c. Compare and Analyse | TBD | | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
-
-Months 6–7: PCG Module – Visual Effects (FX)
-Create dynamic FX modules for damage, smoke, etc.
-Test and adjust effects for seamless integration
-
-Months 7–8: PCG Module – Inventory & Item Fusion
-Implement systems for item mixing/fusion impacting visual and gameplay stats
-Define and test fusion rules and pacing influence
-Months 8–9: Networking Module Implementation
-Develop networking layer for multiplayer modes (PvP, PvAI, AIvAI)
-Integrate server communication, lobby systems, and game state synchronization
-Conduct initial network tests
-Months 9–10: Integration & System Testing
-Integrate core gameplay, PCG modules, UI, and networking systems
-Perform integration testing to ensure module interaction
-Adjust based on preliminary test results
-Months 10–11: Bug Fixing & Iterative Refinement
-Comprehensive debugging across gameplay, PCG, and networking features
-Refine PCG rules for consistency and network reliability
-Collect internal playtest feedback and make adjustments
-Month 12: Final Polish & Deployment
-Optimize performance across modules and finalize visual polish
-Prepare final build and conduct final system testing
-Document the development process and update project materials
- 
+| **6. PCG Module: <br/> Visual Effects (FX)** | **6.1 Dynamic Visual Effect** | | | | | | | | | | | | | |
+| | a. Define Damage and Smoke FX Structure | | | | | | | | | | | | | |
+| | b. Define Rules and Parameters | | | | | | | | | | | | | |
+| | c. Embed with Pacing Concept | | | | | | | | | | | | | |
+| | d. Damage FX Generation | | | | | | | | | | | | | |
+| | e. Smoke FX Generation | | | | | | | | | | | | | |
+| | f. Analyse Item's Impact to Pacing | TBD | | | | | | | | | | | | |
+| | **6.2 Benchmarking** | | | | | | | | | | | | | |
+| | a. Implement 2nd method | TBD | | | | | | | | | | | | |
+| | b. Implement 3rd method | TBD | | | | | | | | | | | | |
+| | c. Compare and Analyse | TBD | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | | 
+| **7. PCG Module: <br/> Inventory, Item Fusion, Market** | **7.1 Inventory System & Item** | | | | | | | | | | | | | |
+| | a. Define Inventory & Item Structure | | | | | | | | | | | | | |
+| | b. Implementation | | | | | | | | | | | | | |
+| | **7.2 Item Fusion** | | | | | | | | | | | | | |
+| | a. Define Rules and Parameters | | | | | | | | | | | | | |
+| | b. Embed with Pacing Concept | | | | | | | | | | | | | |
+| | **7.3 Market** | | | | | | | | | | | | | |
+| | a. Define Market Structure | | | | | | | | | | | | | |
+| | b. Economy Design | | | | | | | | | | | | | |
+| | **7.4 Analyse Impact** | TBD | | | | | | | | | | | | |
+| | a. Stats to Gameplay/ Pacing | | | | | | | | | | | | | |
+| | b. Visuals to Gameplay/ Pacing | | | | | | | | | | | | | |
+| | **7.5 Benchmarking** | | | | | | | | | | | | | |
+| | a. Implement 2nd method | TBD | | | | | | | | | | | | |
+| | b. Implement 3rd method | TBD | | | | | | | | | | | | |
+| | c. Compare and Analyse | TBD | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | | 
+| **8. Networking Module** | **8.1 Basic Networking** | | | | | | | | | | | | | |
+| | a. Learn Basic Networking | | | | | | | | | | | | | |
+| | b. Define Data Structure | | | | | | | | | | | | | |
+| | **8.2 Implement Service Prototype (PvP, PvAI, AIvAI)** | | | | | | | | | | | | | |
+| | a. Communication Method, Lobby System, States Sync | | | | | | | | | | | | | |
+| | b. Local Alternative? | | | | | | | | | | | | | |
+| | c. Test | | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
+| **9. Testing** | **9.1 Alpha Testing** | | | | | | | | | | | | | |
+| | a. Integration Testing | | | | | | | | | | | | | |
+| | b. Bug Fixing | | | | | | | | | | | | | |
+| | **9.2 Beta Testing** | | | | | | | | | | | | | |
+| | a. Public Testing | | | | | | | | | | | | | |
+| | b. Final System Testing | | | | | | | | | | | | | |
+| **10. Final Polish & Deployment** | **10.1 Optimization** | | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
+| **11. Documentation** | **11.1 Update Documentation** | | | | | | | | | | | | | |
+| | **11.2 Update Learning Resource** | | | | | | | | | | | | | |
+| | | | | | | | | | | | | | | |
+| **12. Pitching**| **12.1 Pitch!** | | | | | | | | | | | | | |
+| | a. List Potential Funder (Investor/ Publisher/ Grant) | | | | | | | | | | | | | |
+| | b. Make Appointment | | | | | | | | | | | | | |
+| | c. Pitch! | | | | | | | | | | | | | |
