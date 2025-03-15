@@ -67,7 +67,13 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     This scene shows the after battle stats. Put the winner highlighted and the defeated robot slightly on the side. There is a back button to  direct the player to the previous menu/ main menu. 
     <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/11%20post-battle.png" width="500" title="Splash" alt="Splash"/> 
 
-* Rules 
+* Rules  
+  * Battle Rules  
+    * Rounds: 
+    * Timer: 
+    * Win-lose Condition: 
+    * 
+  * Item Fusion Rules: TBD 
 * Actions 
 * Game State 
 * Market 
