@@ -18,9 +18,51 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 * Open source, community-based, competitive 
 
 ## Game Mechanics 
-* Game flow  
+* Game flow \
+  The main flow of the game: `Splash` -> `Main Menu` -> `Game Mode` -> `Turn Mode` -> `Control Mode` -> `Gameplay`.  
 ![Scene flow](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/sumobot.png) 
-Splash -> Main Menu -> Game Mode -> Turn Mode -> Control Mode -> Gameplay 
+
+  * Splash \
+    Show the logo of the game team. Use simple built-in fade-in and out. \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/1%20splash.png" width="500" title="Splash" alt="Splash"/> 
+
+  * Main Menu \
+    For now, show 3 buttons: `Exit`, `Settings`, and `Play`. `Settings` button lets the player changes the volume, Exit button lets the player exits the game app, while `Play` will take the player to the `Game Mode` scene. \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/2%20main%20menu.png" width="500" title="Splash" alt="Splash"/>
+
+  * Game Mode \
+    There are two game modes: Campaign and Multiplayer. \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/3%20game%20mode.png" width="500" title="Splash" alt="Splash"/> 
+
+  * Campaign \
+    For now, there are 1 tutorial campaign + 2 actual campaigns (maps). The 2 actual campaign maps are still locked. First campaign will be unlocked only after player finishes the tutorial, and second campaign after the first campaign is completed. For now, for each campaign map will have 3 campaign battles. \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/4%20campaign.png" width="500" title="Splash" alt="Splash"/> 
+
+    * Campaign map \
+      As we mention, each campaign map contains 3 independent battles. Let's say Campaign 1.1 <subtitle>, 1-2 <subtitle>, and 1-3 <subtitle>. Each campaign also introduce the modes of the game: turn mode, control mode, and player mode. The idea is to introduce the player with the game feature smoothly. Only after all campaigns are played, the multiplayer mode will be unlocked. \ 
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/6%20campaign%20map.png" width="500" title="Splash" alt="Splash"/> 
+
+
+  * Turn Mode \
+    There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). <Todo>.  
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/7%20turn%20mode.png" width="500" title="Splash" alt="Splash"/> 
+
+  * Player Mode \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/5%20player%20mode.png" width="500" title="Splash" alt="Splash"/> 
+
+  * Control Mode \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/8%20control%20mode.png" width="500" title="Splash" alt="Splash"/> 
+
+  * Gameplay 
+    * Pre-Battle \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/9%20pre-battle%20screen.png" width="500" title="Splash" alt="Splash"/> 
+
+    * Battle \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/10%20battle.png" width="500" title="Splash" alt="Splash"/> 
+
+    * Post-Battle \
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/11%20post-battle.png" width="500" title="Splash" alt="Splash"/> 
+
 * Rules 
 * Actions 
 * Game State 
