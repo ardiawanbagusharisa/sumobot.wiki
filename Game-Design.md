@@ -101,19 +101,20 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     * **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw.  
 
   * **Action Rules** 
-    * `RigidBody default`: 
-    * `Accelerate`: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
-    * `Turn`: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
-    * `Dash`: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
-    * `Skill`: TBD
+    * **RigidBody default**: 
+    * **Accelerate**: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
+    * **Turn**: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
+    * **Dash**: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
+    * **Skill**: Depends on the skill type. 
   * **Other Physics Rules** 
-    * `Collision`: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, the physic when dashing is not yet decided (TBD). 
-    * `Slowing Down`: If there is no input action (except just turning) and there stopping delay timer is reached, robot start to slowing down until it stops. 
+    * **Collision**: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, the physic when dashing is not yet decided (TBD). 
+    * **Slowing Down**: If there is no input action (except just turning) and there stopping delay timer is reached, robot start to slowing down until it stops. 
+
+  * **Robot Skills**: 
+    * Boost: Similar to Dash but faster `speed`, longer `duration`, and longer `cooldown`. 
+    * Skill 2: TBD 
 
   * **Item Fusion Rules**: TBD - technical on the stats and combinations
-  * **Robot Skills**: 
-    * Boost: Similar to dash but longer and faster. 
-    * TBD 
 
 * ### Game States 
   * **Main States**: Controlling the flow of the game with by managing the main states. 
@@ -142,7 +143,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 ## Visual & Sound 
 * ### Visual styles 
-  The visual style is not decided yet, but, probably between these two: pixel art or simple flat, both with vibrant colors. Refer to this Visual [Style.pdf](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Visual%20Style.pdf).
+  The visual style is not decided yet, but, probably between these two: pixel art or simple flat, both with vibrant colors. Refer to this [Visual Style.pdf](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Visual%20Style.pdf).
 * ### SFX 
   Most probably, all sound effect will be made using [Bfxr](https://www.bfxr.net/). So far, here are the list of the sound effects needed. 
   * **General UI**:
