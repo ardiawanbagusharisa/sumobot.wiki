@@ -55,7 +55,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 * ### Gameplay  
   * **Pre-Battle**  
-  This scene shows the robot's stats and player's stats with an overlayed background. This scene also show the in-game modes, such as player mode, turn mode, and control mode.   
+  This scene shows the robot's stats and player's stats with an overlay background. This scene also show the in-game modes, such as player mode, turn mode, and control mode.   
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/9%20pre-battle%20screen.png" width="400" title="Pre-Battle" alt="Pre-Battle"/> 
 
   * **Battle**  
@@ -67,6 +67,25 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/11%20post-battle.png" width="400" title="Post-Battle" alt="Post-Battle"/> 
 
 ## Game Mechanics 
+* ### Robot Stats 
+  A robot has a base robot stats and history stats.  
+  * **Base Robot Stats**:
+    * Move speed: 4
+    * Rotation speed: 200
+    * Dash speed: 10
+    * Dash Duration: 0.5 
+    * Dash cooldown: 1s
+    * Stop delay: 0.5
+    * Slowdown rate: 2 
+  * **History Stats**:
+    * Number of Battles
+    * Number of Wins
+    * Number of Loses
+    * Number of Win Rounds 
+    * Number of Lose Rounds 
+    * Number of Win Rounds 
+    * Win-collide ratio 
+
 * ### Actions 
   Sumobot is extremely simple to play, but yet offers strategic move patterns to master. There are only 4 actions the player can do: 
   * **Accelerate**: Robot accelerates forward for short distance and slow speed. 
@@ -79,25 +98,37 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
   * **Battle Rules**  
     * **Rounds**: Each battle is played for 3 rounds and each round must have a winner by deciding who is closest to the middle of area (for current development). 
     * **Timer**: Each round is played for 60 seconds. With the 10 seconds for the initial preparation before the 60 seconds-timer starts. The color of the timer font will change according to the condition of the timer closer to 0 seconds. For example, green color on 60-30s, orange on 29-15s, and red on 14-0s. The text may also shaken a little. Except single player (campaign) mode, there is no pause in timer in this game. 
-    * **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw. 
-  * **Action Rules**: TBD - more technical on variables values 
+    * **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw.  
+
+  * **Action Rules** 
+    * `RigidBody default`: 
+    * `Accelerate`: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
+    * `Turn`: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
+    * `Dash`: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
+    * `Skill`: TBD
+  * **Other Physics Rules** 
+    * `Collision`: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, the physic when dashing is not yet decided (TBD). 
+    * `Slowing Down`: If there is no input action (except just turning) and there stopping delay timer is reached, robot start to slowing down until it stops. 
+
   * **Item Fusion Rules**: TBD - technical on the stats and combinations
-  * **Robot Skills**: TBD 
+  * **Robot Skills**: 
+    * Boost: Similar to dash but longer and faster. 
+    * TBD 
 
 * ### Game States 
   * **Main States**: Controlling the flow of the game with by managing the main states. 
-    * **GameAppState**: {`SPLASH`, `MAINMENU`, `GAMEMODE`, `CAMPAIGN`, `MULTIPLAYERMODE`, `CAMPAIGNMAP`,  `TURNMODE`, `CONTROLMODE`}
-    * **GameplayState**: { `PREBATTLE`, `BATTLE`, `POSTBATTLE`,}
+    * **GameAppState**: {`SPLASH`, `MAINMENU`, `GAMEMODE`, `CAMPAIGN`, `MULTIPLAYERMODE`, `CAMPAIGNMAP`,  `TURNMODE`, `CONTROLMODE` }
+    * **GameplayState**: { `PREBATTLE`, `BATTLE`, `POSTBATTLE` }
 
   * **Mode States**: Remember we also have mode states to manage. 
-    * **PlayerModeState**: { `PVP`, `PVAI`, `AIVAI`}
-    * **TurnModeState**: { `FAST-RT`, `STRATEGIC-STB`}
-    * **ControlModeState**: { `BUTTON`,  `LIVECOMMAND`,  `AISCRIPT`}. We try to avoid the multiple usage of control modes for current development. 
+    * **PlayerModeState**: { `PVP`, `PVAI`, `AIVAI` }
+    * **TurnModeState**: { `FAST-RT`, `STRATEGIC-STB` }
+    * **ControlModeState**: { `BUTTON`,  `LIVECOMMAND`,  `AISCRIPT` }. We try to avoid the multiple usage of control modes for current development. 
 
   * **In-Battle States**: Don't forget these as well. 
-    * **TurnOrderState**: { `ROBOT1`, `ROBOT2`}
-    * **SkillState**: { `AVAILABLE`, `COOLDOWN`}
-    * **RoundWinnerState**: { `ROBOT1`,  `ROBOT2`}
+    * **TurnOrderState**: { `ROBOT1`, `ROBOT2` }
+    * **SkillState**: { `AVAILABLE`, `COOLDOWN` }
+    * **RoundWinnerState**: { `ROBOT1`,  `ROBOT2` }
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/13%20gamestate.png" title="Game States" alt="Game States"/>  
 
 * ### Game features Detail: 
@@ -107,7 +138,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
   * **AI Script**: TBD 
   * **Environment**: TBD 
   
-* ### Other mechanics : TBD
+* ### Other mechanics : TBD <Log System>
 
 ## Visual & Sound 
 * ### Visual styles 
