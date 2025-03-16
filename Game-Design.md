@@ -101,7 +101,15 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     * **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw.  
 
   * **Action Rules** 
-    * **RigidBody default**: 
+    * **Robot Physic default**: In Unity's RigidBody2D some parameters need to be set up. 
+      * `Body type: Dynamic`
+      * `Simulated: check (✓)`
+      * `Mass: 1`
+      * `Linear Damping: 0` 
+      * `Angular Damping: 0`
+      * `Gravity scale: 0`
+      * `Collision detection: Continuous` 
+
     * **Accelerate**: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
     * **Turn**: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
     * **Dash**: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
