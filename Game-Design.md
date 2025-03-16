@@ -27,58 +27,81 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 * ### Main Menu  
   For now, show 3 buttons: `Exit`, `Settings`, and `Play`. `Settings` button lets the player changes the volume, Exit button lets the player exits the game app, while `Play` will take the player to the `Game Mode` scene.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/2%20main%20menu.png" width="500" title="Splash" alt="Splash"/>
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/2%20main%20menu.png" width="500" title="Main Menu " alt="Main Menu "/>
 
 * ### Game Mode  
   There are two game modes: Campaign and Multiplayer. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/3%20game%20mode.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/3%20game%20mode.png" width="500" title="Game Mode" alt="Game Mode"/> 
 
 * ### Campaign  
   For now, there are 1 tutorial campaign + 2 actual campaigns (maps). The 2 actual campaign maps are still locked. First campaign will be unlocked only after player finishes the tutorial, and second campaign after the first campaign is completed. For now, for each campaign map will have 3 campaign battles. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/4%20campaign.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/4%20campaign.png" width="500" title="Campaign" alt="Campaign"/> 
 
-  * Campaign map  
+  * **Campaign Map**  
     As we mention, each campaign map contains 3 independent battles. Let's say Campaign 1.1 <subtitle>, 1-2 <subtitle>, and 1-3 <subtitle>. Each campaign also introduce the modes of the game: turn mode, control mode, and player mode. The idea is to introduce the player with the game feature smoothly. Only after all campaigns are played, the multiplayer mode will be unlocked. There is a back button to  direct the player to the previous menu.  
-    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/6%20campaign%20map.png" width="500" title="Splash" alt="Splash"/> 
+    <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/6%20campaign%20map.png" width="500" title="Campaign Map" alt="Campaign Map"/> 
 
 * ### Turn Modes  
   There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). In Fast mode, the live command control mode is blocked. Otherwise, it will be chaotic. Initially, only UI Buttons control mode is unlocked. While the other modes will be unloack according to the required campaigns played. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/7%20turn%20mode.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/7%20turn%20mode.png" width="500" title="Turn Modes" alt="Turn Modes"/> 
 
 * ### Player Modes (Multiplayer)  
   There are two types of player mode, one is single player (campaign) and another is multiplayer (player vs player (PVP), player vs AI (PVAI), and AI vs AI (AIVAI)). In AIVAI, player are facilitated with an AI submission system. So they can create their own AI and watch the game instead of play it manually. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/5%20player%20mode.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/5%20player%20mode.png" width="500" title="Player Modes" alt="Player Modes"/> 
 
 * ### Control Modes  
   There are 3 control options: 1. UI Button: where player simply just press the buttons (either in-screen, joystick, or keyboard buttons) to do the actions like most games, 2. Live Code: player do the actions by writing live command to move the robot, and 3. AI script: instead of playing it, player create AI by submit their AI script in our AI submission system. The second and third mode reflects our noble purpose to motivate player to learn to write a code. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/8%20control%20mode.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/8%20control%20mode.png" width="500" title="Control Modes" alt="Control Modes"/> 
 
 * ### Gameplay  
-  * Pre-Battle  
+  * **Pre-Battle**  
   This scene shows the robot's stats and player's stats with an overlayed background.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/9%20pre-battle%20screen.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/9%20pre-battle%20screen.png" width="500" title="Pre-Battle" alt="Pre-Battle"/> 
 
-  * Battle  
+  * **Battle**  
   This is the main scene of the game. There are several main UI: robots, scores, timer, robots' skill, and live command field (for further development). There is also one option buttons on the corner, and one of the sub-buttons direct player to the main menu. In that case, confirmation window popped-up, then player considered abanddon the game. There should also be a UI near the timer or score board to show the rounds.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/10%20battle.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/10%20battle.png" width="500" title="Battle" alt="Battle"/> 
 
-  * Post-Battle  
+  * **Post-Battle**  
   This scene shows the after battle stats. Put the winner highlighted and the defeated robot slightly on the side. There is a back button to  direct the player to the previous menu/ main menu. 
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/11%20post-battle.png" width="500" title="Splash" alt="Splash"/> 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/11%20post-battle.png" width="500" title="Post-Battle" alt="Post-Battle"/> 
 
 ## Game Mechanics 
-* ### Rules  
-  * Battle Rules  
-    * Rounds: 
-    * Timer: 
-    * Win-lose Condition: 
-    * 
-  * Item Fusion Rules: TBD 
 * ### Actions 
-* ### Game State 
+  Sumobot is extremely simple to play, but yet offers strategic move patterns to master. There are only 4 actions the player can do: 
+  * **Accelerate**: Robot accelerates forward for short distance and slow speed. 
+  * **Turn (left or right)**: Robot rotates to left or right side. It can also move forward depending on the current acceleration. 
+  * **Dash**: Robot accelerates forward for longer distance and faster speed. 
+  * **Special skill**: Depends on the skill, robot can do special ability to enhance the winning rate. For now, there is only 1 special skill, Boost. Boost: similar to Dash, robot will move even faster in a longer duration. Player needs to be careful because it can be a double-sided sword. 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/12%20control%20buttons.png" width="800" title="Actions" alt="Actions"/> 
+
+* ### Rules  
+  * **Battle Rules**  
+    * **Rounds**: Each battle is played for 3 rounds and each round must have a winner by deciding who is closest to the middle of area (for current development). 
+    * **Timer**: Each round is played for 60 seconds. With the 10 seconds for the initial preparation before the 60 seconds-timer starts. The color of the timer font will change according to the condition of the timer closer to 0 seconds. For example, green color on 60-30s, orange on 29-15s, and red on 14-0s. The text may also shaken a little. Except single player (campaign) mode, there is no pause in timer in this game. 
+    * **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw. 
+  * **Action Rules**: TBD - more technical on variables values 
+  * **Item Fusion Rules**: TBD - technical on the stats and combinations
+
+* ### Game States 
+  * **Main States**: Controlling the flow of the game with by managing the main states. 
+    * **GameAppState**: {`SPLASH`, `MAINMENU`, `GAMEMODE`, `CAMPAIGN`, `MULTIPLAYERMODE`, `CAMPAIGNMAP`,  `TURNMODE`, `CONTROLMODE`}
+    * **GameplayState**: { `PREBATTLE`, `BATTLE`, `POSTBATTLE`,}
+
+  * **Mode States**: Remember we also have mode states to manage. 
+    * **PlayerModeState**: { `PVP`, `PVAI`, `AIVAI`}
+    * **TurnModeState**: { `FAST-RT`, `STRATEGIC-STB`}
+    * **ControlModeState**: { `BUTTON`,  `LIVECOMMAND`,  `AISCRIPT`}. We try to avoid the multiple usage of control modes for current development. 
+
+  * **In-Battle States**: Don't forget these as well. 
+    * **TurnOrderState**: { `ROBOT1`, `ROBOT2`}
+    * **SkillState**: { `AVAILABLE`, `COOLDOWN`}
+    * **RoundWinnerState**: { `ROBOT1`,  `ROBOT2`}
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/13%20gamestate.png" title="Game States" alt="Game States"/> 
+
 * ### Market 
 * ### Game features 
-* ### Other mechanics 
+* ### Other mechanics : command, ai script, etc.  
 
 ## Visual & Sound 
 * Screens 
@@ -87,5 +110,6 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 ## Tools 
 * Engine: Unity & VS Studio  
+* CI: GitBash, GitHub
 * Visual: Aseprite, Inkscape
 * Sound: Bfxr 
