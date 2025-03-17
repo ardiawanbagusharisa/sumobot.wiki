@@ -6,13 +6,13 @@
 * Age: 13+ 
 
 ## Game Summary 
-In Sumobot, a player control a robot, compete another opponent by pushing the other oppoent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There are 2 action turn modes: real-time and simultaneous turn-based (STB). There are three control modes: UI buttons, live code, and AI script. All winning converts to XP or coins, and can be used in the in-game market. The items can be mixed to produce new items (fusion). 
+In Sumobot, a player control a robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There are 2 action turn modes: real-time and simultaneous turn-based (STB). There are three control modes: UI buttons, live code, and AI script. All winning converts to XP or coins, and can be used in the in-game market. The items can be mixed to produce new items (fusion). 
 
 ## Unique Points 
 * Easy to play 
 * Various turns, player, and control modes  
 * In-game market and evolvable inventory feature
-* Robot Customisation feature 
+* Robot Customization feature 
 * Level editor feature 
 * Learning course and template provided 
 * Open source, community-based, competitive 
@@ -42,12 +42,12 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/6%20campaign%20map.png" width="400" title="Campaign Map" alt="Campaign Map"/> 
 
 * ### Turn Modes  
-  There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). In Fast mode, the live command control mode is blocked. Otherwise, it will be chaotic. Initially, only UI Buttons control mode is unlocked. While the other modes will be unloack according to the required campaigns played. There is a back button to  direct the player to the previous menu.  
+  There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). In Fast mode, the live command control mode is blocked. Otherwise, it will be chaotic. Initially, only UI Buttons control mode is unlocked. While the other modes will be unlock according to the required campaigns played. There is a back button to  direct the player to the previous menu.  
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/7%20turn%20mode.png" width="400" title="Turn Modes" alt="Turn Modes"/> 
 
 * ### Player Modes (Multiplayer)  
-  There are two types of player mode, one is single player (campaign) and another is multiplayer (player vs player (PVP), player vs AI (PVAI), and AI vs AI (AIVAI)). In AIVAI, player are facilitated with an AI submission system. So they can create their own AI and watch the game instead of play it manually. There is a back button to  direct the player to the previous menu.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/5%20player%20mode.png" width="400" title="Player Modes" alt="Player Modes"/> 
+  There are two types of player mode, one is single player (campaign) and another is multiplayer (player vs player (PvP), player vs AI (PvAI), and AI vs AI (AIvAI)). In AIvAI, player are facilitated with an AI submission system. So they can create their own AI and watch the game instead of play it manually. There is a back button to  direct the player to the previous menu. The online multiplayer mode is unlocked after all tutorials are completed. The player mode names could be change. For instance: `Junior` (PvP), `Commander` (PvAI), `AI Engineer` (AIvAI).   
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/5%20player%20mode.png" width="400" title="Player Modes" alt="Player Modes"/>  
 
 * ### Control Modes  
   There are 3 control options: 1. UI Button: where player simply just press the buttons (either in-screen, joystick, or keyboard buttons) to do the actions like most games, 2. Live Code: player do the actions by writing live command to move the robot, and 3. AI script: instead of playing it, player create AI by submit their AI script in our AI submission system. The second and third mode reflects our noble purpose to motivate player to learn to write a code. There is a back button to  direct the player to the previous menu.  
@@ -111,7 +111,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
       * `Collision detection: Continuous` 
 
     * **Accelerate**: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
-    * **Turn**: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
+    * **Turn**: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the buttons are unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
     * **Dash**: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
     * **Skill**: Depends on the skill type. Player needs to be careful because it can be a double-sided sword. 
       * **Boost**: Similar to Dash but faster `speed=15`, longer `duration=1`, and longer `cooldown=10`. 
@@ -140,13 +140,69 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/13%20gamestate.png" title="Game States" alt="Game States"/>  
 
 * ### Game features Detail: 
-  * **Campaigns**: TBD
   * **Market**: TBD
   * **Live Command**: TBD
   * **AI Script**: TBD 
   * **Environment**: TBD 
   
 * ### Other mechanics : TBD <Log System>
+
+## Campaigns
+Each campaign level including the tutorial has these information: 
+- **Name of the level** 
+- **Objective**: objective/ goal of the level. 
+- **Required**: required level to complete before able to play this level. 
+- **Unlock**: the level that will be unlocked upon this level completion. 
+- **Player mode**: the multiplayer mode in this level: `PvP`, `PvAI`, or `AIvAI`. 
+- **Turn mode**: the turn order mode used in this level: `Fast` or `Strategic`.  
+- **Control mode**: the control mode used in this level: `UI Button`, `Live Command`, or `AI Script`.  
+
+* ### Tutorial 
+| Tutorial 1.1 | Details |
+| --- | --- |
+| **Objective | Introduce basic control & rules |
+| **Required** | - | 
+| **UnLock** | Tutorial 1.2 |
+| **Player Mode** | PvAI |
+| **Turn Mode** | Fast |
+| **Control Mode** | UI Buttons |
+| **Descriptions** | Show the player how to move (accelerate, turn, and dash) by highlighting 3 different highlighted points with circles before the timer runs out. Show also the basic rules regarding the time start, time end, and out of arena. `This may need custom tutorial class or structure, with the attribute: task, timer, some confirmation button.` | 
+
+| Tutorial 1.2 | Details |
+| --- | --- |
+| **Objective** | Introduce turn modes |
+| **Required** | Tutorial 1.1 | 
+| **UnLock** | Tutorial 1.3 |
+| **Player Mode** | PvAI |
+| **Turn Mode** | Fast, Strategic |
+| **Control Mode** | UI Buttons |
+| **Descriptions** | Show the player two different modes of turn. First, show the Fast (real time ) mode when the player control the game in real time with the objetive to push enemies out of arena. Second, show how to play with Strategic mode (simultaneous turn-base), with the same objective, but turn-by-turn (not real time). Simple AI that move slow and sometimes dash the player is needed. Use UI button as control. |
+
+| Tutorial 1.3 | Details |
+| --- | --- |
+| **Objective** | Introduce control modes |
+| **Required** | Tutorial 1.2 | 
+| **UnLock** | Tutorial 1.4 |
+| **Player Mode** | PvAI |
+| **Turn Mode** | Fast, Strategic |
+| **Control Mode** | UI Buttons |
+| **Descriptions** | First, show the player how to use default UI button just like in tutorial 1. Second, show how to use live command as control mode. For now, live command is only available on Strategic mode (STB). `However we may also implement it in real-time mode but with cooldown so that everyone is at similar time ticking.` Third, introduce the player with how to use AI script. Create a simple visual that let the player senses being a programmer by letting them to edit some parameters and write some functions, and then save it and upload it. Let the player evaluate by observing the result, then adapt. |
+
+| Tutorial 1.4 | Details |
+| --- | --- |
+| **Objective** | Introduce player modes |
+| **Required** | Tutorial 1.3 | 
+| **UnLock** | Campaign 1.1 |
+| **Player Mode** | PvAI |
+| **Turn Mode** | Fast, Strategic |
+| **Control Mode** | UI Buttons |
+| **Descriptions** | Show 3 different player modes: PvP, PvAI, and AIvAI. For current developent, PvP is only for local multiplayer. The online multiplayer is still locked. For PvP tutorial, just let the player move both robots using different control buttons. For the PvAI, create simple and slow robot that try to follow the path to run from the player. `This also means that we need follow-path mechanism.` For the AIvAI, similar to tutorial 3, create a simple visual that let the player senses being a programmer by letting them to edit some parameters and write some functions, and then save it and upload it. |
+
+* ### Campaign 1
+TBD
+
+* ### Campaign 2
+TBD
 
 ## Visual & Sound 
 * ### Visual styles 
