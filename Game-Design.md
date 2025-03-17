@@ -91,7 +91,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
   * **Accelerate**: Robot accelerates forward for short distance and slow speed. 
   * **Turn (left or right)**: Robot rotates to left or right side. It can also move forward depending on the current acceleration. 
   * **Dash**: Robot accelerates forward for longer distance and faster speed. 
-  * **Special skill**: Depends on the skill, robot can do special ability to enhance the winning rate. For now, there is only 1 special skill, Boost. Boost: similar to Dash, robot will move even faster in a longer duration. Player needs to be careful because it can be a double-sided sword. 
+  * **Special skill**: Depends on the skill, robot can do special ability to enhance the winning rate. For now, there is only 2 special skill, Boost and Stone. See the Skill rules below. 
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/12%20control%20buttons.png" width="600" title="Actions" alt="Actions"/> 
 
 * ### Rules  
@@ -113,14 +113,13 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     * **Accelerate**: move forward the robot by move speed as long as the player press the button to accelerate. Formula -> `linear velocity` of robot's rigidbody `= up direction * move speed`. If dashing, replace the move speed by `dash speed`. 
     * **Turn**: rotate the robot to the new direction based on how long the player press the turn button (left or right). Formula -> `rotation = -+ rotation speed x delta time`, then do `transform rotation on (0,0,rotation)`. To make the robot can still move forward while also turning when it still has a velocity (when the button is unpressed), modify the rigidbody's `linear velocity` to `linear velocity x up transform`. <- But this may create bug, therefore we also need to manage the movement by considering the last collision time. 
     * **Dash**: When the player push the dash button and if only the dash is available (not in cooling down), dash is performed. The dash will be available again after the cooldown time is finish. 
-    * **Skill**: Depends on the skill type. 
+    * **Skill**: Depends on the skill type. Player needs to be careful because it can be a double-sided sword. 
+      * **Boost**: Similar to Dash but faster `speed=15`, longer `duration=1`, and longer `cooldown=10`. 
+      * **Stone**: When activate, the opposing robot will move further upon collision (1.5 further distance). 
+
   * **Other Physics Rules** 
     * **Collision**: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, the physic when dashing is not yet decided (TBD). 
     * **Slowing Down**: If there is no input action (except just turning) and there stopping delay timer is reached, robot start to slowing down until it stops. 
-
-  * **Robot Skills**: 
-    * Boost: Similar to Dash but faster `speed`, longer `duration`, and longer `cooldown`. 
-    * Skill 2: TBD 
 
   * **Item Fusion Rules**: TBD - technical on the stats and combinations
 
