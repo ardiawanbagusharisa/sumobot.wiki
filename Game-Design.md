@@ -149,18 +149,19 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 ## Campaigns
 Each campaign level including the tutorial has these information: 
-- **Name of the level** 
-- **Objective**: objective/ goal of the level. 
-- **Required**: required level to complete before able to play this level. 
-- **Unlock**: the level that will be unlocked upon this level completion. 
-- **Player mode**: the multiplayer mode in this level: `PvP`, `PvAI`, or `AIvAI`. 
-- **Turn mode**: the turn order mode used in this level: `Fast` or `Strategic`.  
-- **Control mode**: the control mode used in this level: `UI Button`, `Live Command`, or `AI Script`.  
+| Name of level | Details |
+| --- | --- |
+| **Objective**: | objective/ goal of the level. |
+| **Required**: | required level to complete before able to play this level. |
+| **Unlock**: |  the level that will be unlocked upon this level completion. |
+| **Player mode**: | the multiplayer mode in this level: `PvP`, `PvAI`, or `AIvAI`. |
+| **Turn mode**: | the turn order mode used in this level: `Fast` or `Strategic`. |
+| **Control mode**: | the control mode used in this level: `UI Button`, `Live Command`, or `AI Script`. |
 
 * ### Tutorial 
 | Tutorial 1.1 | Details |
 | --- | --- |
-| **Objective | Introduce basic control & rules |
+| **Objective** | Introduce basic control & rules |
 | **Required** | - | 
 | **UnLock** | Tutorial 1.2 |
 | **Player Mode** | PvAI |
@@ -196,7 +197,7 @@ Each campaign level including the tutorial has these information:
 | **Player Mode** | PvAI |
 | **Turn Mode** | Fast, Strategic |
 | **Control Mode** | UI Buttons |
-| **Descriptions** | Show 3 different player modes: PvP, PvAI, and AIvAI. For current developent, PvP is only for local multiplayer. The online multiplayer is still locked. For PvP tutorial, just let the player move both robots using different control buttons. For the PvAI, create simple and slow robot that try to follow the path to run from the player. `This also means that we need follow-path mechanism.` For the AIvAI, similar to tutorial 3, create a simple visual that let the player senses being a programmer by letting them to edit some parameters and write some functions, and then save it and upload it. |
+| **Descriptions** | Show 3 different player modes: PvP, PvAI, and AIvAI. For current development, PvP is only for local multiplayer. The online multiplayer is still locked. For PvP tutorial, just let the player move both robots using different control buttons. For the PvAI, create simple and slow robot that try to follow the path to run from the player. `This also means that we need follow-path mechanism.` For the AIvAI, similar to tutorial 3, create a simple visual that let the player senses being a programmer by letting them to edit some parameters and write some functions, and then save it and upload it. |
 
 * ### Campaign 1
 TBD
