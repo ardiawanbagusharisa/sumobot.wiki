@@ -158,6 +158,18 @@ Each campaign level including the tutorial has these information:
 | **Turn mode**: | the turn order mode used in this level: `Fast` or `Strategic`. |
 | **Control mode**: | the control mode used in this level: `UI Button`, `Live Command`, or `AI Script`. |
 
+This is the summary of all campaigns: 
+| Campaign | Main Topic |
+| --- | --- |
+| Tutorial 1.1 | Basic control and rules. |
+| Tutorial 1.2 | Turn modes. | 
+| Tutorial 1.3 | Control modes. | 
+| Tutorial 1.4 | Player modes. | 
+| Campaign 1 | Solo player mode. | 
+| Campaign 2 | Turn modes. | 
+| Campaign 3 | Control modes. | 
+| Campaign 4 | Player modes. | 
+
 * ### Tutorial 
 | Tutorial 1.1 | Details |
 | --- | --- |
@@ -199,11 +211,37 @@ Each campaign level including the tutorial has these information:
 | **Control Mode** | UI Buttons |
 | **Descriptions** | Show 3 different player modes: PvP, PvAI, and AIvAI. For current development, PvP is only for local multiplayer. The online multiplayer is still locked. For PvP tutorial, just let the player move both robots using different control buttons. For the PvAI, create simple and slow robot that try to follow the path to run from the player. `This also means that we need follow-path mechanism.` For the AIvAI, similar to tutorial 3, create a simple visual that let the player senses being a programmer by letting them to edit some parameters and write some functions, and then save it and upload it. |
 
-* ### Campaign 1
-TBD
+* ### Campaign 1 - Get start with solo player
+  * **Campaign 1.1** -> Win 1 battle (3 rounds) over dummy -> Reward: Currency & XP (TBD).  
+  * **Campaign 1.2** -> Win 1 battle (3 rounds) over easy enemy.  
+  * **Campaign 1.3** -> Win 1 battle (3 rounds) over medium enemy.  
+  * **Campaign 1.4** -> Win 3 rounds by staying in the center of arena until time over, over hard enemy  
+  * **Campaign 1.5** -> Win 1 battle (3 rounds) over hard enemy.  
+[Todo] This should be detailed later.  
 
-* ### Campaign 2
-TBD
+* ### Campaign 2 - Turn modes
+  * **Campaign 2.1** -> Win 1 battle (3 rounds) over medium enemy in fast mode. 
+  * **Campaign 2.2** -> Win 1 battle (3 rounds) over medium enemy in strategic mode.
+  * **Campaign 2.3** -> Win 1 battle (4 rounds) over medium enemy in fast mode. 
+  * **Campaign 2.4** -> Win 1 battle (4 rounds) over medium enemy in strategic mode. 
+  * **Campaign 2.5** -> Win 1 battle (5 rounds) over medium enemy in strategic mode.  
+[Todo] This should be detailed later.  
+
+* ### Campaign Map 3 - Control modes  
+  * **Campaign 3.1** -> Win 1 battle (3 rounds) over medium enemy in fast mode using button. 
+  * **Campaign 3.2** -> Win 1 battle (3 rounds) over easy enemy in fast mode using live command.
+  * **Campaign 3.3** -> Win 1 battle (3 rounds) over medium enemy in strategic mode using live command. 
+  * **Campaign 3.4** -> Win 1 battle (3 rounds) over dummy in fast mode using AI script (template provided, require minimal change). 
+  * **Campaign 3.5** -> Win 1 battle (3 rounds) over easy enemy in strategic mode using AI script (template provided, require minimal change).
+[Todo] This should be detailed later.  
+
+* ### Campaign Map 4 - Player modes  
+  * **Campaign 4.1** -> Play 2 battles of local multiplayer, invite some friends.  
+  * **Campaign 4.2** -> Play 1 battles of online multiplayer.
+  * **Campaign 4.3** -> Play 1 battle of PvAI as player. 
+  * **Campaign 4.4** -> Play 1 battle of PvAI as AI. 
+  * **Campaign 4.5** -> Play 1 battle of AIvAI.  
+[Todo] This should be detailed later.  
 
 ## Visual & Sound 
 * ### Visual styles 
