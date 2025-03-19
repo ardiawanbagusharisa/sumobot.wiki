@@ -9,6 +9,8 @@ So, now you have read what Sumobot is about. Here is the game design you need to
 2. [Technical Design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Technical-Design). 
 3. [Roadmap & Timeline](https://github.com/ardiawanbagusharisa/sumobot/wiki/Roadmap-&-Timeline). 
 
+Here are some useable resources you can learn from: [Learning resources](https://github.com/ardiawanbagusharisa/sumobot/wiki/Learning-Resources). 
+
 ---
 
 ## How to clone
