@@ -146,17 +146,17 @@ Then you will see the expanded views of which functions are taken in such time
 ### Game System Overview 
 TBD 
 
-## Battle System 
+### Battle System 
 TBD
 
-## UI 
+### UI 
 TBD
 
-## Modules 
+### Modules 
 TBD
 
-## Lighting and effects 
+### Lighting and effects 
 TBD
 
-## Networking 
+### Networking 
 TBD
