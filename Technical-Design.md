@@ -3,18 +3,6 @@
 > Please read this part before going any further! 
 Before write any code, please read this document first. The section [Coding Style](#coding-style) provides the preferred coding style to contribute in this project. Please follow it strictly. Additionally, section [Code Design Pattern](#code-design-pattern) also provide preferred pattern on how we write our code pattern. Follow it as much as you can. For more technical analysis, read section [Debugging, Testing, and Profiling](#debugging-testing-and-profiling). Finally, the whole game architecture can be found in section [Architecture](#architecture).
 
-## Contents
-1. [Coding Style](#coding-style)
-2. [Code Design Pattern](#code-design-pattern)
-3. [Debugging, Testing, and Profiling](#debugging-testing-and-profiling)
-4. [Architecture](#architecture)
-5. [Game System Overview](#game-system-overview)
-6. [Battle System](#battle-system)
-7. [UI](#ui)
-8. [Modules](#modules)
-9. [Lighting and Effects](#lighting-and-effects)
-10. [Networking](#networking)
-
 ## Coding Style 
 TBD soon 
 
