@@ -141,7 +141,7 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
 
 * ### Game features Detail: 
   * **Market**: TBD
-  * **Live Command**: TBD
+  * **Live Command**: Please, refer to this [TDD page](https://github.com/ardiawanbagusharisa/sumobot/wiki/Technical-Design#live-command-control-module) instead. 
   * **AI Script**: TBD 
   * **Environment**: TBD 
   
