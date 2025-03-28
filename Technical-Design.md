@@ -3,6 +3,18 @@
 > Please read this part before going any further! 
 Before write any code, please read this document first. The section [Coding Style](#coding-style) provides the preferred coding style to contribute in this project. Please follow it strictly. Additionally, section [Code Design Pattern](#code-design-pattern) also provide preferred pattern on how we write our code pattern. Follow it as much as you can. For more technical analysis, read section [Debugging, Testing, and Profiling](#debugging-testing-and-profiling). Finally, the whole game architecture can be found in section [Architecture](#architecture).
 
+## Our Git Flow 
+If you want to do your task, follow these steps:   
+1. After **cloning** the sumobot repository, create specific issue on GitHub, and choose the parent issue. 
+2. Create your specific **branch** on GitHub according to the task (issue).  
+Example branch name: **dev-name-task/ subtask-issue_no**  
+3. Do **fetch** or **pull** from remote, and checkout to your destined branch. 
+4. Do your task or **develop**, then **commit**. 
+5. Create a **pull request** associated with the issue.  Then **push** to your dev branch. **Communicate** with team (PM). 
+6. **PM merge the PR**. Communicate with team. 
+7. **Team do pull or fetch**. 
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/Git%20Flow.png" width="600" title="Our Git Flow" alt="Our Git Flow"/>
+
 ## Coding Style 
 TBD soon 
 
