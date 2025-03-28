@@ -147,7 +147,7 @@ Then you will see the expanded views of which functions are taken in such time
 TBD 
 
 ### Battle System 
-The followings figures of battle system are self explanatories. For more detail about the battle, read the [Battle Rules on GDD](https://github.com/ardiawanbagusharisa/sumobot/wiki/Game-Design#rules) instead.
+The followings figures of battle system are self explanatories. For more detail about the battle, read the [Battle Rules on GDD](https://github.com/ardiawanbagusharisa/sumobot/wiki/Game-Design#rules) instead.  
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/17%20battlesystem%20modesoverview.png" width="600" title="Battle" alt="Battle"/>
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/18%20battlesystem.png" title="Battle Flow" alt="Battle Flow"/>
 
