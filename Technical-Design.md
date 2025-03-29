@@ -162,7 +162,10 @@ Live command is one of the control mode player can use as an alternative control
 There are two kind of structures for now, one is UI and another is the program structure. On the UI structure, we have 1 object as the root. This object is just a placeholder. Hierarchically, it contains the triangle folding button, the command text input field, and the log field to show the command log and the notification. Refer to the associated figure. On the program strcuture, there is a regex to check the input syntax, the general functions that contains mostly the UI functionalities, and lastly the main command and public API functions that the player can use to perform in the live command mode and probably in the AI script mode.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/16%20livecommandstructure.png" width="600" title="Live Command Structure" alt="Live Command Structure"/> 
 
-### SFX & VFX
+#### Interactive Tutorial 
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/22%20interactive%20tutorial.png" width="600" title="Tutorial" alt="Tutorial"/> 
+
+#### SFX & VFX
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/23%20sfxandvfx.png" width="600" title="SFX and VFX" alt="SFX and VFX"/> 
 
 ### Networking 
