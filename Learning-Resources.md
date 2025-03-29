@@ -18,3 +18,8 @@ In order to strengthen our basic in the Sumobot creation, we may enrich our know
 * [ML](https://www.deeplearning.ai/courses/machine-learning-specialization/)
 * [GAN](https://www.deeplearning.ai/courses/generative-adversarial-networks-gans-specialization/) 
 * [DL](https://www.deeplearning.ai/courses/deep-learning-specialization/)
+
+
+## Cloud
+
+* [How to Use Cloudflare Tunnel to Expose Multiple Local Services](https://tech.aufomm.com/how-to-use-cloudflare-tunnel-to-expose-multiple-local-services/)
