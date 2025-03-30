@@ -12,6 +12,12 @@ So, now you have read what Sumobot is about. Here is the game design you need to
 Here are some useable resources you can learn from: [Learning resources](https://github.com/ardiawanbagusharisa/sumobot/wiki/Learning-Resources). 
 
 ---
+## Follow these Principles
+1. **Design it simple**: Make it minimum, but works first. Rather than complicated and you don’t know how to doit. Make a proof-of-work out of it (your ideas). Have exciting ideas? Probably 1 million "ideas-people" also have exciting ideas too. But only few will make it real. Ideas doesn’t count. Proof does. For example, if we want to create items and inventory system, just try to make 2 or 3 different items as a proof-of-work. 
+2. **Visualize it**: To help your team to imagine your imagination, you need to visualize the structure and its behavior. You can use simple mind map, class diagram, flow chart, or activity chart. Just use the one you need. 
+3. **Use design pattern**: Good code will be modular, which make it safer, reusable, clean looks, and optimized. 
+
+---
 
 ## How to clone
 1. Clone this repo to your local.
