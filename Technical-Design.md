@@ -29,8 +29,7 @@ In order to develop Sumobot, we want to know that our codes are not troubling us
 
 from the very first-time Unity released, Visual Studio 2022 was the IDE that supports Unity in Development Game. If you are using Visual Studio Code, it's okay to follow our guideline because the approach is quite similar.
 
-To start, you can follow this steps:
-
+To start, you can follow this steps:  
 1. Make sure that your Unity has installed *Visual Studio Editor* (Window -> Package Manager)
 2. Set External Script Editor with Visual Studio (Unity -> Settings/Preferences -> External Tools -> External Script Editor)   
 3. Open Script Editor (Right click on Assets folder -> Open C# Project)
@@ -46,7 +45,7 @@ Debugging is an essential part when it comes to software & game development. Bec
 Sometimes we dont know what causes the error occured, so we can put any breakpoints in the relevant context. Let's say we have a problem in using a null variable that supposed to be a game object.
 
 I've already created a nullable game object named `enemy`, and I want to use it to calculate the distance between the enemy and Player in Robot.cs
-
+```C#
     [SerializeField] private GameObject enemy;
 
     void FixedUpdate()
@@ -63,7 +62,7 @@ I've already created a nullable game object named `enemy`, and I want to use it 
         var dist = enemy.transform.position - transform.position;
         Debug.Log("Your distance to enemy: " + dist.ToString());
     }
-
+```  
 Run the program, and we will get UnassignedReferenceExeception at enemy variable.
 
 `UnassignedReferenceException: The variable enemy of Robot has not been assigned.`
@@ -78,15 +77,14 @@ If we Run the game, it will stopped just straight into the breakpoints that we a
 
 **Let's fix and test it while running the Unity**
 
-1. Add new Breakpoint at the line that got affected (line 56), so we can step up and step in while running Unity. 
-
-2. Then press Continue Debugging, Unity will be stopped and moved to the line 56 as the problem occured
+1. Add new Breakpoint at the line that got affected (line 56), so we can step up and step in while running Unity.  
+2. Then press Continue Debugging, Unity will be stopped and moved to the line 56 as the problem occured.   
    
-<img width="574" alt="image-14" src="https://github.com/user-attachments/assets/9bfcdb3c-2514-4ef9-8e68-28df6ad83529" />
+<img width="574" alt="image-14" src="https://github.com/user-attachments/assets/9bfcdb3c-2514-4ef9-8e68-28df6ad83529" />  
 
-3. Fix by adding conditional if-else case, which checking the enemy game object whether it's null or not.
+3. Fix by adding conditional if-else case, which checking the enemy game object whether it's null or not.  
 
-![image-16](https://github.com/user-attachments/assets/8cb5ac2e-dc54-4b31-87fe-7e3c651cbc18)
+![image-16](https://github.com/user-attachments/assets/8cb5ac2e-dc54-4b31-87fe-7e3c651cbc18)  
 
 4. Since C# is compiled programming language, we have to Restart Debugging to apply the changes we made to Unity.
 5.  Run then we will see the "No Enemy!" is printed, meaning the error is solved
@@ -148,7 +146,11 @@ TBD
 
 ### Battle System 
 The followings figures of battle system are self explanatories. For more detail about the battle, read the [Battle Rules on GDD](https://github.com/ardiawanbagusharisa/sumobot/wiki/Game-Design#rules) instead.  
-  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/17%20battlesystem%20modesoverview.png" width="600" title="Battle" alt="Battle"/>
+In each match (battle), there is either human player or AI agent to play the robot. For human player, he/she can use UI buttons or live command as the control input. AI player is of course scripted by a human player. Due to our team capabilities, we only implement a real-time mode (no more turn-based mode). But, for the live command mode, it can only be executed 1 seconds per action. 
+  <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/17%20battlesystem%20modesoverview.png" width="600" title="Battle" alt="Battle"/>  
+
+1. In the pre-battle phase, all information related to the players or robots are initialized and shown. The 30 seconds timer starts. If both player ready, proceed to the next phase. If not, just redirected to previous menu.  
+2. In battle mode, all of in-scene game objects are instantiated and the 15 seconds timer starts, and start pop-up text appears. Player play their actions until the game ends: (1) one player out of the arena, or (2) time is up. The winner is the one who can survives (1) or the one who can stay closest to the center of arena (2). Then both player get rewards (XP, Coins), and the leaderboards and game data are updated. 
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/18%20battlesystem.png" title="Battle Flow" alt="Battle Flow"/>
 
 
@@ -163,9 +165,13 @@ There are two kind of structures for now, one is UI and another is the program s
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/16%20livecommandstructure.png" width="600" title="Live Command Structure" alt="Live Command Structure"/> 
 
 #### Interactive Tutorial 
+It is likely that we will make the interactive tutorial as a standalone module. Generally, there are UI structure, and the class structure. 
+1. UI Structure: contains of UI elements such as background overlay, textbox, pointer, progress indicator, next & skip buttons. 
+2. Class: `properties={target objects/ position, trigger types (button, timer), text/ message, progress/ steps}, behaviour={trigger(),display(),next()}`.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/22%20interactive%20tutorial.png" width="600" title="Tutorial" alt="Tutorial"/> 
 
 #### SFX & VFX
+The SFX and VFX managers should be designed as simple, modular, standalone, as possible. So that the core game manager can interact with it with simple API.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/23%20sfxandvfx.png" width="600" title="SFX and VFX" alt="SFX and VFX"/> 
 
 ### Networking 
