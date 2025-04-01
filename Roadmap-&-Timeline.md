@@ -8,12 +8,12 @@ Notes:
 | Task | Subtask | Status | 1* | 2 | 3 | 4 | 5 | 6* |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | |
-| **1. Requirement & Planning** | **1.1 Game Design** | `Done` | V | | | | | |
-| | **1.2 Technical Design** | `Done` | V | | | | | |
-| | a. Architecture | `Done` | V | | | | | |
+| **1. Requirement & Planning** | ~**1.1 Game Design**~ | `Done` | V | | | | | |
+| | ~**1.2 Technical Design**~ | `Done` | V | | | | | |
+| | ~a. Architecture~ | `Done` | V | | | | | |
 | | b. PCG Modules | `Doing` | X | X | | | | | |
 | | c. Network | `Todo` | | X | X | | | |
-| | **1.3 Timeline** | `Done` | V | | | | | |
+| | ~**1.3 Timeline**~ | `Done` | V | | | | | |
 | | | | | | | | | |
 | **2. Core Gameplay Implementation** | **2.1 Basic Mechanics** | `Doing` | X | X | | | | |
 | | a. Core Gameplay | `Doing` |  | ~ | | | | | 
@@ -136,7 +136,7 @@ Notes:
 | | b. Game Pacing | `Todo` | | | | X | | |
 | | c. Other | `Todo` | | | | X | | |
 | **2. Ideas Brainstorming**| **2.1 Ideas** | `Todo` |  | X | X | | | |
-| | **2.2 Parameters Process Outputs**| `Todo` | | X | X | | | |
+| | **2.2 System Design: <br> Parameters-Process-Outputs** | `Todo` | | X | X | | | |
 | **3. Prototyping**| **3.1 Initial Prototype** | `Todo` |  | X | X | | | |
 | | **3.2 Integrate to core**| `Todo` | | X | X | | | |
 | | **3.3 Get Preliminary Data**| `Todo` | | X | X | | | |
@@ -160,14 +160,14 @@ Notes:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | |
 | **1. Requirement & Planning** | **1.1 Research Planning** | `Doing` | ~ | ~ | | | | |
-| | **1.2 Literature Review** | `Doing` | ~ | ~ | ~ | ~ | | |
-| | a. Dynamic Difficulty | `Todo` |  | X | | | | |
-| | b. Game Pacing | `Todo` | | | | X | | |
-| | c. Other | `Todo` | | | | X | | |
+| | **1.2 Literature Review** <br> choose one | `Doing` | ~ | ~ | ~ | ~ | | |
+| | a. PCG for avatars | `Todo` |  | X | | | | |
+| | b. PCG for environments/ fx | `Todo` |  | X | | | | |
+| | c. Inventory hybridization/ fusion* | `Todo` |  | X | | | | |
 | **2. Ideas Brainstorming**| **2.1 Ideas** | `Todo` |  | X | X | | | |
-| | **2.2 Parameters Process Outputs**| `Todo` | | X | X | | | |
+| | **2.2 System Design: <br> Parameters-Process-Outputs** <br> (avatar skins, dialog, arena layouts, FX) | `Todo` | | X | X | | | |
 | **3. Prototyping**| **3.1 Initial Prototype** | `Todo` |  | X | X | | | |
-| | **3.2 Integrate to core**| `Todo` | | X | X | | | |
+| | **3.2 Integrate to core** <br> PCG & Fusion | `Todo` | | X | X | | | |
 | | **3.3 Get Preliminary Data**| `Todo` | | X | X | | | |
 | **4. Experiment**| **4.1 Initial Experiments** | `Todo` |  | | X | X | | |
 | | **4.2 Various Experiments**| `Todo` | | | X | X | X | X |
@@ -175,7 +175,7 @@ Notes:
 | | **4.4 Compare with other methods**| `Todo` | | | X | X | X | X |
 | **5. Analysis:** | **5.1 Gameplay Data** | `Todo` | | | X | X | X | |
 | | **5.2 User Feedback** | `Todo` | | | X | X | X | |
-| | **5.3 Pacing vs Traditional Challenge** | `Todo` | | | X | X | X | |
+| | **5.3 Pacing Changes & Replayability** | `Todo` | | | X | X | X | |
 | | **5.4 Refinement** | `Todo` | | | X | X | X | |
 | **6. Paper Writing:** | **6.1 Intro** | `Todo` | | | | | X | X |
 | | **6.2 Literature Review <br> & Related Work** | `Todo` | | | | | X | X |
@@ -183,17 +183,6 @@ Notes:
 | | **6.4 Experiments** | `Todo` | | | | | X | X | 
 | | **6.5 Analysis** | `Todo` | | | | | X | X | 
 | | **6.6 Conclusion** | `Todo` | | | | | X | X | 
-
-* **Months 1-6:**
-  * Literature Review & Design: Investigate PCG techniques for avatars, environments, FX, and inventory fusion.
-  * System Design: Draft the architecture for procedural modules and player-driven item hybridization.
-  * Development Phase I: Implement initial procedural modules in Unity (avatar skins, dialog, arena layouts, FX).
-  * Prototype Item Fusion: Develop a basic system for mixing inventory items that affect gameplay pacing.
-  * Integration & Playtesting: Integrate the PCG modules into Sumobot; conduct user studies to measure replayability and pacing changes.
-  * Iterative Tuning: Adjust systems based on user data and qualitative feedback.
-* **Months 7-9:**
-  * Final Data Analysis: Compare replayability metrics (e.g., session lengths, repeat play rates) with and without PCG interventions.
-  * Paper Drafting: Compile findings, draft the manuscript, and prepare for journal submission.
 
 ### Research 3: Strategy Modelling in Sumobot
 * **Months 1-4:**
@@ -206,4 +195,4 @@ Notes:
   * Visualization Tools: Develop graphs and visualization tools to represent the evolving strategy.
 * **Months 7-9:**
   * Validation & Refinement: Validate the strategy models through simulation and predictive testing.
-  * Manuscript Preparation: Finalize analysis, document results, and draft the paper for submission.
+  * Manuscript Preparation: Finalize analysis, document results, and draft the paper for submission. 
