@@ -3,6 +3,7 @@
 Notes: 
 * This document focus on core game development, excluding the AI/ML and PCG modules development. 
 * Possible status of a task: `Todo`, `Doing`, `Done`, `Pending`, `TBD`, `Dropped`. 
+* This is just a guideline. For more practical, create issues and use git project instead. 
 
 | Task | Subtask | Status | 1* | 2 | 3 | 4 | 5 | 6* | 7 | 8 | 9 | 10 | 11 | 12 | 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
