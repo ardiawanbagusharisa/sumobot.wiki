@@ -8,26 +8,26 @@ Notes:
 | Task | Subtask | Status | 1* | 2 | 3 | 4 | 5 | 6* | 7 | 8 | 9 | 10 | 11 | 12 | 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | | | | | | | | | |
-| **1. Requirement & Planning** | **1.1 Game Design** | `Doing` | X | | | | | | | | | | | |
-| | **1.2 Technical Design** | `Doing` | X | | | | | | | | | | | |
-| | a. Architecture | `Doing` | X | | | | | | | | | | | |
+| **1. Requirement & Planning** | **1.1 Game Design** | `Done` | V | | | | | | | | | | | |
+| | **1.2 Technical Design** | `Done` | V | | | | | | | | | | | |
+| | a. Architecture | `Done` | V | | | | | | | | | | | |
 | | b. PCG Modules | `Doing` | X | X | | | | | | | | | | |
 | | c. Network | `Todo` | | X | X | | | | | | | | | |
-| | **1.3 Timeline** | `Doing` | X | X | | | | | | | | | | |
+| | **1.3 Timeline** | `Done` | V | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
 | **2. Core Gameplay Implementation** | **2.1 Basic Mechanics** | `Doing` | X | X | | | | | | | | | | |
-| | a. Core Gameplay | `Todo` | X | X | | | | | | | | | | |
-| | b. Core Scenes | `Todo` | X | X | | | | | | | | | | |
+| | a. Core Gameplay | `Doing` |  | ~ | | | | | | | | | | |
+| | b. Core Scenes | `Doing` |  | ~ | | | | | | | | | | |
 | | c. Network RnD| `Todo` | | X | X | | | | | | | | | |
-| | **2.2 Setup Project Repo** | `Doing` | X | | | | | | | | | | | |
-| | a. Learn basic Git | `Doing` | X | | | | | | | | | | | |
-| | b. Clone & Create Local | `Doing` | X | | | | | | | | | | | |
+| | **2.2 Setup Project Repo** | `Done` | V | | | | | | | | | | | |
+| | a. Learn basic Git | `Done` | V | | | | | | | | | | | |
+| | b. Clone & Create Local | `Done` | V | | | | | | | | | | | |
 | | | | | | | | | | | | | | | |
 | **3. UI & Control Interfaces** | **3.1 Basic Control** | `Doing` | X | X | | | | | | | | | | |
-| | a. Core UI Buttons | `Doing` | X | X | | | | | | | | | | |
-| | b. Gameplay UI Buttons | `Doing` | X | X | | | | | | | | | | |
-| | **3.2 Live Code Feature** | `Doing` | X | X | X | | | | | | | | | |
-| | a. Live Code UI | `Todo` | | X | | | | | | | | | | |
+| | a. Core UI Buttons | `Doing` | ~ | ~ | | | | | | | | | | |
+| | b. Gameplay UI Buttons | `Doing` |  | ~ | | | | | | | | | | |
+| | **3.2 Live Code Feature** | `Doing` |  | ~ | X | | | | | | | | | |
+| | a. Live Code UI | `Doing` | | ~ | | | | | | | | | | |
 | | b. Live Code Interface & Integration | `Todo` | | X | X | | | | | | | | | |
 | | **3.2 AI Script Feature** | `Todo` | | X | X | | | | | | | | | |
 | | a. Script Editor UI | `Todo` | | X | X | | | | | | | | | |
