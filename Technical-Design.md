@@ -536,6 +536,8 @@ Live command is one of the control mode player can use as an alternative control
 There are two kind of structures for now, one is UI and another is the program structure. On the UI structure, we have 1 object as the root. This object is just a placeholder. Hierarchically, it contains the triangle folding button, the command text input field, and the log field to show the command log and the notification. Refer to the associated figure. On the program strcuture, there is a regex to check the input syntax, the general functions that contains mostly the UI functionalities, and lastly the main command and public API functions that the player can use to perform in the live command mode and probably in the AI script mode.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/16%20livecommandstructure.png" width="600" title="Live Command Structure" alt="Live Command Structure"/> 
 
+
+
 #### Interactive Tutorial 
 It is likely that we will make the interactive tutorial as a standalone module. Generally, there are UI structure, and the class structure. 
 1. UI Structure: contains of UI elements such as background overlay, textbox, pointer, progress indicator, next & skip buttons. 
@@ -887,3 +889,1197 @@ flowchart TD
 
 ### Networking 
 TBD
+
+---
+
+## **Modules System in Sumobot (Including Several Features and PCG)**  
+The modular system in Sumobot allows the robot to be configured with various modules that affect appearance, performance, and gameplay strategy. In addition, many elements in the game will be procedurally generated (Procedural Content Generation, PCG).
+
+---
+
+### **Dynamic AI Modules**  
+AI opponents in Sumobot have adaptive intelligence that enables them to develop strategies dynamically based on match conditions. With dynamic AI modules, they can adjust movement patterns, attacks, and skill usage in real-time.
+
+### **How Does Adaptive AI Work?**  
+AI in Sumobot uses procedural content generation (PCG) and machine learning to analyze player gameplay patterns, then adjust their strategy to be more competitive.
+
+AI can do the following:
+- Learn the player’s movement patterns and look for gaps in their defense.
+- Avoid danger zones or traps in the arena.
+- Adjust the intensity of attacks according to the opponent's strength.
+- Optimize skill usage at the right time.
+
+#### **AI Movement Based on Danger Zones**  
+AI uses a heatmap of dangerous areas to determine safe and unsafe spots.
+
+Danger Zones may include:
+- Edge of the arena → Higher risk of falling.
+- Areas with active traps → For example, slippery floors or electric fields.
+- Close to enemies with strong push power → Avoid robots that can easily knock the AI off.
+
+**AI Strategy to Avoid Danger Zones**  
+- If the AI detects the arena is getting smaller, it will move to a safer position.
+- If the AI is hit and nearly falls, it will use counter-movement or dash to survive.
+- The AI can trap players by luring them into dangerous areas, then launching a surprise attack.
+
+#### **AI Attack Adjustment Based on Enemy Strength**  
+AI can adjust the frequency and type of attack based on analysis of the enemy’s strength.
+
+#### **How Does the AI Analyze Enemy Strength?**
+- If the opponent has high armor, the AI will use attacks that bypass defenses (such as penetration weapons).
+- If the opponent has large knockback, the AI will be more cautious and use counterattacks instead of direct fighting.
+- If the AI is stronger in close combat, it will play aggressively and try to get close to the opponent.
+- If the AI is weaker in close combat, it will keep its distance and rely on defensive strategies.
+
+#### **AI Strategy Based on Enemies:**
+| Enemy Type              | AI Strategy                                                                 |
+|-------------------------|------------------------------------------------------------------------------|
+| Enemy with high knockback | AI will be more defensive, avoid the edge of arena, and counter-dash.      |
+| Enemy with strong armor   | AI will use armor-penetrating weapons or look for openings to attack weaker parts. |
+| Fast enemy                | AI will play more defensively and try to set traps.                        |
+| Slow but strong enemy     | AI will maneuver more and attack from hard-to-reach sides.                |
+
+#### **Optimal Use of Skills & Power-Ups**  
+The AI will choose the right time to use buffs for maximum advantage.
+
+#### **How Does the AI Decide When to Use Skills & Power-Ups?**  
+- When in a dangerous situation → For example, the AI uses a speed boost when at risk of falling off the arena.  
+- When spotting a major attack opportunity → For example, the AI activates a damage buff before attacking a weak enemy.  
+- When having a chance to survive longer → For example, the AI uses a shield or knockback resistance when its HP is low.
+
+#### **Examples of Power-Ups & How the AI Uses Them Strategically:**
+| Power-Up                          | How does the AI use them?                                                                 |
+|----------------------------------|-------------------------------------------------------------------------------------------|
+| Speed Boost (Speed Increase)     | Used to chase enemy or escape from dangerous situations.                                 |
+| Damage Buff (Attack Increase)    | Used before launching a major attack to make it more effective.                          |
+| Shield/Armor Buff (Defense Increase) | Used when the AI is being attacked repeatedly to survive longer.                     |
+| Knockback Resistance (Reduce Knockback) | Used if the AI is about to fall out of the arena to reduce the knockback effect. |
+
+#### **Adaptation Based on Match History**  
+The AI can use data from previous matches to adapt to the player's patterns.
+
+#### **How Does the AI Learn the Player's Playstyle?**  
+- If the player frequently uses fast attacks, the AI will rely more on dodging and counterattacks.  
+- If the player prefers to defend and wait for the right moment to strike, the AI will play more aggressively to force them out of their comfort zone.  
+- The AI can avoid frequently used attack patterns by analyzing the timing and range patterns of the player's moves.
+
+
+---
+
+
+### **AI Behavior Model: AI Level 1–3 (Basic AI – Dummy & Clumsy)**
+
+The AI at this level is the most basic and easiest to defeat. However, there are small differences between Level 1, 2, and 3, especially in movement patterns, speed, and slight improvements in reacting to enemies.
+
+#### **Objective**  
+This AI is designed to be a very easy enemy, suitable for beginners who are just learning the game mechanics.
+
+#### **Skill Usage**  
+**Can't Use Boost & Stone**  
+This AI level has no access to Boost or Stone, so its movement is limited to basic mechanics only.
+
+#### **Core Abilities & Differences Between Levels**
+| Ability          | Level 1 (Dummy)                                           | Level 2 (Weak Fool)                                           | Level 3 (Slightly Smarter Fool)                               |
+|------------------|-----------------------------------------------------------|---------------------------------------------------------------|---------------------------------------------------------------|
+| Movement         | Super linear, only moves straight with no variation.     | Still linear, but sometimes moves slightly sideways.           | Starts to slightly adjust direction but remains predictable.  |
+| Speed            | Slow (the slowest among all AI).                         | Slightly faster than Level 1.                                  | Almost like a beginner player but still quite slow.           |
+| Reaction to Enemy| Ignores enemy’s position, always moves straight.         | Starts to slightly adjust direction if the enemy is too far.   | Sometimes can turn slightly to chase the enemy but is still easy to evade. |
+| Attack           | Crashes into the enemy without considering the situation.| Still crashes randomly but hits the enemy more often.          | Starts to understand knockback a little, but still makes frequent mistakes. |
+| Arena Awareness  | Doesn't recognize the arena boundaries, can fall off on its own. | Sometimes stops before falling, but still makes mistakes often. | Slightly more aware, but can still fall if pressured.         |
+| Evasion          | Cannot evade, only moves straight.                       | Still cannot evade, but moves sideways more often.             | Occasionally steps back slightly, but still easily pushed.    |
+
+#### **Detailed Abilities Per Level**
+
+**AI Level 1: Dummy (Super Dumb)**  
+**Characteristics:**
+- Only moves straight toward the enemy with no change in direction at all.  
+- Very slow, even new players can easily dodge it.  
+- Can fall off the arena on its own because it doesn't recognize the arena boundaries.  
+- Cannot read enemy movement, just keeps moving forward without thinking.
+
+**AI Level 2: Dumb**  
+**Characteristics:**
+- Still moves toward the enemy, but occasionally shifts slightly to the side.  
+- Slightly faster than Level 1, but still easy to beat.  
+- Can slightly react if the enemy moves too far away, but still makes frequent blunders.  
+- Hits the enemy more often when bumping, but still can fall off the arena on its own.
+
+**AI Level 3: Clumsy But Slightly Smarter**  
+**Characteristics:**
+- More aggressive than Level 1 and 2, more frequently chases the enemy.  
+- Can turn slightly to try approaching the target.  
+- Falls off the arena less often, but still easily pushed out.  
+- Sometimes stops briefly before falling, but still makes many mistakes.  
+- Almost like a beginner player, but still easy to exploit.
+
+#### **General Limitations of AI Level 1–3**
+
+- **Can't use boost or stone**  
+  These AI levels do not have access to any skills.  
+  They cannot perform extra pushes or resist knockback using Stone.
+
+- **Cannot Defend & Always Move Forward**  
+  The AI doesn’t know when to defend, so it always moves forward regardless of the situation.  
+  It will never move backward to avoid attacks or regroup its strategy.
+
+- **Easily Falls Off the Arena**  
+  - Level 1 almost always falls off by itself.  
+  - Level 2 sometimes stops before falling, but still dumb.  
+  - Level 3 starts to pause slightly before falling, but still often gets trapped near the edge.
+
+#### **Example Situations & Gameplay**
+
+**Situation 1: AI Falls Off On Its Own**  
+(*All levels, but especially bad in Level 1–2*)  
+- The player stands still in the center of the arena.  
+- AI moves straight forward and tries to bump into the player.  
+- Player dodges slightly to the side → AI keeps moving forward and falls off.
+
+**Situation 2: AI Trapped Near the Arena Edge**  
+(*Happens in Level 2–3*)  
+- The player lures the AI near the edge of the arena.  
+- AI keeps moving forward but stops briefly before falling.  
+- Player bumps it a little → AI panics and ends up falling anyway.
+
+**Situation 3: AI Tries to Follow the Player, But Is Too Slow**  
+(*Happens in Level 3, slightly smarter but still weak*)  
+- Player moves quickly in a different direction.  
+- AI tries to chase but reacts slowly.  
+- Player can easily trick the AI and hit it from the side.
+
+#### **AI Algorithm & Techniques Used**
+
+**Techniques Used:**  
+Finite State Machine (FSM) + Hardcoded Rules  
+- FSM is used to create simple transitions between AI states, for example:  
+  `"Move Forward"` → `"Fall"` → `"Reset"`  
+- The AI only follows hardcoded rules, without analyzing the enemy.
+
+**Level 1:** No additional logic, the AI just moves forward without thinking.  
+**Level 2–3:** Slightly smarter AI, with a probability of turning before falling.
+
+**FSM Structure:**
+- **State 1: Move Forward** → AI moves forward without changing direction.  
+- **State 2: Random Turn (Level 2 & 3)** → Slight change in direction based on a random function.  
+- **State 3: Fall / Get Stuck** → If the AI reaches the arena edge, it might fall or keep going.
+
+**Basic Algorithm:**
+```
+if (atArenaEdge)
+{
+    if (level == 1)
+    {
+        Fall();
+    }
+    else if (level >= 2)
+    {
+        if (Random.value < 0.5f)
+        {
+            Turn();
+        }
+    }
+}
+
+MoveForward();
+```
+
+---
+
+
+### **AI Behavior Model: Level 4–6 (Intermediate AI – Basic Competitive)** 
+
+#### **Objective** 
+These AI levels are designed to provide a greater challenge than the earlier ones. The AI begins to demonstrate basic gameplay patterns, can read enemy positions, and makes better use of the arena. However, they still have many limitations, especially in complex strategies and **CANNOT** use Skill Boost or Stone.
+
+#### **Skill Usage**  
+**Can't use Skill Boost or Stone**  
+These AIs still do not have access to any skill mechanics. All movements and attacks are based on basic patterns, without performance enhancements from items or special effects.
+
+#### **Core Abilities & Level Differences**  
+- AI can start avoiding the edge of the arena and no longer falls off easily.  
+- AI begins to intentionally push enemies toward the arena edge.  
+- AI can read enemy positions and tries to attack from more advantageous angles.  
+- If the AI is about to fall, it will try to return to the center of the arena.
+
+| Ability            | Level 4 (Basic Competitive - Weak)                         | Level 5 (Basic Competitive - Normal)                         | Level 6 (Basic Competitive - Strong)                          |
+|--------------------|-------------------------------------------------------------|----------------------------------------------------------------|----------------------------------------------------------------|
+| Movement           | More flexible than beginner AI but still quite predictable. | Starts moving sideways more often to find better attack positions. | Can move more variably and adjust direction faster if the enemy moves. |
+| Speed              | Almost as fast as a beginner player but still slightly slower. | Faster and can start performing simple maneuvers.              | Nearly matches human player speed but still lags in quick reactions. |
+| Reaction to Enemy  | Can approach the enemy better but often loses momentum.      | Starts to read enemy movement direction slightly and tries to adjust attacks. | More aggressive in chasing the enemy and can predict their movement better. |
+| Attack             | Still crashes into the enemy directly without much variation. | Starts trying to attack from angles that are harder for the enemy to avoid. | Can attack from multiple directions and is more effective in pushing enemies. |
+| Arena Awareness    | Can recognize the arena edges but still falls often when pressured. | More frequently attempts to return to the center if about to fall. | Almost never falls on its own and can use the arena edges to trap the enemy. |
+| Evasion            | Still struggles to avoid aggressive enemies.               | Can start backing away slightly if threatened.                 | Can perform simple evasive movements when attacked from certain directions. |
+
+#### **Detailed Abilities Per Level**
+
+**AI Level 4: Basic Competitive – Weak**
+**Characteristics:**
+- Performs better than Level 3 but is still quite predictable. If the enemy moves sideways, the AI often struggles to adjust its direction.  
+- Almost comparable to a beginner player but still slower than higher-level AI.  
+- Understands the need to approach the enemy more properly, but often loses momentum during attacks.  
+- Still crashes into the enemy without much variation, but more effectively than previous AIs.  
+- Can recognize the edge of the arena but still frequently falls if pressured by a more aggressive enemy.  
+- Still cannot actively dodge, but is harder to predict than beginner AIs.
+
+**AI Level 5: Basic Competitive – Normal**
+**Characteristics:**
+- Starts moving sideways more often to find better attacking angles.  
+- Faster than Level 4 and begins to perform simple maneuvers.  
+- More responsive to enemy movement and can slightly read the enemy’s direction before attacking.  
+- Starts attacking from harder-to-avoid angles instead of directly head-on.  
+- More frequently returns to the center if close to falling, but can still be defeated with strong pressure.  
+- Can retreat slightly if threatened, though it still lacks advanced dodging behavior.
+
+**AI Level 6: Basic Competitive – Strong**
+**Characteristics:**
+- Moves with more variation and corrects direction faster when enemies shift.  
+- Almost matches human player speed, but still lacks the fast reaction time of higher-level AI.  
+- More aggressive in chasing enemies and better at predicting enemy direction.  
+- Capable of attacking from multiple angles and is more effective at pushing enemies out of the arena.  
+- Rarely falls off by itself and can use the arena edge to trap enemies.  
+- Can perform basic dodging when attacked from certain directions, but still lacks the complexity of advanced dodging.
+
+### **General Limitations of AI Level 3-6**
+- Still can't use boost or stone
+- Cannot deeply analyze enemy patterns → AI only reacts to the enemy’s position, but can’t predict their strategies or attack patterns effectively.
+- Still easy to defeat with aggressive playstyles → If the enemy attacks constantly without giving space, this AI level struggles to respond properly.
+
+
+#### **Example Situations & Gameplay**
+- **Situation 1**: AI Level 4-6 can start turning slightly before attacking, making it less predictable than AI Level 1-3.
+- **Situation 2**: If pushed to the edge of the arena, the AI will try to retreat and return to the center, but can still be forced out if pressured.
+- **Situation 3**: AI attempts to find better attack angles, such as attacking from the side or behind, rather than directly from the front like beginner AI.
+
+#### **AI Algorithms and Techniques Used**
+**Techniques used**: FSM + Rule-Based AI + Simple Pathfinding
+- FSM is still used, with additional rules based on enemy and arena position.
+- AI can recognize the arena edges and attempt to turn back before falling.
+- AI tries to find strategic positions before attacking.
+- Smarter than beginner AI, but still unable to analyze enemy patterns.
+  - Level 4-5: AI still struggles to dodge enemy attacks.
+  - Level 6: Starts moving back to the center after nearly falling.
+
+#### **Additional Logic**
+- Avoiding the arena edge (basic position-based pathfinding).
+- AI starts trying to push enemies (detects distance and adjusts direction accordingly).
+
+#### **Basic Algorithm**
+
+```
+if (atArenaEdge)
+{
+    ReturnToCenter();
+}
+else if (distanceToEnemy < attackThreshold)
+{
+    MoveTowardEnemy();
+}
+else
+{
+    FindStrategicPosition();
+}
+```
+
+
+---
+
+
+### **AI Behavior Model: AI Level 7–9 (Advanced AI – Competitive)**
+
+#### *Objective**
+AI at this level starts becoming a serious opponent, offering a significant challenge to players. They begin to read enemy patterns, use more adaptive strategies, and—most importantly—start using skills. However, their usage is still imperfect and some weaknesses remain.
+
+#### **Skill Usage**
+Can use skill, but still in the learning phase.  
+- Boost → Only used when the AI is very close to the enemy or in certain situations.  
+- Stone → Used when the AI feels threatened or is close to losing.
+
+#### **Core Capabilities & Differences Between Levels**
+- AI tries to read the player’s strategy. For example, if the player frequently uses Boost attacks, the AI will try to avoid them.
+- Able to adapt attacks based on enemy movement.
+- Instead of always charging, AI begins choosing when to attack and when to defend.
+- Can seek strategic positions to push the enemy to the edge of the arena.
+- **Boost:** Used only when AI is really close to the enemy, but not yet fully optimized in all scenarios.
+- **Stone:** Used only in emergency situations, like nearly falling or under heavy pressure.
+
+#### **Detailed Abilities Per Level**
+| Ability           | Level 7 (Advanced - Weak)                                                                 | Level 8 (Advanced - Normal)                                                            | Level 9 (Advanced - Strong)                                                                 |
+|-------------------|-------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| Movement          | Can move more dynamically but is still slightly stiff when avoiding fast attacks.        | Starts to perform smoother maneuvers to evade attacks.                                  | Moves very flexibly, difficult to predict for average players.                               |
+| Speed             | Almost matches human players in speed but still slightly slow in reaction time.          | Speed is more stable and adapts to combat situations.                                   | Nearly as fast as expert AI, capable of quick reactions in various conditions.               |
+| Reaction to Enemy | Can read the enemy’s direction but often loses momentum in duels.                        | Can analyze enemy movement better and find attack openings.                             | Quick reaction to enemies, can immediately adapt to the player’s playstyle.                  |
+| Attack            | Starts using more effective attack angles but still sometimes attacks head-on.           | Can attack from more difficult angles and use pushing techniques more intelligently.     | Can execute tactical attacks by utilizing the arena and the enemy’s position.                |
+| Arena Awareness   | Can avoid falling on its own but can still be trapped under pressure.                    | Rarely falls on its own and can return to the center of the arena efficiently.           | Very difficult to push off the arena, can use the edge to trap enemies.                      |
+| Evasion           | Sometimes too slow to avoid strong pushes from enemies.                                  | Can back off and evade attacks but can still be tricked by certain strategies.           | Can effectively dodge attacks and counter if the enemy is too aggressive.                    |
+
+**AI Level 7: Getting Smarter, But Still Flawed**  
+**Characteristics:**
+- The AI is more adaptive but still frequently makes small mistakes.
+- Can read enemy patterns, but responses are not perfect.
+- Uses Boost only when very close to the enemy, often activating it too late.
+- Often fails to use Stone due to hesitation.
+- Rarely falls on its own anymore, but can still be defeated by quick push strategies.
+- Experienced players can still outsmart it with sudden moves or bait tactics.
+
+**AI Level 8: Tactical, But Inconsistent**  
+**Characteristics:**
+- Smarter in analyzing player patterns and can slightly adjust strategies.
+- Boost is used more often and in better moments, but still sometimes too early or too late.
+- Stone is used more appropriately, but sometimes the AI holds on to it for too long.
+- More flexible movement, can back away if feeling threatened.
+- Harder to push out of the arena but still vulnerable in some situations.
+- Players must start using smarter strategies, as this AI can apply real pressure.
+
+**AI Level 9: A Serious Opponent, Almost Like an Experienced Player**  
+**Characteristics:**
+- Can read attack patterns well and starts making smarter decisions.
+- Boost is used more optimally, often at the right moment to attack.
+- Stone is used tactically, helping the AI survive when under real threat.
+- Reacts quickly to player movement, making it hard to fool with basic attacks.
+- Very hard to push off the arena, as it always tries to return to the center when in danger.
+- Can execute simple bait strategies, like luring the player to a certain area before counterattacking.
+- Average players will likely struggle to win, as this AI can respond well to various playstyles.
+
+### **General Limitations of AI Level 7–9**
+- Still makes mistakes in the timing of Boost and Stone usage.
+- Sometimes holds onto Stone for too long, eventually failing to use it at all.
+- Not yet fully capable of countering smarter aggressive player strategies.
+
+#### **Example Situations & Gameplay**
+- The enemy is near the edge of the arena → AI uses Boost for a final push.
+- AI is about to fall off the arena → AI uses Stone to knock back the enemy and attempt to recover.
+- The opponent frequently uses Boost to attack → AI tries to sidestep to avoid a direct hit.
+- When under pressure, AI may choose to retreat to the center of the arena instead of charging forward.
+
+#### **AI Algorithms and Techniques Used**
+**Techniques Used:** Behavior Tree (BT) + Decision Tree + Reinforcement Learning (RL) *(optional)*  
+- **Behavior Tree** allows more flexible decision-making and strategy selection.  
+- **Decision Tree** helps the AI determine when to attack, defend, or evade.  
+- **Reinforcement Learning (optional):** Enables AI to learn and improve through match experience.
+
+**Level Progression:**
+- **Level 7:** AI can use Boost and Stone, but often mistimes them.
+- **Level 8:** AI uses skills more frequently and with better timing.
+- **Level 9:** AI nearly resembles a pro player, capable of reading enemy patterns effectively.
+
+**Additional Logic:**
+- AI reads enemy movement patterns and chooses whether to attack or retreat.
+- Boost & Stone are used **tactically**, not spammed randomly.
+- Begins to **deceive players** with movement strategies.
+
+#### **Behavior Tree Structure:**
+```
+Root  
+ ├── Check Enemy Distance  
+ │    ├── Close → Attack  
+ │    ├── Far → Chase  
+ │    ├── Threatened → Defend  
+ │  
+ ├── Check Skills  
+ │    ├── Use Boost (if range is right)  
+ │    ├── Use Stone (if near falling)  
+ │  
+ ├── Check Arena  
+      ├── Near Edge? → Return to Center  
+      ├── Strategic Position? → Hold
+```
+
+#### **Basic Algorithm:**
+```
+if (nearArenaEdge) returnToCenter();
+else if (distanceToEnemy < attackRange) {
+   if (canUseBoost) useBoost();
+   else attackEnemy();
+}
+else if (aboutToFall) useStone();
+else findStrategicPosition();
+```
+
+---
+
+
+### **AI Behavior Model AI Level 10+ (Expert AI - Master)**
+
+#### **Objective**  
+This AI is designed to be an opponent that can rival pro players, with the ability to read the opponent’s patterns, use adaptive strategies, and most importantly, utilize skills perfectly. This AI doesn’t just react but can also plan and deceive the enemy, making it the highest challenge in the Sumobot game.
+
+#### **Skill Usage**  
+- Can use skill, used strategically.  
+- AI waits for the best moment to attack or defend.  
+- No wasted skills, every usage has a clear purpose.
+
+#### **Main Capabilities**
+
+**Opponent Pattern Prediction**  
+- AI can recognize the opponent’s playstyle.  
+- If the opponent often uses Boost, AI will not fight head-on, but will look for a way to dodge or take advantage of the opponent’s momentum.  
+- If the opponent plays defensively, AI can pretend to be passive to bait an attack and then launch a strong counterattack.
+
+**Avoiding Knockback**  
+- AI won’t get knocked back easily.  
+- If the AI sees the enemy preparing to use Boost, it will position itself so that the impact is minimal or use the momentum to counter.
+
+**Perfect Skill Management**  
+**Boost Usage**  
+- Only used when the enemy is in a vulnerable position.  
+- Not used carelessly for attacking, but for a final blow to push the enemy out.  
+**Stone Usage**  
+- Only used if there’s a big chance to turn the tide.  
+- AI won’t waste Stone if the situation is not favorable.  
+- Can be used reactively or offensively depending on the situation.
+
+#### **Advanced Strategy**  
+- AI can pretend to be passive to lure the opponent, then suddenly attack with high speed.  
+- Can control the rhythm of the game and bait the opponent into making mistakes.  
+- Utilizes the arena and enemy’s position to gain a tactical advantage.
+
+#### **Limitations of AI Level 10+**  
+- Can still be defeated by very unpredictable human players.  
+- Cannot fully read the player’s intent, if the player deliberately plays unpredictably, AI can lose its rhythm.
+
+#### **Example Situations & Gameplay**
+
+**Situation 1: AI Fighting a Player Who Often Uses Boost**  
+- AI recognizes the opponent’s pattern of frequently using Boost to attack.  
+- Instead of fighting directly, the AI adjusts its position so the enemy’s Boost is ineffective.  
+- AI waits for the opponent to lose momentum, then launches a counterattack with Boost.
+
+**Situation 2: AI Waiting for the Right Moment to Use Boost**  
+- AI doesn’t randomly use Boost to attack.  
+- If the AI sees the enemy in a bad position (e.g. near the edge, off balance, or making a wrong move), then it uses Boost for a final hit.  
+- This ensures that Boost has maximum impact and isn’t wasted.
+
+**Situation 3: Knockback Duel**  
+- If AI is involved in a knockback duel, it doesn’t immediately use Stone.  
+- AI only uses Stone if it’s confident it can win the knockback and push the enemy out.  
+- If the chance of winning is low, AI will look for another alternative, such as dodging or repositioning.
+
+### **AI Algorithms and Techniques Used**
+
+**Techniques used:** Behavior Tree (BT) + Monte Carlo Tree Search (MCTS) + Machine Learning (ML) (Optional: Deep Reinforcement Learning - DRL)  
+- At this level, the AI learns and adapts to the opponent.  
+- The AI mimics pro player playstyles, sets up strategies, and can predict enemy movement based on patterns observed during the match.
+
+### **Behavior Tree (BT) + Decision Tree (DT)**  
+- The AI chooses actions based on the opponent’s state and the arena condition.  
+- The Behavior Tree structure is more complex, covering a variety of dynamic strategies:
+
+```
+Root  
+ ├── Analyze Opponent  
+ │    ├── Learn Movement Patterns  
+ │    ├── Analyze Speed and Direction  
+ │  
+ ├── Choose Strategy  
+ │    ├── If opponent is aggressive → Defend  
+ │    ├── If opponent is passive → Attack aggressively  
+ │  
+ ├── Execute Action  
+      ├── If opponent is close → Attack / Push  
+      ├── If AI is about to fall → Use Stone  
+      ├── If position is bad → Reposition to center  
+```
+
+#### **AI Pseudo Code:**
+
+```
+string strategy = "";
+
+if (DetectMovementPattern(opponent) == "aggressive") {
+    strategy = "defend";
+} else if (DetectMovementPattern(opponent) == "passive") {
+    strategy = "attack";
+}
+
+if (strategy == "attack" && distanceToOpponent < pushRange) {
+    UseBoost();
+    PushOpponent();
+} else if (strategy == "defend" && atArenaEdge) {
+    UseStone();
+    ReturnToCenter();
+}
+```
+
+#### **Monte Carlo Tree Search (MCTS)**  
+The AI uses Monte Carlo Tree Search (MCTS) to predict the best move in the game by simulating many possible actions before choosing the most beneficial one.
+
+**How MCTS works:**  
+- Simulation → AI tests several possible actions in a simulated scenario.  
+- Evaluation → AI calculates the success probability of each action.  
+- Choose Best Move → AI selects the move with the highest chance of winning.
+
+**Example:**  
+The AI is near the edge of the arena, and the opponent is in the center.  
+The AI simulates several possibilities:
+- Direct attack → Might succeed but risks falling.
+- Wait for the opponent to move → Safer option.
+- Step back, then counterattack → Might trick the opponent.  
+The AI picks the option with the highest win probability.
+
+### **MCTS Pseudo Code for Move Selection:**
+
+```
+move = selectMoveWithMCTS()
+executeMove(move)
+```
+
+#### **Machine Learning (Optional: Deep Reinforcement Learning - DRL)**  
+- The AI plays thousands of matches and learns win patterns.  
+- It learns optimal positioning, the best timing to attack, and how to avoid enemy attacks.
+
+**Suitable RL algorithms:** Deep Q-Learning (DQL) or Proximal Policy Optimization (PPO).
+
+**RL Implementation:**  
+- AI receives a reward (+1) if it pushes the enemy out.  
+- AI receives a penalty (-1) if it falls off on its own.  
+- The AI tries different strategies and learns from the outcomes.  
+Over time, the AI finds the most effective way to play.
+
+**Reward Structure in DRL:**
+
+```
+if (win) {
+    reward += 1f;
+}
+if (fall) {
+    reward -= 1f;
+}
+if (SuccessfullyOutsmartedOpponent()) {
+    reward += 0.5f;
+}
+```
+
+---
+
+
+### **Avatar Customization System**  
+**Procedural Avatar Generation in Sumobot**
+
+In Sumobot’s Avatar Customization, there is a “Recommendation” option. This system allows players to procedurally generate avatars. This means the system will automatically select or adjust the robot avatar elements based on specific rules. With this method, each player can get a unique robot appearance without having to choose every element one by one.
+
+#### **How Does This System Work?**  
+The system uses basic rules and certain parameters to generate combinations of color, accessories, and visual effects for the robot avatar. The data for this is gathered during Tutorial and Campaign matches. The system can learn from the player’s playstyle and choose colors, accessories, and effects accordingly.
+
+The AI will analyze patterns such as:  
+- How often does the player dash?  
+- How often does the player win or lose?  
+- Does the player frequently use defensive or offensive actions?
+
+The AI then uses this information to generate unique recommendations for each player.
+
+**Examples:**  
+- If a player finishes matches quickly and with trickery, the system will recommend black and gray colors.  
+- If the player often uses aggressive strategies (frequent dashing and hard collisions), the system may offer horn-shaped antennas or fire effects.  
+- If the player tends to play defensively (rarely gets hit, often dodges), the system may offer accessories like extra shields or energy field effects.  
+- If the player completes several matches without losing, the system can automatically add small visual effects such as electric sparks or an aura around the robot.  
+- If the player constantly loses, visual effects may be reduced or changed into small smoke puffs, giving the impression that the robot needs repairs.
+
+To prevent the system from getting confused while providing recommendations, the recommendation option will only read data from **one season** and will reset when the season changes.  
+Data for the first recommendation is taken from Tutorial and Campaign matches. After that, each season will use different data.  
+Recommendations are only reset when the season changes, and the data read comes from the **previous** season.
+
+#### **Procedural Dialog Generation in Sumobot**
+
+In Sumobot, avatars and enemies can automatically respond to the player’s robot appearance. This means in-game dialogue will change based on the player's avatar customization, such as color, shape, visual effects, and accessories used.
+
+#### **Objective of This System:**
+- Make avatar interactions feel more alive and personal.  
+- Increase immersion by giving the impression that avatars and enemies notice the player's appearance.  
+- Connect avatars and dialogue to the player’s gameplay and strategy.
+
+#### **How Does This System Work?**
+
+The automatic dialog system can be created using **rule-based conditions** or with **AI-based Natural Language Processing (NLP)** for more complex interactions.
+
+#### **Rule-Based Dialog System (Rule-Based PCG)**
+
+Each avatar and enemy has predefined dialog categories, and their lines will adjust according to the player’s avatar appearance.
+
+Avatars and enemies will check player avatar parameters such as:  
+- Robot color  
+- Visual effects used  
+- Accessories equipped  
+- Active event theme  
+
+Based on these parameters, avatars and enemies will give relevant comments.
+
+#### **AI-Driven Dialog System (AI/NLP-Based PCG)**
+
+This system uses AI to create more dynamic dialog based on the player’s appearance and playstyle. The AI can read player history and deliver unique responses. It can also adapt the tone and speaking style of avatars and enemies, depending on player customization.
+
+#### **Examples of AI-Driven Dialog Implementation:**
+
+- **If the player uses flame effects and has many victories**, the enemy avatar might say:  
+  *“I’ve seen robots with flame effects before… They’re usually super aggressive. Are you one of them?”*
+
+- **If an enemy uses bright colors and cute accessories**, your avatar might say:  
+  *“Haha, don’t be fooled by their cute looks! The friendliest-looking ones are often the backstabbers.”*
+
+- **If the player frequently loses and uses smoke effects**, the enemy might comment:  
+  *“Hmm… Looks like your robot needs some repairs. Or maybe you just need a new strategy?”*
+
+- **If the player often wins and has rare visual effects**, the enemy might be more cautious:  
+  *“I’ve seen you win 10 matches in a row. You must have some kind of secret strategy, huh?”*
+
+#### **Impact of the System**
+
+- Makes interactions more personal, as players will feel like the AI actually notices them.  
+- Can be used to give strategic hints. For example, if an AI Avatar sees the enemy using a specific color or shape, they might give advice on how to counter it.  
+- On the flip side, players can use this system to deceive enemies—designing an avatar that *looks* defensive but is actually used for an aggressive strategy.  
+- If the AI detects this kind of pattern, it can become “suspicious” and say things like:  
+  *“I won’t fall for that again. Your red paint doesn’t scare me anymore.”*
+
+#### **Future Updates & Features**
+
+- **Avatars are expected to recognize the opponent’s history.**  
+  - If the player frequently encounters the same enemy, the AI can give more personal dialog based on past experiences.  
+  - Example: *“Haha, you were so weak last time. Let’s see how much you’ve improved.”*
+- Players can receive reactions from enemy robots based on their customization in **PvP mode**.  
+- There may be special **challenges or events** where players must use certain customizations to unlock new dialog or missions.
+
+#### **Algorithms and Techniques for Procedural Content Generation (PCG)**
+
+**Perlin Noise or Simplex Noise**  
+**Used for:**
+- Colors and textures (e.g., gradient patterns or metallic effects on avatars).  
+- Procedural visual effects like glow or electric patterns.  
+
+**How it works:**  
+Generates smooth and natural-looking color or effect patterns, compared to harsh random outputs.  
+
+**Implementation:**  
+Can be used to create camouflage patterns, metallic effects, or unique textures on robots.
+
+**Genetic Algorithm (GA) for Avatar Recommendation**  
+**Used for:**
+- Suggesting optimal color and shape combinations based on player preferences.  
+- Evolving avatar designs based on previous player choices.  
+
+**How it works:**  
+Uses a fitness score system, where combinations frequently chosen by the player are more likely to be recommended in the future.
+
+**Rule-Based System + PCG for Accessories**  
+**Used for:**
+- Limiting the number of accessories equipped at once (e.g., 1 antenna, 1 visual effect, etc.).  
+- Generating visually appealing color combinations (e.g., avoiding color clashes).  
+
+**How it works:**  
+A rule-based system tied to color and shape guidelines ensures the procedural results still look appealing.
+
+#### **Modular Structure & Slot System**  
+
+**Main Module Slots:**
+- Weapon (1 Slot): Determines primary attack style.  
+- Armor (1 Slot): Provides additional defense or special effects.  
+- Wheels/Legs (1 Slot): Affects robot mobility.  
+- Accessory (1 Slot): Purely aesthetic or grants small bonus effects.
+
+**Note:**  
+- Players cannot equip all modules at once due to slot limitations.  
+- Some modules come in heavy/light variants, affecting the robot’s speed and balance.  
+- Modules can be obtained through purchases, crafting, or match rewards.
+
+---
+
+
+
+### **Physics-Based Interactions**  
+#### **Key Elements of Physics-Based Interactions with PCG**
+
+#### **Procedural Collision Effects**  
+When two robots collide, effects are generated based on several variables such as:  
+- **Impact speed** → The faster the robot, the greater the knockback and collision sound.  
+- **Robot mass** → Heavier robots deliver stronger knockback.  
+- **Collision angle** → A side collision will produce different effects compared to a frontal hit.  
+
+**PCG Implementation:**  
+Use **Impulse Physics formula** to calculate knockback:
+```
+void OnCollisionEnter(Collision collision) {
+    float impactForce = collision.relativeVelocity.magnitude;
+    float knockback = impactForce * Random.Range(0.8f, 1.2f); // PCG determines knockback
+    Vector3 knockbackDirection = -collision.contacts[0].normal;
+    Rigidbody rb = collision.rigidbody;
+    if (rb != null) {
+        rb.AddForce(knockbackDirection * knockback, ForceMode.Impulse);
+    }
+}
+```
+
+- Add Procedural Visual Effects: Spark particles only appear if `impactForce > 50`.  
+- Use PCG Audio: Collision sound pitch varies slightly to avoid repetition.
+
+#### **Force Calculation**  
+Pushes and collisions between robots are not calculated using static attack strength, but are generated **procedurally** by considering:  
+- Robot momentum before impact (speed × mass).  
+- Robot material → Different materials have varying elasticity:  
+  - Iron → Less knockback due to higher mass.  
+  - Rubber → Higher knockback due to increased bounce.  
+- Power-Up status → If the robot has an "Extra Boost" power-up, knockback can increase by 1.5x.  
+
+**PCG Implementation:**
+```
+float CalculateKnockbackForce(float speed, float mass, float powerUpMultiplier) {
+    float baseForce = speed * mass;
+    return baseForce * powerUpMultiplier * Random.Range(0.9f, 1.1f); // PCG variation
+}
+```
+
+#### **Procedural Friction & Traction System**  
+Friction between robot wheels and arena surfaces can be made dynamic using PCG. Some arenas have varying friction levels:  
+- Ice Arena → Low friction → Robots slide more easily.  
+- Sand Arena → High friction → Robots move slower but more stably.  
+- Metal Arena → Normal friction → Balanced movement.  
+- Variations within one arena → Some spots can be more slippery than others. Use **Perlin Noise** to generate a random friction map.  
+
+**PCG Implementation:**
+```
+float GetFrictionLevel(Vector3 position) {
+    return Mathf.PerlinNoise(position.x * 0.1f, position.z * 0.1f) * 0.5f + 0.5f;
+}
+```
+
+#### **Adaptive AI Response**  
+With PCG, AI can adjust strategies based on arena conditions and physical effects happening during the match:  
+- AI becomes more cautious in icy arenas due to slipperiness.  
+- AI acts more aggressively when a boost power-up is active.  
+- AI can use walls to absorb knockback from enemy attacks.  
+
+**PCG Implementation:**
+```
+if (arenaType == "Ice") {
+    aiMovementSpeed *= 0.8f;  // AI slows down movement
+}
+if (playerUsingBoost) {
+    aiDefensiveMode = true;   // AI avoids collisions
+}
+```
+
+#### **Algorithms or PCG Techniques Used**
+
+**Noise Function (Perlin/Simplex Noise)**  
+Used to create procedural variation in terrain and friction effects within the arena.  
+- **Perlin Noise** → For more natural friction distribution.  
+- **Simplex Noise** → For more complex terrain with unique effect zones.
+
+**Physics-Based Procedural Animation**  
+Used to control robot animations based on real-time physical interactions.  
+- **Inverse Kinematics (IK)** → Ensures robot animations adjust when hit by knockback.  
+- **Procedural Shaking** → Adds realism when the robot experiences strong impacts.
+
+**State-Based PCG Adjustments**  
+PCG dynamically adjusts physical effects based on match conditions:  
+- If many robots are in the arena → Knockback is reduced to avoid chaos.  
+- If only two robots remain → Knockback may be increased for a more dramatic duel.  
+- If the match lasts too long → The arena may change (e.g., the floor becomes more slippery).
+
+
+---
+
+
+### **Randomized Item Drops**
+
+The item drop system in Sumobot uses Procedural Content Generation (PCG) to prevent players from receiving the same items repeatedly. With PCG, each drop can have unique rarity, stats, special effects, and visual appearance.
+
+> **Note**: Rarity is a feature expected to be added in a future update. In the early game, rarity will either not be applied or will only include basic rarity levels.
+
+### **Basic PCG Mechanism in Item Drops**
+Each time a player receives a drop, the PCG algorithm determines:
+- Rarity (how rare the item is)  
+- Type of item (e.g., Armor, Weapon, etc.)  
+- Main stats & additional attributes
+- Chance of special effects (e.g., burn, shock, shield regen)  
+- Item design & visual appearance based on stats & rarity  
+
+#### **Rarity System in Randomized Items**
+PCG can assign item rarity using a Weighted Probability System, where stronger items have a lower drop chance.
+
+| Rarity     | Drop Percentage | Special Features                                               |
+|------------|------------------|----------------------------------------------------------------|
+| Common     | 50%              | Basic stats, no special effects                                |
+| Special    | 30%              | Slightly better than Common, can have small additional attributes |
+| Rare       | 15%              | Can have mild special effects                                  |
+| Epic       | 4%               | Has a combination of high stats & unique special effects       |
+| Legendary  | 1%               | Items with very rare special abilities                         |
+
+> **Note**:  
+> - Drop rates may change based on player progress (e.g., higher ranks increase the chance of getting Rare or Epic items).  
+> - Some items may only be available during specific events.  
+
+#### **Stat & Attribute Variation via PCG**
+To ensure no two items are exactly the same, equipment stats are generated **procedurally** within specific value ranges.
+**Example: Stat PCG for an "Energy Core"**  
+- The system randomly picks values within a defined min-max range.  
+- Some stats may scale with item rarity (e.g., Rare items tend to have higher stats than Common ones).  
+
+#### **Special Effects & Augmentations via PCG**
+Besides base stats, some equipment can gain special effects generated procedurally.
+> **Note**:  
+> - Each item can have 0 to 2 special effects (depending on its rarity).  
+> - Rarer effects have lower probabilities of appearing.  
+
+#### **Procedural Visuals & Item Models**
+To make items feel more unique, their visuals can change based on their attributes.
+
+#### **PCG System for Color & Texture**
+- Common → Basic color  
+- Special & Rare → Added accent colors  
+- Epic → Subtle glow effects  
+- Legendary → Glowing + unique particle effects  
+
+#### **Visual Effects Based on Item Powers**
+- Shockwave Effect → Blue aura  
+- Overclock Effect → Electric sparks  
+
+**Implementation**:  
+- The system blends color & texture based on item stats.  
+- Procedural shaders or particle effects can be used to enhance visual variety.  
+
+#### **Loot Table System & AI-Driven Adaptive Loot**
+Loot drops can be adjusted based on the player’s condition using two main methods:
+
+#### **1. Pure Random Drop**  
+All items have chances to drop based on their rarity and probabilities.  
+
+#### **2. Context-Based Drop (Adaptive Loot)**  
+Drops are tailored to player needs using AI/ML.  
+
+**Examples**:  
+- If a player frequently loses due to knockback, the system may increase drop rates for stabilizers or heavy armor.  
+- If a player is highly aggressive, the system may increase the chances of dropping power-up weapons.  
+
+**Implementation Example**:  
+- **Machine Learning** can analyze a player's playstyle and adjust drop rates based on habits.  
+- The system learns from past matches to provide more relevant loot.
+
+#### **PCG Algorithm Example**
+
+**Weighted Randomization Example in Unity (C#):**
+```
+public Item GenerateItem()
+{
+    float roll = Random.value;
+
+    if (roll < 0.01f) return GenerateLegendaryItem();
+    else if (roll < 0.05f) return GenerateEpicItem();
+    else if (roll < 0.20f) return GenerateRareItem();
+    else if (roll < 0.50f) return GenerateUncommonItem();
+    else return GenerateCommonItem();
+}
+```
+
+---
+
+
+
+### **Item Fusion System**
+
+### **Stat & Attribute Variation via PCG (Procedural Content Generation)**
+
+Rather than assigning static stats to items, PCG allows each fusion to generate items with varied attributes, depending on several factors:
+
+#### **A. Base Stats from Fusion Materials**
+- The resulting item’s stats are not just an average of the two input items.  
+- PCG introduces controlled randomness using probability-based algorithms to produce more diverse outcomes.
+
+**Example Implementation:**  
+When a player fuses a Fast Weapon (*+20% Attack Speed*) with a Heavy Weapon (*+50% Damage*), PCG can generate multiple possible results:
+| Fusion Result                | Attack Speed | Damage  |
+|-----------------------------|--------------|---------|
+| Medium Weapon (Average Stats)      | +10%        | +25%    |
+| New Weapon with Random Bias        | +15%        | +30%    |
+| Speed-Dominant Weapon              | +18%        | +20%    |
+| Damage-Dominant Weapon            | +5%         | +40%    |
+
+- PCG considers the weight of each input material, meaning the same fusion attempt can produce different results.
+- Special or rare items may receive bonus stats or unique buffs.
+
+#### **B. Elemental Effects & Buffs**
+
+- Fused items have a chance to gain additional effects through PCG-generated probabilities.
+- These effects are modular and may only appear if certain conditions are met (e.g. a strong Core Fusion).
+
+**Examples of Elemental Effects:**
+| Elemental Effect      | Appearance Chance | Special Condition                                      |
+|------------------------|-------------------|--------------------------------------------------------|
+| Stun Effect           | 20%               | If one of the fusion materials has an electric effect |
+| Durability +10%       | 10%               | If there's a Core Fusion or rare material              |
+| Poison Damage         | 5%                | If fusion materials have high attack stats             |
+
+- This system encourages players to experiment with different combinations to discover rare or unique effects.
+- Some effects are exclusive and may only appear on higher-tier items.
+
+### **PCG-Driven Visual Design System**
+PCG also influences the visual design of fused items, aiming to provide a unique visual experience based on the materials used in the fusion process.
+
+#### **A. Color & Texture**
+
+- PCG can generate the fused item’s color and texture based on the color attributes of its source materials.
+- This can include automatic gradients, transparency effects, or unique texture patterns.
+- PCG algorithms can blend colors using HSV/RGB models, ensuring the resulting visual output isn’t random, but has logical, consistent blending rules.
+- Higher quality items may include special visual effects, such as:
+  - Glow effects
+  - Transparency
+  - Animated patterns
+
+#### **B. Special Visuals for Rare Items**
+- If the fusion yields a rare or high-tier item, PCG can apply exclusive cosmetic effects to that item.
+- These effects are purely visual, but offer a sense of prestige and achievement.
+- PCG may also alter the item shape/design based on the number of times an item has been fused. For example: A multi-fusion item may appear larger or have a more unique silhouette.
+
+### **Algorithms and PCG Techniques Used**
+
+#### **Weighted Randomization for Stats & Effects**
+**Used for:**  
+- Generating varied fusion stats based on certain probabilities.  
+- Determining the chance of elemental effects appearing (e.g., Poison 5%, Stun 10%).  
+- Maintaining balance between randomness and control, as rare effects only appear when their probability conditions are met.  
+
+**How it works:**  
+Each attribute is assigned a probability weight that affects the chance of it appearing.
+
+**Sample Implementation:**  
+```
+string RollEffectChance(Dictionary<string, float> probabilities) {
+    float roll = Random.Range(0f, 100f);
+    float cumulative = 0;
+    foreach (var entry in probabilities) {
+        cumulative += entry.Value;
+        if (roll < cumulative)
+            return entry.Key;
+    }
+    return "No Effect"; // If no effect is triggered
+}
+```
+
+#### **Interpolation & Blend Functions for Stat Combination**
+**Used for:**  
+Determining fusion stats by interpolating between two base stats.  
+
+**How it works:**  
+Can use methods like Linear Interpolation (Lerp) or Weighted Blend.
+
+**Sample Implementation:**  
+```
+float FusionStat(float stat1, float stat2, float weight1, float weight2) {
+    return (stat1 * weight1 + stat2 * weight2) / (weight1 + weight2);
+}
+```
+
+**Example Output:**  
+If Weapon A (Damage 50, Speed 10) and Weapon B (Damage 30, Speed 20) are fused, the result could be:  
+- `Damage = (50 × 0.7) + (30 × 0.3) = 44`  
+- `Speed = (10 × 0.7) + (20 × 0.3) = 13`
+
+#### Genetic Algorithm for Unique & Rare Fusion Stats  
+**Used for:**  
+- Determining stronger stat combinations after multiple fusions.  
+- Producing mutations or special effects based on the player's fusion patterns.  
+
+**How it works:**  
+If a player frequently fuses certain weapon types, the system evolves to increase the chance of producing matching effects.  
+
+**Example:**  
+A player who regularly fuses electric weapons will have a higher chance of triggering paralysis effects in future fusions.
+
+#### Texture & Color Blending for Visual Design of Fused Items  
+**Used for:**  
+Generating new colors and textures from two fusion materials.
+
+**Methods That Can Be Used:**  
+- RGB/HSV Blending to produce mixed colors  
+- Gradient Mapping to create visual effects like glowing or metallic looks  
+- Noise Generation for procedural textures
+
+**Sample RGB Blending Implementation:**  
+```
+Color BlendColors(Color color1, Color color2) {
+    return new Color(
+        (color1.r + color2.r) / 2,
+        (color1.g + color2.g) / 2,
+        (color1.b + color2.b) / 2
+    );
+}
+```
+
+---
+
+
+### **Automated Event System**
+
+In Sumobot, in-game events are not always manually created by developers. Instead, events can appear automatically based on community activity and certain conditions within the game.
+
+#### **How the Automated Event System Works — Event Triggers**
+
+This event system operates by dividing events into several components, then using **procedural content generation** to create variations. An event cannot appear at random; it must be triggered by specific conditions. The following are several types of triggers that can be used:
+
+#### **Time-Based Triggers**
+- **Daily, Weekly, or Monthly Events**  
+  Example: Every Friday, a special mode called "Robot Rampage" becomes available.
+
+- **Seasonal or Special Events**  
+  Example: The "Summer Tournament" event appears only in the middle of the year.
+
+#### **Player Activity-Based Triggers**
+- **Total Number of Matches Played**  
+  Example: If the total number of matches played by the entire community exceeds 100,000, a community event will be triggered.
+
+- **Overdominant Strategies**  
+  Example: If in the past week more than 70 percent of players are using one specific type of weapon, a special event will appear to shift the game meta.
+
+#### **Game World State-Based Triggers**
+- If too many players possess a high amount of Zenith (ZNT) currency, the system may trigger a special event that consumes ZNT in order to control inflation.
+- If a specific weapon type becomes too common in the market, the system may trigger an event that provides incentives for using alternative weapons.
+
+### **Examples of Procedurally Generated Events**
+
+#### **AI Invasion**
+A special mode in which AI opponents become increasingly intelligent over time.  
+- Players must fight adaptive AI that learns from previous matches.  
+- The longer a player survives, the stronger the AI becomes.  
+- Exclusive rewards are granted to players who succeed in defeating the final AI wave.
+
+**Trigger Conditions:**
+- This event may appear if too many players are defeating AI opponents too easily.
+- It may also appear if too few players are playing against AI, in order to attract more interest to the mode.
+
+#### **Arena Chaos**
+All matches include random arena modifications, such as:
+- **High Gravity**: Robots become heavier and harder to move.
+- **Slippery Terrain**: The arena becomes slick, changing how players control their robots.
+- **Phase Walls**: Some walls can be passed through, creating new combat strategies.
+
+**Trigger Conditions:**
+- This event may appear if too many players are using the same strategies, forcing them to adapt.
+- It may also appear if the number of active players decreases, to reintroduce excitement and variety.
+
+#### **Limited Time Shop**
+An in-game shop that offers exclusive items generated procedurally.  
+- Items are only available for a limited duration.
+
+**Trigger Conditions:**
+- This event may appear if the system detects a decline in item purchases, in order to boost the in-game economy.
+- It may also appear if many players are active during a specific time frame, as a form of community reward.
+
+#### **Player vs Player Warzone**
+A special mode in which only Player versus Player matches are available during the event period.  
+- All players who win receive double rewards.  
+- An exclusive event leaderboard is displayed to show who the best players are during the event.  
+- Special rewards are granted to the top ten players at the end of the event.
+
+**Trigger Conditions:**
+- This event may appear if the number of Player versus Player matches decreases, to encourage player engagement.
+- It may also appear if the community is actively discussing competitive Player versus Player topics.
+
+#### **Endurance Challenge**
+A mode where players must survive as long as possible through a series of battles without being able to change their robot modules.  
+- The longer a player survives, the greater the rewards become.  
+- Fewer power-ups are available, requiring players to rely more heavily on their skills.
+
+**Trigger Conditions:**
+- This event may appear if many matches are being completed too quickly, to offer a more challenging experience.
+- It may also appear if the system detects a large number of veteran players, as a way to test their abilities.
+
+
+### **PCG Mechanism in the Event System**
+
+Procedural Content Generation (PCG) will automatically generate new events by varying:
+- Event Duration → For example, some events may last only 24 hours, while others can run for an entire week.  
+- Difficulty Level → If many players succeeded in the previous event, the next one will become more challenging.  
+- Rewards → Rewards can be adjusted based on the number of participating players.  
+
+#### **Example of the PCG Process in Event Creation**
+
+1. **The system checks recent game data**  
+   For instance, it examines meta trends, match count, or the in-game economy.
+
+2. **Determine the event category**  
+   Based on the data, the system decides whether to create a tournament, bonus drop, challenge mode, or another event type.
+
+3. **Define specific parameters**  
+   - Special event rules  
+   - Map or arena modifications  
+   - Types of rewards offered  
+
+### **PCG Mechanism for the Event Reward System**
+
+Rewards can be determined based on:
+- Player performance in the event → Players who contribute more will receive greater rewards.  
+- Event difficulty → If the event is harder, the rewards will be more valuable.  
+- Community participation rate → The more players that join, the larger the reward pool for everyone.  
+
+#### **Example of Reward Generation with PCG**
+
+If the "Destroy 1 Million Robots" event is active, the system can provide:
+- General Reward: All players receive 50 Zenith (ZNT).  
+- Top Contributor Reward: The top 10 players who destroy the most robots receive a Rare Item.  
+- Random Reward: 5 percent of participants may receive a Mystery Prize randomly selected by the system.  
+
+### **PCG Mechanism for Adaptive Event Scaling**
+If an event is too easy or too difficult, PCG can dynamically adjust:
+- Increase or decrease the number of enemies in AI-based events.  
+- Change the event time limit if it is completed too quickly.  
+- Rebalance the rewards if too many players are winning.  
+
+**Example:**  
+If in the "Survival Challenge" event, players are surviving for more than 10 minutes on average:
+- In the next iteration, enemies will be more aggressive.  
+- The arena will shrink after 5 minutes.
+
+### **Suitable PCG Algorithms and Techniques**
+
+#### **Rule-Based Generation**
+Events are created from a combination of predefined rules and templates. Similar to grammar-based PCG, but with an emphasis on logic and conditions.
+
+**Used for:**
+- Maintaining control and quality of events.  
+- Determining when events appear based on specific triggers.  
+
+**Example Implementation:**
+```
+IF (player_winrate_global > 70%) AND (mode == PvP) → Trigger: Titan Event  
+IF (ZNT_total_in_game > 1,000,000) → Trigger: Economic Sink Event  
+```
+
+#### **Weighted Random Selection**
+Similar to a gacha system, but using weighted probabilities. Used to select event types, rewards, or slight variations in event rules.
+
+**Used for:**
+- Reward selection.  
+- Arena or rule variations based on templates.  
+- Enemy selection or spawn configuration in challenge modes.  
+
+**Example Implementation:**
+```
+List<EventTemplate> templates = {A, B, C, D};  
+float[] weights = {0.4f, 0.3f, 0.2f, 0.1f};  
+// 40% chance to spawn event A, 30% for event B, and so on  
+```
+
+#### **Markov Chain**  
+Builds events based on the sequence of previous states, suitable for creating seasonal event cycles or progressions.
+
+**Used for:**
+- Determining the rotation or sequence of weekly/monthly events.  
+- Creating the impression that events have a "progressive storyline" or evolving theme.
+
+#### **Constraint-Based PCG**
+Events are only generated if a set of constraints is met, ensuring that all events remain playable and balanced.
+
+**Used for:**
+- Preventing events from making gameplay overly complicated.  
+- Distributing rewards fairly without risk of exploitation.  
+
+**Example Implementation:**
+```
+IF (event_reward_total < max_economy_inflation_threshold) AND (event_duration < 5 days)  
+→ Event is valid for execution  
+```
+
+#### **Data-Driven Adaptive Tuning (AI-Enhanced)**
+Events are scaled based on player data, including the number of active players, difficulty, and the in-game economy.
+
+**Used for:**
+- Scaling enemies in survival events.  
+- Adjusting rewards according to supply and demand.  
+- Creating responsive events that adapt to player behavior.
