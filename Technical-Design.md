@@ -174,9 +174,11 @@ It is likely that we will make the interactive tutorial as a standalone module. 
 The SFX and VFX managers should be designed as simple, modular, standalone, as possible. So that the core game manager can interact with it with simple API.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/23%20sfxandvfx.png" width="600" title="SFX and VFX" alt="SFX and VFX"/> 
 
-## SFX System Configuration in Sumobot
+---
 
-### Purpose of the SFX System
+### SFX System Configuration in Sumobot
+
+#### Purpose of the SFX System
 - Provide audio feedback for player actions (attacks, collisions, victories).
 - Help player orientation (UI sounds, effects when receiving power-ups).
 - Enhance game atmosphere (robot movement sounds, electric sparks during stun).
@@ -184,7 +186,7 @@ The SFX and VFX managers should be designed as simple, modular, standalone, as p
 
 ---
 
-### Main Components in the SFX System
+#### Main Components in the SFX System
 
 #### A. Sound Manager (Singleton)
 **Why?**
@@ -449,9 +451,9 @@ void PlayLayeredCollisionSound(float impactForce)
 
 ---
 
-## Visualisasi
+### Visualisasi
 
-### System Architecture Diagram
+#### System Architecture Diagram
 
 ```mermaid
 graph TD
@@ -469,7 +471,7 @@ graph TD
 ```
 ---
 
-### Sequence Diagram
+#### Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -494,7 +496,7 @@ sequenceDiagram
 
 ---
 
-### System Architecture Diagram
+#### System Architecture Diagram
 
 ```mermaid
 flowchart TD
