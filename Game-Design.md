@@ -264,3 +264,42 @@ This is the summary of all campaigns:
 * CI: [GitBash](https://git-scm.com/downloads), [GitHub](https://github.com/)
 * Visual: [Aseprite](https://www.aseprite.org/), [Inkscape](https://www.inkscape.org/)
 * Sound: [Bfxr](https://www.bfxr.net/) 
+
+## Log System
+
+### **1. Overview**
+The log system in Sumobot is designed to collect data for debugging and player data to create a model for our AI. 
+
+### **2. Objectives**
+- Capture player actions & movements
+- Store data in a structured format (CSV/JSON) for creating model.
+
+### **3. Architecture**
+
+**LogManager component**
+
+<img width="392" alt="Image" src="https://github.com/user-attachments/assets/a71229d6-2089-4272-8c75-6b13e0eac499" />
+
+#### Explanation
+- Game Engine: Sends log data to the Log Manager by executing static functions
+- LogManager.Log: Records session, robots, or players into in-memory array / list
+- LogManager.Export: Saves all the collected data into CSV/JSON file.
+
+### **4. Usage scenarios**
+
+<img width="356" alt="Image" src="https://github.com/user-attachments/assets/3dbf4995-ac17-40ce-8fe2-e801857da4aa" />
+
+#### Session:
+- Logs the timestamp when the session is started and players entered the arena (to know whether there's high latency of players)
+- Logs simple actions taken by players to understand the session interactions.
+- Logs final winner
+
+#### Robots:
+
+- Logs movements each of given events (realtime = 1s interval)
+- Logs activated skills given by players
+
+#### Players:
+
+- Logs movements each of given events (realtime = 1s interval)
+- Logs activated skills given by players
