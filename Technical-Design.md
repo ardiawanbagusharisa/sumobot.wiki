@@ -19,7 +19,379 @@ Example branch name: **dev-name-task/ subtask-issue_no**
 TBD soon 
 
 ## Code Design Pattern
-TBD soon 
+
+#### 1. Game State Management → **State Pattern**
+**Why?**
+- Sumobot has many states such as Main Menu, Match Setup, Battle, Pause, Game Over.
+- State Pattern separates the logic of each state, making it easy to expand.
+
+**Implementation**
+```csharp
+interface IGameState {
+    void EnterState();
+    void UpdateState();
+    void ExitState();
+}
+
+class MenuState : IGameState {
+    public void EnterState() { Debug.Log("Enter Menu State"); }
+    public void UpdateState() { /* Handle UI */ }
+    public void ExitState() { Debug.Log("Exit Menu State"); }
+}
+
+class GameStateManager {
+    private IGameState currentState;
+    public void SetState(IGameState newState) {
+        currentState?.ExitState();
+        currentState = newState;
+        currentState.EnterState();
+    }
+}
+```
+
+---
+
+#### 2. Gameplay Loop & Event Handling → **Observer Pattern**
+**Why?**
+- This game has many events, such as robot getting hit, winning, losing, power-up effects activating, etc.
+- With the Observer Pattern, events are not hardcoded, and the system remains flexible.
+
+**Implementation**
+```csharp
+public class EventManager {
+    public static Action<int> OnPlayerHit; // Event for damage
+}
+
+public class Robot {
+    void TakeDamage(int damage) {
+        EventManager.OnPlayerHit?.Invoke(damage);
+    }
+}
+
+public class UIHealthBar {
+    void Start() {
+        EventManager.OnPlayerHit += UpdateHealth;
+    }
+    void UpdateHealth(int damage) { /* Reduce HP in UI */ }
+}
+```
+
+---
+
+#### 3. AI & NPC Behavior → **State Machine + Behavior Tree**
+**Why?**
+- AI must be able to attack, defend, evade, and search for power-ups automatically.
+- A combination of State Machine (for basic behaviors) and Behavior Tree (for complex decisions) is ideal.
+
+**Implementation**
+```csharp
+public enum AIState { Idle, Attack, Evade }
+
+class AIController {
+    AIState currentState = AIState.Idle;
+
+    void Update() {
+        switch (currentState) {
+            case AIState.Idle:
+                if (DetectEnemy()) ChangeState(AIState.Attack);
+                break;
+            case AIState.Attack:
+                AttackEnemy();
+                break;
+            case AIState.Evade:
+                EvadeDanger();
+                break;
+        }
+    }
+
+    void ChangeState(AIState newState) {
+        currentState = newState;
+    }
+}
+```
+
+---
+
+#### 4. Item Fusion & PCG → **Factory Pattern + Weighted Randomization**
+**Why?**
+- Factory Pattern allows the addition of new weapon types without modifying the core code.
+- Weighted Randomization determines the probability of effects appearing during fusion.
+
+**Implementation**
+```csharp
+public abstract class Item {
+    public string Name;
+    public float AttackPower;
+}
+
+public class Weapon : Item { public float FireRate; }
+public class Shield : Item { public float Defense; }
+
+public class ItemFactory {
+    public static Item CreateItem(string type) {
+        switch (type) {
+            case "Weapon": return new Weapon { Name = "Plasma Gun", AttackPower = 50, FireRate = 1.2f };
+            case "Shield": return new Shield { Name = "Titanium Shield", Defense = 30 };
+            default: return null;
+        }
+    }
+}
+```
+
+---
+
+#### 5. Custom Avatar & Equipment → **Decorator Pattern**
+**Why?**
+- Players can add accessories, visual effects, or buffs to their robots.
+- Decorator Pattern enables feature addition without breaking the base structure of the robot.
+
+**Implementation**
+```csharp
+public interface IRobot {
+    string GetDescription();
+}
+
+public class BasicRobot : IRobot {
+    public string GetDescription() => "Basic Robot";
+}
+
+public class RobotDecorator : IRobot {
+    protected IRobot robot;
+    public RobotDecorator(IRobot r) { this.robot = r; }
+    public virtual string GetDescription() => robot.GetDescription();
+}
+
+public class ArmorUpgrade : RobotDecorator {
+    public ArmorUpgrade(IRobot r) : base(r) { }
+    public override string GetDescription() => base.GetDescription() + " with Armor Upgrade";
+}
+
+// Example usage:
+IRobot myRobot = new BasicRobot();
+myRobot = new ArmorUpgrade(myRobot);
+Debug.Log(myRobot.GetDescription()); // "Basic Robot with Armor Upgrade"
+```
+
+---
+
+#### 6. UI & Menu System → **MVC Pattern**
+**Why?**
+Separates Model (game data), View (UI), and Controller (player input) for cleaner structure.
+
+**Implementation Structure**
+```csharp
+// Model
+public class PlayerData {
+    public int Score;
+}
+
+// View
+public class ScoreView : MonoBehaviour {
+    public Text scoreText;
+    public void UpdateScore(int newScore) {
+        scoreText.text = "Score: " + newScore;
+    }
+}
+
+// Controller
+public class GameController : MonoBehaviour {
+    PlayerData data = new PlayerData();
+    ScoreView scoreView;
+
+    void UpdateScore(int amount) {
+        data.Score += amount;
+        scoreView.UpdateScore(data.Score);
+    }
+}
+```
+
+---
+
+#### 7. Robot Movement & Control → **Strategy Pattern**
+**Why?**
+- Sumobot supports manual control, AI-driven movement, and scripted movement (for coding mode).
+- Strategy Pattern allows easy addition or replacement of movement strategies without changing core logic.
+
+**Implementation**
+```csharp
+// Interface for robot movement strategy
+public interface IMovementStrategy {
+    void Move(Robot robot);
+}
+
+// Manual movement strategy (player-controlled)
+public class ManualMovement : IMovementStrategy {
+    public void Move(Robot robot) {
+        robot.transform.Translate(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+    }
+}
+
+// AI movement strategy
+public class AIMovement : IMovementStrategy {
+    public void Move(Robot robot) {
+        // AI finds nearest enemy
+        robot.transform.position = Vector3.MoveTowards(robot.transform.position, robot.Target.position, robot.Speed * Time.deltaTime);
+    }
+}
+
+// Scripted movement strategy
+public class ScriptedMovement : IMovementStrategy {
+    public void Move(Robot robot) {
+        // Example live scripting code (can be integrated with player script)
+        robot.transform.Rotate(0, 1, 0);
+    }
+}
+
+// Implementation in robot
+public class Robot {
+    private IMovementStrategy movementStrategy;
+    
+    public void SetMovementStrategy(IMovementStrategy strategy) {
+        movementStrategy = strategy;
+    }
+
+    public void Update() {
+        movementStrategy?.Move(this);
+    }
+}
+
+// Usage:
+Robot myRobot = new Robot();
+myRobot.SetMovementStrategy(new ManualMovement()); // Or new AIMovement(), new ScriptedMovement()
+```
+
+---
+
+#### 8. Power-Up System → **Flyweight Pattern**
+**Why?**
+- Saves memory by reusing the same effects for frequently appearing power-ups in the game.
+- Instead of creating a new object every time, we store a reusable instance.
+
+**Implementation**
+```
+// Flyweight class to store power-up effects
+public class PowerUpEffect {
+    private static Dictionary<string, PowerUpEffect> powerUpCache = new Dictionary<string, PowerUpEffect>();
+
+    public string EffectType;
+    public float EffectValue;
+
+    private PowerUpEffect(string type, float value) {
+        EffectType = type;
+        EffectValue = value;
+    }
+
+    public static PowerUpEffect GetEffect(string type, float value) {
+        if (!powerUpCache.ContainsKey(type))
+            powerUpCache[type] = new PowerUpEffect(type, value);
+
+        return powerUpCache[type];
+    }
+}
+
+// Usage:
+PowerUpEffect speedBoost = PowerUpEffect.GetEffect("SpeedBoost", 1.5f);
+PowerUpEffect shield = PowerUpEffect.GetEffect("Shield", 50f);
+```
+
+---
+
+#### 9. Sound & Animation Effects → **Prototype Pattern**
+**Why?**
+- Makes it easier to duplicate sound and animation effects without recreating instances.
+- Reduces garbage collection load and improves performance.
+
+**Implementation**
+```csharp
+public class SoundEffect : ICloneable {
+    public string Name;
+    public float Volume;
+
+    public SoundEffect(string name, float volume) {
+        Name = name;
+        Volume = volume;
+    }
+
+    public object Clone() {
+        return this.MemberwiseClone();
+    }
+}
+
+// Usage:
+SoundEffect originalEffect = new SoundEffect("Explosion", 0.8f);
+SoundEffect clonedEffect = (SoundEffect)originalEffect.Clone();
+```
+
+---
+
+#### 10. Leaderboard & Score System → **Singleton Pattern**
+**Why?**
+- Leaderboard and scores must be synchronized across the game without multiple instances.
+- Singleton Pattern ensures only one global instance for the score system.
+
+**Implementation**
+```csharp
+public class ScoreManager {
+    private static ScoreManager instance;
+    public int Score { get; private set; }
+
+    private ScoreManager() { Score = 0; }
+
+    public static ScoreManager Instance {
+        get {
+            if (instance == null) instance = new ScoreManager();
+            return instance;
+        }
+    }
+
+    public void AddScore(int points) {
+        Score += points;
+    }
+}
+
+// Usage:
+ScoreManager.Instance.AddScore(10);
+Debug.Log(ScoreManager.Instance.Score);
+```
+
+---
+
+#### 11. In-Game Economy (Zenith/ZNT) → **Repository Pattern**
+**Why?**
+- Manages item purchases, market prices, and player inventory with structure separated from core logic.
+- Repository Pattern allows database/API management without modifying main game code.
+
+**Implementation**
+```csharp
+public class Item {
+    public string Name;
+    public int Price;
+}
+
+public interface IItemRepository {
+    Item GetItemByName(string name);
+    void AddItem(Item item);
+}
+
+public class ItemRepository : IItemRepository {
+    private List<Item> items = new List<Item>();
+
+    public Item GetItemByName(string name) {
+        return items.FirstOrDefault(item => item.Name == name);
+    }
+
+    public void AddItem(Item item) {
+        items.Add(item);
+    }
+}
+
+// Usage:
+IItemRepository itemRepo = new ItemRepository();
+itemRepo.AddItem(new Item { Name = "Laser Gun", Price = 200 });
+Item myItem = itemRepo.GetItemByName("Laser Gun");
+```
+
+---
 
 ## Debugging, Testing, and Profiling
 
