@@ -11,7 +11,7 @@ Notes:
 | **1. Requirement & Planning** | ~**1.1 Game Design**~ | `Done` | V | | | | | |
 | | ~**1.2 Technical Design**~ | `Done` | V | | | | | |
 | | ~a. Architecture~ | `Done` | V | | | | | |
-| | b. PCG Modules | `Doing` | X | X | | | | | |
+| | b. PCG Modules | `Pending` | X | X | X | X | X | | |
 | | c. Network | `Todo` | | X | X | | | |
 | | ~**1.3 Timeline**~ | `Done` | V | | | | | |
 | | | | | | | | | |
