@@ -174,5 +174,342 @@ It is likely that we will make the interactive tutorial as a standalone module. 
 The SFX and VFX managers should be designed as simple, modular, standalone, as possible. So that the core game manager can interact with it with simple API.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/23%20sfxandvfx.png" width="600" title="SFX and VFX" alt="SFX and VFX"/> 
 
+## SFX System Configuration in Sumobot
+
+### Purpose of the SFX System
+- Provide audio feedback for player actions (attacks, collisions, victories).
+- Help player orientation (UI sounds, effects when receiving power-ups).
+- Enhance game atmosphere (robot movement sounds, electric sparks during stun).
+- Optimize performance to prevent overloading the game (avoiding excessive sound playback).
+
+---
+
+### Main Components in the SFX System
+
+#### A. Sound Manager (Singleton)
+**Why?**
+Uses the Singleton Pattern to ensure only one Sound Manager controls all SFX in the game.
+
+**Functions:**
+- Load, play, and stop sound effects.
+- Control volume & effects based on game conditions.
+- Prevent excessive sound playback (e.g., rapid repeated collisions).
+
+**Example Implementation in C# (Unity)**
+```csharp
+public class SoundManager : MonoBehaviour
+{
+    public static SoundManager Instance;
+    public AudioSource sfxSource;
+    public AudioClip hitSound, powerUpSound, explosionSound;
+
+    void Awake()
+    {
+        if (Instance == null) Instance = this;
+    }
+
+    public void PlaySFX(AudioClip clip)
+    {
+        sfxSource.PlayOneShot(clip);
+    }
+}
+```
+
+**Usage:**
+```csharp
+SoundManager.Instance.PlaySFX(SoundManager.Instance.hitSound);
+```
+
+---
+
+#### B. SFX Categories in Sumobot
+
+#### 1. UI Sounds (User Interface Sound Effects)
+##### Functions:
+- Provide audio confirmation when the player interacts with the UI.
+- Improve menu navigation responsiveness.
+- Help players understand when an action is completed.
+
+##### Examples of UI SFX:
+- Button Click → "click" or "beep" sound when pressing a button.
+- Menu Navigation → soft whoosh or beep sound when switching between options.
+- Confirmation & Error → short tone for success (e.g., saving settings), lower/glitchy tone for error.
+- Notifications & Pop-ups → sound when a message appears, e.g., receiving a new item.
+
+#### 2. Movement (Robot Movement)
+##### Functions:
+- Provide a physical sensation of the robot's movement in the arena.
+- Help players feel speed changes and movement modes.
+- Add depth to the gameplay experience.
+
+##### Examples of Movement SFX:
+- Spinning Wheels → friction sound of wheels on arena floor, can vary by speed.
+- Boost Dash → jet or electric sound when the robot speeds up.
+- Sudden Stop → harsh friction sound when stopping suddenly.
+- Slip / Loss of Control → slippery or scraping sound when losing balance.
+
+#### 3. Collisions (Physical Collisions & Interactions)
+##### Functions:
+- Provide strong feedback during robot collisions or with the environment.
+- Enhance the sense of impact and attack power.
+
+##### Examples of Collision SFX:
+- Robot Collision → metallic sound on impact, varying by collision speed.
+- Hitting Walls → heavier sound when hitting the arena wall hard.
+- Bumped by Opponent → lighter sound during small contact.
+- Falling Off Arena → muffled or echo effect when falling off a platform.
+
+##### PCG Variations in Collision SFX:
+- Volume & Tone Based on Speed → the faster the collision, the louder and deeper the sound.
+- Vibration Effects → large collisions may produce reverb or rumble effects.
+
+#### 4. Combat (Battle & Power-Ups)
+##### Functions:
+- Clarify combat actions with dynamic sound effects.
+- Provide feedback for successful or failed attacks.
+- Indicate activation or effects of power-ups.
+
+##### Examples of Combat SFX:
+- Robot Attack → thrusting, mechanical punch, or energy effects when attacking.
+- Block Attack → shield absorption sound or clink when perfectly blocking.
+- Power-Up Activation → electronic tones or charging sound when activating a buff.
+- Special Effects (Burn, Shock, Freeze) → fire sound for burn, electric sound for stun, etc.
+
+##### PCG Variations in Combat SFX:
+- Randomized Impact Sounds → each hit sounds slightly different to avoid repetition.
+- Dynamic Pitch Shift → sound pitch changes based on attack power.
+
+#### 5. Special Effects (Atmospheric & Special Sounds)
+##### Functions:
+- Enhance world atmosphere with unique sound effects.
+- Add drama to certain in-game events.
+
+##### Examples of Special SFX:
+- Electricity → used for stun effects or malfunctioning robots.
+- Explosion → large sound effect for eliminations or robot destruction.
+- Gravitational Effect → "whoosh" sounds for magnetic pull or push.
+- Victory & Defeat Sounds → win or loss tones at the end of matches.
+
+##### PCG Variations in Special Effects:
+- Reverb & Echo Effects → adds grandeur with echoing sounds.
+- Layering → combine multiple sounds to add depth and realism.
+
+---
+
+#### C. Optimization (Preventing Lag & Delay)
+To maintain stable performance, we must optimize how sound effects are played.
+
+#### 1. Using Audio Pooling
+Instead of creating a new AudioSource every time a sound is needed, recycle existing instances to save memory and reduce delay.
+
+**Benefits:**
+- Reduces unnecessary audio object creation.
+- Prevents audio delay due to memory allocation.
+
+**Example Implementation in Unity:**
+```csharp
+public class AudioPool : MonoBehaviour
+{
+    private List<AudioSource> audioSources = new List<AudioSource>();
+
+    public void PlaySound(AudioClip clip)
+    {
+        AudioSource source = GetAvailableAudioSource();
+        source.clip = clip;
+        source.Play();
+    }
+
+    private AudioSource GetAvailableAudioSource()
+    {
+        foreach (AudioSource source in audioSources)
+        {
+            if (!source.isPlaying) return source;
+        }
+
+        AudioSource newSource = gameObject.AddComponent<AudioSource>();
+        audioSources.Add(newSource);
+        return newSource;
+    }
+}
+```
+
+#### 2. Setting Audio Priorities
+Too many simultaneous sounds can make important effects unclear.
+Assign high priority to important sounds (collisions, attacks) and low to minor effects (UI clicks).
+
+**Benefit:**
+- Only essential sounds are heard when there are too many effects.
+
+**Implementation in Unity:**
+```csharp
+sfxSource.priority = 128; // 0 (highest) to 256 (lowest)
+```
+
+#### 3. Using Compression & Streaming
+**Compression** → reduces SFX file size to avoid RAM overload.  
+**Streaming** → plays sound directly from disk without loading it all into memory.
+
+**Unity Implementation:**
+- Use `.ogg` or `.mp3` formats to save memory.
+- For short SFX: use *Load into Memory*.
+- For long SFX (e.g., background music): use *Stream from Disk*.
+
+**Benefits:**
+- Reduces game memory consumption.
+- Prevents lag caused by large audio loading.
+
+---
+
+### Procedural Audio (PCG in SFX)
+
+#### A. Random Pitch Variation
+This technique randomly alters pitch (frequency) within a range.
+
+**Example:** robot collision sounds slightly higher or lower each time.
+
+**Implementation in Unity (C#):**
+```csharp
+using UnityEngine;
+
+public class CollisionSound : MonoBehaviour
+{
+    public AudioSource audioSource;
+    public AudioClip collisionClip;
+
+    void PlayCollisionSound()
+    {
+        audioSource.pitch = Random.Range(0.9f, 1.1f);
+        audioSource.PlayOneShot(collisionClip);
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        PlayCollisionSound();
+    }
+}
+```
+
+**Explanation:**
+- When a collision happens, the sound is played with a random pitch from 0.9x to 1.1x.
+- Makes each hit sound more unique.
+
+#### B. Volume Scaling (Dynamic Audio Response)
+Sound intensity varies based on collision strength or other game conditions.
+
+**Example:**
+- Small hit → soft sound  
+- Big hit → louder sound
+
+**Implementation in Unity:**
+```csharp
+void OnCollisionEnter(Collision collision)
+{
+    float impactForce = collision.relativeVelocity.magnitude;
+    float volume = Mathf.Clamp(impactForce / 10f, 0.2f, 1.0f);
+    audioSource.volume = volume;
+
+    PlayCollisionSound();
+}
+```
+
+**Explanation:**
+- `relativeVelocity.magnitude` measures collision speed.
+- `Mathf.Clamp()` keeps volume within safe limits.
+- Small hits = softer sound, big hits = louder.
+
+#### C. Layered SFX (Dynamic Sound Mixing)
+This technique combines multiple sounds into one rich effect.
+
+**Example:**
+- While wheels spin, add subtle friction sound if on rough terrain.
+- Hard impacts → metallic + vibration sound combined.
+
+**Implementation in Unity:**
+```csharp
+public AudioSource impactSource;
+public AudioSource vibrationSource;
+public AudioClip impactClip;
+public AudioClip vibrationClip;
+
+void PlayLayeredCollisionSound(float impactForce)
+{
+    impactSource.volume = Mathf.Clamp(impactForce / 10f, 0.5f, 1.0f);
+    impactSource.PlayOneShot(impactClip);
+
+    if (impactForce > 5.0f)
+    {
+        vibrationSource.PlayOneShot(vibrationClip);
+    }
+}
+```
+
+**Explanation:**
+- The main collision sound (impactClip) always plays.
+- Additional vibration sound (vibrationClip) plays only if the impact is strong enough (`impactForce > 5.0f`).
+
+---
+
+## Visualisasi
+
+### System Architecture Diagram
+
+```mermaid
+graph TD
+    GameEvents -->|Trigger| SoundManager
+    SoundManager --> AudioPool
+    SoundManager -->|Play SFX| AudioSource
+    SoundManager -->|Uses| SFXDatabase
+    AudioPool --> AudioSource
+    SFXDatabase -->|Includes| UI_SFX
+    SFXDatabase --> Movement_SFX
+    SFXDatabase --> Collision_SFX
+    SFXDatabase --> Combat_SFX
+    SFXDatabase --> Special_SFX
+
+```
+---
+
+### Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant GameEvent as Game Event
+    participant SoundManager
+    participant SFXDatabase
+    participant AudioPool
+    participant AudioSource
+
+    GameEvent->>SoundManager: TriggerSFX(eventType)
+    SoundManager->>SFXDatabase: GetClip(eventType)
+    SFXDatabase-->>SoundManager: Return AudioClip
+
+    SoundManager->>AudioPool: RequestAvailableSource()
+    AudioPool-->>SoundManager: Return AudioSource
+
+    SoundManager->>AudioSource: Play(clip)
+
+    AudioSource-->>User: Output Sound
+
+```
+
+---
+
+### System Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Event Occurs] --> B{Is Sound Manager Active?}
+    B -- No --> Z[Abort: No sound will be played]
+    B -- Yes --> C[Retrieve AudioClip from SFX Database]
+    C --> D{Is AudioClip Found?}
+    D -- No --> Z
+    D -- Yes --> E[Request AudioSource from Audio Pool]
+    E --> F{Is AudioSource Available?}
+    F -- No --> G[Abort: All AudioSources are in use]
+    F -- Yes --> H[Play AudioClip via AudioSource]
+    H --> I[Done: Sound Played]
+
+```
+
 ### Networking 
 TBD
