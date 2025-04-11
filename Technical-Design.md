@@ -20,7 +20,7 @@ TBD soon
 
 ## Code Design Pattern
 
-#### 1. Game State Management → **State Pattern**
+### 1. Game State Management → **State Pattern**
 **Why?**
 - Sumobot has many states such as Main Menu, Match Setup, Battle, Pause, Game Over.
 - State Pattern separates the logic of each state, making it easy to expand.
@@ -51,7 +51,7 @@ class GameStateManager {
 
 ---
 
-#### 2. Gameplay Loop & Event Handling → **Observer Pattern**
+### 2. Gameplay Loop & Event Handling → **Observer Pattern**
 **Why?**
 - This game has many events, such as robot getting hit, winning, losing, power-up effects activating, etc.
 - With the Observer Pattern, events are not hardcoded, and the system remains flexible.
@@ -78,7 +78,7 @@ public class UIHealthBar {
 
 ---
 
-#### 3. AI & NPC Behavior → **State Machine + Behavior Tree**
+### 3. AI & NPC Behavior → **State Machine + Behavior Tree**
 **Why?**
 - AI must be able to attack, defend, evade, and search for power-ups automatically.
 - A combination of State Machine (for basic behaviors) and Behavior Tree (for complex decisions) is ideal.
@@ -112,7 +112,7 @@ class AIController {
 
 ---
 
-#### 4. Item Fusion & PCG → **Factory Pattern + Weighted Randomization**
+### 4. Item Fusion & PCG → **Factory Pattern + Weighted Randomization**
 **Why?**
 - Factory Pattern allows the addition of new weapon types without modifying the core code.
 - Weighted Randomization determines the probability of effects appearing during fusion.
@@ -140,7 +140,7 @@ public class ItemFactory {
 
 ---
 
-#### 5. Custom Avatar & Equipment → **Decorator Pattern**
+### 5. Custom Avatar & Equipment → **Decorator Pattern**
 **Why?**
 - Players can add accessories, visual effects, or buffs to their robots.
 - Decorator Pattern enables feature addition without breaking the base structure of the robot.
@@ -174,7 +174,7 @@ Debug.Log(myRobot.GetDescription()); // "Basic Robot with Armor Upgrade"
 
 ---
 
-#### 6. UI & Menu System → **MVC Pattern**
+### 6. UI & Menu System → **MVC Pattern**
 **Why?**
 Separates Model (game data), View (UI), and Controller (player input) for cleaner structure.
 
@@ -207,7 +207,7 @@ public class GameController : MonoBehaviour {
 
 ---
 
-#### 7. Robot Movement & Control → **Strategy Pattern**
+### 7. Robot Movement & Control → **Strategy Pattern**
 **Why?**
 - Sumobot supports manual control, AI-driven movement, and scripted movement (for coding mode).
 - Strategy Pattern allows easy addition or replacement of movement strategies without changing core logic.
@@ -262,7 +262,7 @@ myRobot.SetMovementStrategy(new ManualMovement()); // Or new AIMovement(), new S
 
 ---
 
-#### 8. Power-Up System → **Flyweight Pattern**
+### 8. Power-Up System → **Flyweight Pattern**
 **Why?**
 - Saves memory by reusing the same effects for frequently appearing power-ups in the game.
 - Instead of creating a new object every time, we store a reusable instance.
@@ -296,7 +296,7 @@ PowerUpEffect shield = PowerUpEffect.GetEffect("Shield", 50f);
 
 ---
 
-#### 9. Sound & Animation Effects → **Prototype Pattern**
+### 9. Sound & Animation Effects → **Prototype Pattern**
 **Why?**
 - Makes it easier to duplicate sound and animation effects without recreating instances.
 - Reduces garbage collection load and improves performance.
@@ -324,7 +324,7 @@ SoundEffect clonedEffect = (SoundEffect)originalEffect.Clone();
 
 ---
 
-#### 10. Leaderboard & Score System → **Singleton Pattern**
+### 10. Leaderboard & Score System → **Singleton Pattern**
 **Why?**
 - Leaderboard and scores must be synchronized across the game without multiple instances.
 - Singleton Pattern ensures only one global instance for the score system.
@@ -356,7 +356,7 @@ Debug.Log(ScoreManager.Instance.Score);
 
 ---
 
-#### 11. In-Game Economy (Zenith/ZNT) → **Repository Pattern**
+### 11. In-Game Economy (Zenith/ZNT) → **Repository Pattern**
 **Why?**
 - Manages item purchases, market prices, and player inventory with structure separated from core logic.
 - Repository Pattern allows database/API management without modifying main game code.
