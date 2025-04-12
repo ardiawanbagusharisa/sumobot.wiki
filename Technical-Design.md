@@ -15,8 +15,161 @@ Example branch name: **dev-name-task/ subtask-issue_no**
 7. **Team do pull or fetch**. 
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/Git%20Flow.png" width="600" title="Our Git Flow" alt="Our Git Flow"/>
 
-## Coding Style 
-TBD soon 
+## Coding Style
+
+### Overview
+
+We are using Unity 6000f with Visual Studio 2022 as the IDE to help us developing Sumobot. We follow standards C# conventions in [official](https://github.com/ktaranov/naming-convention/blob/master/C%23%20Coding%20Standards%20and%20Naming%20Conventions.md), In order to keep the code understandable by others. We stated our Coding Style, please follow the recommendation below: 
+
+### **1. Naming Conventions**
+- Use **PascalCase** for class, method, and property names.
+  - Example: `class PlayerController`, `void StartGame()`
+- Use **camelCase** for local variables and parameters.
+  - Example: `int playerScore`, `void Move(float speed)`
+  - Use `_` at the first of variable name for private property, for example "int _userData"
+- Use **ALL_CAPS** for constants.
+  - Example: `const int MAX_LIVES = 5;`.
+
+### **2. Formatting & Structure**
+- Use **four spaces** for indentation (no tabs).
+- Keep **one statement per line**.
+- Place **opening braces on the next line**.
+  - Example:
+    ```csharp
+    if (isGameOver)
+    {
+        RestartGame();
+    }
+    ```
+- Limit line length to **100 characters** where possible.
+
+### **3. Code Organization**
+- Order class members as follows:
+  1. Fields (public first, then private)
+  2. Properties
+  3. Constructors
+  4. Methods (public first, then private)
+- Use **regions** to organize large classes:
+  ```csharp
+  #region Movement
+  void Dash() { }
+  void Bounce() { }
+  #endregion
+  ```
+
+### **4. Best Practices**
+- Avoid **magic numbers**; use named constants instead.
+- Use **null checks** to prevent errors.
+  - Example: `if (player != null)
+    {
+        player.Dash();
+    }`
+- Write **self-explanatory code**; prefer clarity over cleverness.
+- Use **summary comments** for complex methods.
+  ```csharp
+  /// <summary>
+  /// Moves the player forward based on input.
+  /// </summary>
+  void Move(float speed)
+  {
+  }
+  ```
+
+### **5. Control Flow Conventions**
+
+#### If / Else
+
+Always use braces, even for single-line statements.
+```csharp
+if (isReady)
+{
+    StartGame();
+}
+else
+{
+    WaitForPlayer();
+}
+```
+
+#### Ternary Operator
+
+Use only for simple conditional assignments.
+
+```csharp
+string status = isAlive ? "Alive" : "Dead";
+```
+
+#### Switch Statements
+
+Use default case and braces for clarity.
+
+```csharp
+switch (currentState)
+{
+    case GameState.Playing:
+        HandlePlaying();
+        break;
+    case GameState.Paused:
+        HandlePaused();
+        break;
+    default:
+        Debug.LogWarning("Unhandled state.");
+        break;
+}
+```
+
+#### For Loops
+
+Avoid hardcoded values; use named constants or variable limits.
+
+```csharp
+for (int i = 0; i < maxEnemies; i++)
+{
+    SpawnEnemy();
+}
+```
+
+#### While Loops
+
+Ensure conditions will eventually evaluate to false.
+
+```csharp
+while (!isGrounded)
+{
+    Fall();
+}
+```
+
+#### Do-While
+
+Use sparingly and only when necessary.
+
+```csharp
+do
+{
+    AttemptReconnect();
+} while (!isConnected);
+```
+
+#### Try-Catch
+
+Catch specific exceptions and log meaningful messages.
+
+```csharp
+try
+{
+    LoadGameData();
+}
+catch (IOException ex)
+{
+    Debug.LogError("Failed to load game data: " + ex.Message);
+}
+```
+
+### Performance Considerations
+- Use **object pooling** for frequently instantiated objects.
+- Avoid excessive use of `Update()`; use **event-driven programming** where possible.
+- Cache **component references** instead of calling `GetComponent<T>()` repeatedly.
 
 ## Code Design Pattern
 
