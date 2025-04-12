@@ -1329,6 +1329,105 @@ Contradicts with the Private Local Server, the server itself will be built as an
 5. Then a gameplay scene is running, pre-battle state must be entered by all players
 6. After the battle is ended, there will be post-battle showcase to sums-up the battle. There might be a Rematch button.
 
+## AI Script & Submission
+
+In order to achieve our AI vs AI mode, I have to decide what's method that can allow Player create / submit their own AI Script. Since our time is running out and there's many way to achieve this issue, I want to limit our early-phase development.
+
+By submitting AI Scripts, Sumobot allows players to define AI behaviors using a Domain-Specific Language (DSL) formatted in JSON. Players can script AI movements and actions dynamically. 
+
+A Domain Specific Language is a programming language with a higher level of abstraction optimized for a specific class of problems. DSL uses the concepts and rules from the field or domain. There are two fundamentally different ways of how traditional code and DSL code can be integrated. The first one keeps DSL code and regular code in separate files. The DSL code is then transformed into programming language code by an automated code generator, or alternatively the program loads the domain-specific code and executes it [Jetbrains](https://www.jetbrains.com/mps/concepts/domain-specific-languages/)
+
+## 2. System Architecture
+### 2.1 Components
+- **AI Script Parser**: Parses the DSL-formatted AI script and translates it into executable commands.
+- **AI Executor**: Executes the parsed commands and applies them to the AI character.
+- **Game State Manager**: Provides real-time data such as enemy position, health, and environmental conditions.
+- **Effect System (Future Expansion)**: Allows modification of action/movement effects dynamically.
+
+## 3. AI Script Format (DSL Commands)
+Each AI script consists of **conditions**, **actions**, and **movements** defined using simple textual commands.
+
+### Example DSL Script
+```
+MOVE Forward 5
+WHILE enemy_in_front
+    PUSH Forward 10
+    WHILE near_edge
+        TURN Left 90
+    END
+END
+MOVE Backward 3
+```
+
+
+### Parser Flow
+
+1. Execute MOVE Forward 5         ✅
+2. WHILE enemy_in_front?          🔁
+   └ If true:
+     a. Execute PUSH Forward 10   ✅
+     b. WHILE near_edge?          🔁
+        └ If true:
+          - Execute TURN Left 90 ✅
+        └ Repeat until false
+   └ Repeat until enemy not in front
+3. Execute MOVE Backward 3        ✅
+
+
+### Execution Pipeline
+
+![Image](https://github.com/user-attachments/assets/fef3e67a-48bb-4ff9-91ae-632d08966867)
+
+
+### Parser Script
+
+```c#
+using System;
+using System.Collections.Generic;
+
+public class SumobotAIScriptParser
+{
+    // Constructor
+    public SumobotAIScriptParser()
+    {
+    }
+
+    // Public method to parse and execute script
+    public void ParseAndExecute(string script)
+    {
+    }
+
+    // Condition evaluation methods
+    private bool IsEnemyInFront()
+    {
+        return false;
+    }
+
+    private bool IsNearEdge()
+    {
+        return false;
+    }
+
+    // Action methods
+    private void Move(string direction, int speed)
+    {
+    }
+
+    private void Push(string direction, int force)
+    {
+    }
+
+    private void Turn(string direction, int angle)
+    {
+    }
+}
+```
+
+## 5. Security Considerations
+Since the action and condition scripts are provided by us, we can ensure scripts cannot execute harmful or unintended operations. 
+
+As per this issue is still being developed, therefore we still need discuss about what's boundaries & capability of the player  can modify their robot's behaviour. Even though the DSL looks pretty simple, but we could even allow players to create their own list of *actions*  and *conditions*.
+
 ---
 
 ## **Modules System in Sumobot (Including Several Features and PCG)**  
