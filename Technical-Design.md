@@ -666,8 +666,30 @@ Then you will see the expanded views of which functions are taken in such time
 
 
 ## Architecture 
-### Game System Overview 
-TBD 
+## Game System Overview
+
+### 1. Scene Flow
+
+<img width="331" alt="Image" src="https://github.com/user-attachments/assets/3edcb76f-c77e-482d-a168-5247ae7e653c" />
+
+#### Overview
+
+The scene flow defines the transitions between different game states
+
+1. Main Scene
+- Splash Screen: The first screen displayed upon launching the game.
+- Main Menu: Provides access to game modes
+- Game Mode Selection: Players choose between Multiplayer and Campaign.
+- Campaign Mode: Leads to the Map, where players select their mission before proceeding.
+
+2. Game Scene
+- Control Mode: Manages the transition from the game mode selection to battle preparation.
+- Matchmaking: For Multiplayer, the system pairs players based on predefined criteria.
+- Pre-battle: Players prepare their loadout and strategy before combat.
+- Battle: The main gameplay phase where players engage in combat.
+- Post-battle: Displays results, rewards, and statistics after combat.
+
+Return to Game Mode: After the battle, players return to the Game Mode Selection, allowing them to start another match or exit to the main menu.
 
 ### Battle System 
 The followings figures of battle system are self explanatories. For more detail about the battle, read the [Battle Rules on GDD](https://github.com/ardiawanbagusharisa/sumobot/wiki/Game-Design#rules) instead.  
@@ -1040,8 +1062,272 @@ flowchart TD
 
 ```
 
-### Networking 
-TBD
+## UI System
+
+### Components
+
+#### Panel
+
+This is a technical design for a UI Panel system in Unity with hierarchical structure, optimized for 16:9 aspect ratio in landscape orientation. The panel includes:
+
+- Header Section: Contains back button and title text
+- Background: Main content area
+- Aspect Ratio: Fixed 16:9 landscape layout
+
+<img width="232" alt="Image" src="https://github.com/user-attachments/assets/2bcf426d-5f20-4421-a9f4-d065e97c555d" />
+
+##### Abstraction
+
+- **UIPanel**
+  - *Hierarchy*:
+    - `Header` (parent container)
+      - `BackButton` (navigation element)
+      - `TitleText` (display text)
+    - `Background` (main content area)
+  - *Properties*:
+    - `aspectRatio`: 16:9 (fixed)
+    - `orientation`: Landscape (fixed)
+    - `title`: string - Panel title text
+    - `showBackButton`: boolean - Back button visibility
+  - *Methods*:
+    - `SetTitle(string)` - Updates panel title
+    - `ToggleBackButton(bool)` - Shows/hides back button
+    - `Initialize()` - Sets up default panel state
+    - `OnBackPressed()` - Back button click handler
+
+#### Loader (ProgressBar)
+
+This design outlines a loading screen component with progress bar functionality, featuring:
+
+- Background: Full-screen or container-filling element
+- Progress Bar: Visual loading indicator
+- Configuration: Fixed dimensions (80% width, 30px height)
+- Callbacks: Loading progress and completion events
+
+<img width="182" alt="Image" src="https://github.com/user-attachments/assets/06a110e9-8a89-4f0d-bb43-833ab659fa2f" />
+
+##### Abstraction
+
+- **Loader**
+  - *Hierarchy*:
+    - `Background` (full container element)
+    - `ProgressBar` (loading indicator)
+  - *Properties*:
+    - `width`: 80% of screen width
+    - `height`: 30px (fixed)
+    - `progress`: float (0-1)
+  - *Methods*:
+    - `SetProgress(float)` - Updates loading progress
+    - `Show()` - Displays the loader
+    - `Hide()` - Hides the loader
+  - *Callbacks*:
+    - `OnLoading` - Called with progress updates
+    - `OnFinish` - Called when loading completes
+
+#### Button System
+
+This will be the Base Button abstraction to button-like component
+
+##### Abstraction
+
+- **BaseButton** (Base Class)
+  - *Properties*:
+    - `width`: 120 (default)
+    - `height`: 40 (default)
+    - `buttonText`: string - Display text
+    - `isPositive`: boolean - Visual/style flag
+  - *Methods*:
+    - `Initialize()` - Sets up default button
+    - `SetText(string)` - Updates button text
+    - `SetSize(width, height)` - Updates dimensions
+    - `SetPositive(bool)` - Toggles positive/negative style
+  - *Events*:
+    - `OnClick` - Click callback
+
+
+#### Control Button
+
+<img width="146" alt="Image" src="https://github.com/user-attachments/assets/4529c7fa-a1bd-49bc-bb59-642fde033631" />
+
+##### Abstraction
+
+- **ControlButton** (Extends GeneralButton)
+  - *Special Properties*:
+    - `isEnabled`: boolean - If button is interactable
+    - `countdown`: int - Cooldown timer in seconds
+    - `defaultSize`: 100x100 (overrides GeneralButton defaults)
+  - *Methods*:
+    - `SetEnabled(bool)` - Toggles interactivity
+    - `StartCountdown(int)` - Begins cooldown timer
+    - `UpdateCountdown()` - Handles timer logic
+    - `OnCountdownComplete()` - Called when cooldown finishes
+  - *Inherited*:
+    - All GeneralButton properties/methods
+    - OnClick event
+
+#### Card
+
+<img width="237" alt="Image" src="https://github.com/user-attachments/assets/582c6cf8-d3ec-4ca3-acb8-f678f48c7475" />
+
+##### Abstraction
+
+- **CardMenu** (Extends GeneralButton)
+  - *Card Types*:
+    - `GameMode`
+    - `MultiplayerMode`
+    - `ControlMode`
+    - `Campaign`
+    - `Tutorial`
+  - *Properties*:
+    - `cardType`: enum - Type of card
+    - `overlayText`: string - Additional information display
+    - `mapReference`: CampaignMap - Associated map data
+    - `isLocked`: bool - If card is interactable
+  - *Methods*:
+    - `InitializeCard()` - Sets up card visuals
+    - `SetOverlayText(string)` - Updates overlay text
+    - `SetLockState(bool)` - Toggles interactivity
+    - `ShowOverlay()` - Displays additional info
+    - `HideOverlay()` - Hides additional info
+  - *Inherited*:
+    - All GeneralButton properties/methods
+    - OnClick event
+
+#### ListView - Vertical Layout Group
+
+<img width="290" alt="Image" src="https://github.com/user-attachments/assets/bb1f4a54-6b55-4399-b12b-15e4c10220a3" />
+
+##### Abstraction
+
+##### Core Components
+- **Base ListView**
+  - *Layout Components*:
+    - `VerticalLayoutGroup` - Handles vertical stacking
+  - *Configuration*:
+    - Child alignment (UpperCenter)
+  - *Methods*:
+    - `CreateListItem()` - Instantiates list items
+    - `Clear()` - Removes all items
+  - *Prefabs*:
+    - `listItemPrefab` - Base template for all items
+
+##### List Types
+
+##### 1. UnlabeledListView
+- *Structure*:
+  - Vertical stack of free-form items
+  - Optional section headers
+- *Features*:
+  - Key-value pair display
+- *Methods*:
+  - `CreateStats()` - Populates with dictionary data
+  - `AddHeader()` - Inserts section title
+- *Visual*:
+  - Center-aligned text
+  - Header/bold styling option
+
+##### 2. LabeledListView
+- *Structure*:
+  - Vertical stack of horizontal rows
+  - Column-based layout
+- *Features*:
+  - Tabular data display
+- *Methods*:
+  - `CreateTable()` - Builds complete table
+  - `AddRow()` - Appends data row
+- *Visual*:
+  - Center-aligned cells
+  - Distinct header row
+
+## Log System
+
+In order to achieve our GDD in LogSystem section, i've created the concept of implementation LogSystem Component in Sumobot. There are properties (sessions and current_session), and methods or behaviour to handle logging in gameplay session and all events given from Players and their robots.
+
+### LogManager component
+
+A structured log is our main purpose since we want to use the data and feed to our ML. Players may have multiple session or battle when they are playing Sumobot, therefore we need simple database to capture players' log. 
+
+### Sessions 
+is a set of gameplayID and the LogSession, storing metadata, Players action, and Robot information
+
+<img width="576" alt="Image" src="https://github.com/user-attachments/assets/a4d99fad-e3f8-43ed-a6a8-698e4cc6907d" />
+
+### Current Session 
+
+is a LogSession itself. When the Session is ended, it will be added to the Sessions
+
+### LogManager methods / behaviour
+
+- Gameplay State
+
+<img width="485" alt="Image" src="https://github.com/user-attachments/assets/08fb5c6f-8c61-43cf-9618-0534422b1994" />
+
+- Global State
+
+<img width="217" alt="Image" src="https://github.com/user-attachments/assets/69fdcaf5-8aad-47e1-afe5-713d1b7b4fd1" />
+
+### LogManager usecase
+
+<img width="532" alt="Image" src="https://github.com/user-attachments/assets/d7f697fd-f727-44ab-906b-6cf4608f4c79" />
+
+
+### Networking
+
+To support multiplayer setup, we will use Mirror Networking (formerly UNET). Mirror is a system for building multiplayer capabilities for Unity games. It is built on top of the lower level transport real-time communication layer, and handles many of the common tasks that are required for multiplayer games. While the transport layer supports any kind of network topology, Mirror is a server authoritative system; although it allows one of the participants to be a client and the server at the same time, so no dedicated server process is required. Working in conjunction with the internet services, this allows multiplayer games to be played over the internet with little work from developers.
+
+Mirror is focused on ease of use and iterative development and provides useful functionality for multiplayer games, such as:
+
+- Message handlers
+- General purpose high performance serialization
+- Distributed object management
+- State synchronization
+- Network classes: Server, Client, Connection, etc.
+
+Source: https://mirror-networking.gitbook.io/docs/manual/general
+
+### Networking Role
+
+A role represents what device that supposed to give an act.
+
+<img width="396" alt="Image" src="https://github.com/user-attachments/assets/5907691e-8614-45f5-8f5f-bdc864090467" />
+
+- Server: Act as a servant that provides interaction between clients & host
+- Host: In this case, this role act as a controller of the clients
+- Client: Mostly known as the player common itself. In Private Local Server, a Host can be client as well.
+
+#### Private Local Server - Local couch multiplayer
+
+This method will use Local Network from one of clients' device. For example, in order to play game in multiplayer mode, clientA's device needs to enable hotspot wifi to be the Server then the other clients should be connected to the clientA. It allows other clients to access clientA device address. Host role will be assigned to one of clients that initiated to create a room. 
+
+**For now, if we want to enable connection using a wifi router**, we need to configure port-forwardding in router setting and point the Mirror's port.
+This will allow incoming connection from clients that want to access to the private server address
+
+#### Dedicated Server - Online multiplayer (Future enhancement)
+
+Contradicts with the Private Local Server, the server itself will be built as an engine that should deployed on a machine. The machine should has static public IP to allow players around the world access the multiplayer mode
+
+### Scene management
+
+<img width="1066" alt="Image" src="https://github.com/user-attachments/assets/7302332d-94a4-4304-b7be-ddd10a6cbf01" />
+
+
+**Offline scene** is a scene that players didn't involved with connectivity, such as Splash, Main Menu, select game modes, turn mode, control mode.
+
+**Online scene** is a scene where players has joined to the server, either being host / client.
+
+
+### Use Case
+
+<img width="308" alt="Image" src="https://github.com/user-attachments/assets/300bd0c7-bffe-4f54-a7c6-ea40bb084a3a" />
+
+#### Explanations:
+
+1. After player pressed **Play** button, the player would enter Online scene and client will be the default role.
+2. Player entered Online scene, and Search for a room. If any, it will be joined to the existing room. If not, this Player would be switched to be a Host and create a Room.
+3. There will be an event listener to the Room whether someone has joined or not, then it will let us know which the room is Full (2 players). To decide whether all players are ready or not, we will use the Room metadata. A countdown might be added if theres no other clients joining the room.
+4. After all players are ready there will be a countdown to help server syncing the players state.
+5. Then a gameplay scene is running, pre-battle state must be entered by all players
+6. After the battle is ended, there will be post-battle showcase to sums-up the battle. There might be a Rematch button.
 
 ---
 
@@ -2236,3 +2522,6 @@ Events are scaled based on player data, including the number of active players, 
 - Scaling enemies in survival events.  
 - Adjusting rewards according to supply and demand.  
 - Creating responsive events that adapt to player behavior.
+
+
+##
