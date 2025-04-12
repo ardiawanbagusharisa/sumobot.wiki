@@ -1337,14 +1337,14 @@ By submitting AI Scripts, Sumobot allows players to define AI behaviors using a 
 
 A Domain Specific Language is a programming language with a higher level of abstraction optimized for a specific class of problems. DSL uses the concepts and rules from the field or domain. There are two fundamentally different ways of how traditional code and DSL code can be integrated. The first one keeps DSL code and regular code in separate files. The DSL code is then transformed into programming language code by an automated code generator, or alternatively the program loads the domain-specific code and executes it [Jetbrains](https://www.jetbrains.com/mps/concepts/domain-specific-languages/)
 
-## 2. System Architecture
-### 2.1 Components
+### 2. System Architecture
+#### 2.1 Components
 - **AI Script Parser**: Parses the DSL-formatted AI script and translates it into executable commands.
 - **AI Executor**: Executes the parsed commands and applies them to the AI character.
 - **Game State Manager**: Provides real-time data such as enemy position, health, and environmental conditions.
 - **Effect System (Future Expansion)**: Allows modification of action/movement effects dynamically.
 
-## 3. AI Script Format (DSL Commands)
+### 3. AI Script Format (DSL Commands)
 Each AI script consists of **conditions**, **actions**, and **movements** defined using simple textual commands.
 
 ### Example DSL Script
@@ -1423,7 +1423,7 @@ public class SumobotAIScriptParser
 }
 ```
 
-## 5. Security Considerations
+### 5. Security Considerations
 Since the action and condition scripts are provided by us, we can ensure scripts cannot execute harmful or unintended operations. 
 
 As per this issue is still being developed, therefore we still need discuss about what's boundaries & capability of the player  can modify their robot's behaviour. Even though the DSL looks pretty simple, but we could even allow players to create their own list of *actions*  and *conditions*.
