@@ -15,6 +15,42 @@ Example branch name: **dev-name-task/ subtask-issue_no**
 7. **Team do pull or fetch**. 
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/Git%20Flow.png" width="600" title="Our Git Flow" alt="Our Git Flow"/>
 
+### Folder architecture for collaboration
+
+<img width="473" alt="image" src="https://github.com/user-attachments/assets/e0cd03ad-8a10-49a9-8bf7-c4cb91f87255" />
+
+### Scene Naming Convention:
+
+- formula: DevName_FeatureName_v[Major].[Minor]
+
+- explanations:  DevName → our dev alias (dev_arby)
+
+- FeatureName →  our objective feature name (game_ui)
+
+- vMajor.Minor → Semantic Versioning to help us tracking the iteration  
+
+example: devarby_robotphysics_v0.01.unity
+
+
+### Guideline for versioning:
+
+-  vX.Y → vX.(Y+1)   ––  example v0.1 to v0.2
+
+For now, we limit the iteration to v1.0, meaning the v1.0 is a final version of our current target. 
+
+If we have many small changes, it might be v0.100
+
+
+### Use case
+1. DevA creates pull from “dev” (dev is a branch for integrating on-going development across developers)
+2. DevA creates branch “dev_devA” from branch “dev”
+3. DevA is working on a task “core_robot_physics”, therefore DevA need to create folder inside Assets→Dev→here.
+4. After done, DevA creates a Pull Request to “dev”
+5. Project Manager (PM) would approve the Pull Request
+6. DevA comments about the task he has done in Github issue with mentioning commit id-nya & Close the issue
+
+
+
 ## Coding Style
 
 ### Overview
