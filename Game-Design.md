@@ -6,7 +6,7 @@
 * Age: 13+ 
 
 ## Game Summary 
-In Sumobot, a player control a robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There are 2 action turn modes: real-time and simultaneous turn-based (STB). There are three control modes: UI buttons, live code, and AI script. All winning converts to XP or coins, and can be used in the in-game market. The items can be mixed to produce new items (fusion). 
+In Sumobot, a player controls a robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There is only one mode of gameplay: real-time. There are three control modes: UI buttons, live command, and AI script. All winning converts to XP or coins, and can be used in the in-game market. The items can be mixed to produce new items (fusion). 
 
 ## Unique Points 
 * Easy to play 
@@ -41,8 +41,9 @@ In Sumobot, a player control a robot, compete another opponent by pushing the ot
     As we mention, each campaign map contains 3 independent battles. Let's say Campaign 1.1 <subtitle>, 1-2 <subtitle>, and 1-3 <subtitle>. Each campaign also introduce the modes of the game: turn mode, control mode, and player mode. The idea is to introduce the player with the game feature smoothly. Only after all campaigns are played, the multiplayer mode will be unlocked. There is a back button to  direct the player to the previous menu.  
     <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/6%20campaign%20map.png" width="400" title="Campaign Map" alt="Campaign Map"/> 
 
-* ### Turn Modes  
-  There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). In Fast mode, the live command control mode is blocked. Otherwise, it will be chaotic. Initially, only UI Buttons control mode is unlocked. While the other modes will be unlock according to the required campaigns played. There is a back button to  direct the player to the previous menu.  
+* ### ~Turn Modes~
+  Turn modes will be deleted, since we will only apply real-time mode.   
+  ~There are 2 types of turn mode: Fast (real-time) and Strategic (simultaneous turn-based). In Fast mode, the live command control mode is blocked. Otherwise, it will be chaotic. Initially, only UI Buttons control mode is unlocked. While the other modes will be unlock according to the required campaigns played. There is a back button to  direct the player to the previous menu.~  
   <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/7%20turn%20mode.png" width="400" title="Turn Modes" alt="Turn Modes"/> 
 
 * ### Player Modes (Multiplayer)  
