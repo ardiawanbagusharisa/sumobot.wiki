@@ -1,3 +1,43 @@
+Our current tasks:  
+1. Clean up MVP 
+2. Battle Log 
+3. API 
+4. Config 
+5. AI Templates 
+6. Documentation 
+7. Simulation rule 
+
+| Task | Description | Status | Time | 
+| --- | --- | --- | --- |
+| | | | |
+| **1. Clean-up MVP** | | `Todo` | June |
+| 1.1 Check script cleanliness & comment |  | `Todo` | June |
+| 1.2 Check nomenclature |  | `Todo` | June |
+| 1.3 Check design pattern |  | `Todo` | June |
+| 1.4 Check project structure |  | `Todo` | June |
+| | | | |
+| **2. Log System** | | `Todo` | June |
+| 2.1 Log structure: time, tick? | Match > Run > Rounds | `Todo` | June | 
+| 2.2 Contents | Metadata, <br>Initial & final states, <br>Gameplay Info, <br>Players' actions | `Todo` | June | 
+| 2.3 Replay system | Replay system, <br>Analytic visualizer | `Todo` | June | 
+| | | | |
+| **3. Public API** | | `TBD` | July |
+| 3.1 Validator | Regex, IO | `TBD` | July | 
+| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `TBD` | July | 
+| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `TBD` | July | 
+| | | | |
+| **4. Battle Config** | | `TBD` | July |
+| 4.1 Player modes | PVP, PVAI, AIVAI | `TBD` | July | 
+| 4.2 Control modes | UI Buttons, Live Command, AI Script <br>(Implement interface for all those three) | `TBD` | July | 
+| 4.3 Other | HUD sprite, Skill, Player info | `TBD` | July | 
+| | | | |
+| **5. AI Templates** | | `TBD` | July |
+| 5.1 Categories 1 | xx | `TBD` | July | 
+
+
+<details>
+<summary> Legacy tasks (Feb-June 2025)</summary>
+
 ## Timeline for Sumobot Development
 
 Notes: 
@@ -196,3 +236,5 @@ Notes:
 * **Months 7-9:**
   * Validation & Refinement: Validate the strategy models through simulation and predictive testing.
   * Manuscript Preparation: Finalize analysis, document results, and draft the paper for submission. 
+
+</details>
