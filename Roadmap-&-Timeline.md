@@ -31,12 +31,12 @@ Our current tasks:
 | 4.2 Control modes | UI Buttons, Live Command, AI Script <br>(Implement interface for all those three) | `TBD` | July | 
 | 4.3 Other | HUD sprite, Skill, Player info | `TBD` | July | 
 | | | | |
-| **5. AI Templates** | | `TBD` | July |
+| **5. AI Templates** | *Must define the problem representation first. | `TBD` | July |
 | 5.1 Rule-based/ Control | Simple rules, Fuzzy, FSM, Behavior Tree, Utility | `TBD` | July | 
 | 5.2 Computational Intelligence | Neural Network, Fuzzy Set, Evolutionary, Swarm | `TBD` | July | 
 | 5.3 Machine Learning-based | Supervised, Unsupervised, Reinforcement Learning | `TBD` | July | 
 | 5.4 ML/Neural-Network | Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision* | `TBD` | July | 
-| 5.5 Pre-trained Models* |  | `TBD` | July | 
+| 5.5 Pre-trained Models* | Qwen2, TinyLama, Phi, Gemma | `TBD` | July | 
 | Misc | A*, Dijkstra | `TBD` | July | 
 | | | | |
 | **6. Documentation** | | `TBD` | Aug |
