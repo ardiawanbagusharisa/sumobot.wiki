@@ -5,7 +5,7 @@ Our current tasks:
 4. Config 
 5. AI Templates 
 6. Documentation 
-7. Simulation rule 
+7. Simulation Rules 
 
 | Task | Description | Status | Time | 
 | --- | --- | --- | --- |
@@ -32,8 +32,21 @@ Our current tasks:
 | 4.3 Other | HUD sprite, Skill, Player info | `TBD` | July | 
 | | | | |
 | **5. AI Templates** | | `TBD` | July |
-| 5.1 Categories 1 | xx | `TBD` | July | 
-
+| 5.1 Rule-based/ Control | Simple rules, Fuzzy, FSM, Behavior Tree, Utility | `TBD` | July | 
+| 5.2 Computational Intelligence | Neural Network, Fuzzy Set, Evolutionary, Swarm | `TBD` | July | 
+| 5.3 Machine Learning-based | Supervised, Unsupervised, Reinforcement Learning | `TBD` | July | 
+| 5.4 ML/Neural-Network | Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision* | `TBD` | July | 
+| 5.5 Pre-trained Models* |  | `TBD` | July | 
+| Misc | A*, Dijkstra | `TBD` | July | 
+| | | | |
+| **6. Documentation** | | `TBD` | Aug |
+| 6.1 How to clone & run | | `TBD` | Aug | 
+| 6.2 AI script | API call, modify, create, submit | `TBD` | Aug | 
+| | | | |
+| **7. Simulation Rules** | | `TBD` | Aug |
+| 7.1 Option 1: <br>Online submission, offline simulation | Player push AI via GitHub, <br> sumobot devs validate and simulate | `TBD` | Aug | 
+| 7.2 Option 2: <br>Online submission, online simulation | Same, but validate using [Game CI](https://game.ci/) | `TBD` | Aug | 
+| 7.3 Define all rules: Calls (API, C#, .NET), tick/ time? | | `TBD` | Aug | 
 
 <details>
 <summary> Legacy tasks (Feb-June 2025)</summary>
