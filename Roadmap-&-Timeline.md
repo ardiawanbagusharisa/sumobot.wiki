@@ -15,6 +15,7 @@ Our current tasks:
 | 1.2 Check nomenclature |  | `Todo` | June |
 | 1.3 Check design pattern |  | `Todo` | June |
 | 1.4 Check project structure |  | `Todo` | June |
+| 1.5 Visual features |  | `Todo` | June |
 | | | | |
 | **2. Log System** | | `Todo` | June |
 | 2.1 Log structure: time, tick? | Match > Run > Rounds | `Todo` | June | 
