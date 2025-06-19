@@ -21,10 +21,10 @@ Our current tasks:
 | 2.2 Contents | Metadata, <br>Initial & final states, <br>Gameplay Info, <br>Players' actions | `Todo` | June | 
 | 2.3 Replay system | Replay system, <br>Analytic visualizer | `Todo` | June | 
 | | | | |
-| **3. Public API** | | `TBD` | July |
-| 3.1 Validator | Regex, IO | `TBD` | July | 
-| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `TBD` | July | 
-| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `TBD` | July | 
+| **3. Public API** | | `TBD` | June |
+| 3.1 Validator | Regex, IO | `TBD` | June | 
+| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `TBD` | June | 
+| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `TBD` | June | 
 | | | | |
 | **4. Battle Config** | | `TBD` | July |
 | 4.1 Player modes | PVP, PVAI, AIVAI | `TBD` | July | 
