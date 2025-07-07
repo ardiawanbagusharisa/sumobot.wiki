@@ -1,5 +1,5 @@
 Our current tasks:  
-1. Clean up MVP 
+1. ~Clean up MVP~ 
 2. Battle Log 
 3. API 
 4. Config 
@@ -10,33 +10,33 @@ Our current tasks:
 | Task | Description | Status | Time | 
 | --- | --- | --- | --- |
 | | | | |
-| **1. Clean-up MVP** | | `Todo` | June |
-| 1.1 Check script cleanliness & comment |  | `Todo` | June |
-| 1.2 Check nomenclature |  | `Todo` | June |
-| 1.3 Check design pattern |  | `Todo` | June |
-| 1.4 Check project structure |  | `Todo` | June |
-| 1.5 Visual features |  | `Todo` | June |
+| ~**1. Clean-up MVP**~ | | `Done` | June |
+| ~1.1 Check script cleanliness & comment~ |  | `Done` | June |
+| ~1.2 Check nomenclature~ |  | `Done` | June |
+| ~1.3 Check design pattern~ |  | `Done` | June |
+| ~1.4 Check project structure~ |  | `Done` | June |
+| ~1.5 Visual features~ |  | `Done` | June |
 | | | | |
 | **2. Log System** | | `Todo` | June |
-| 2.1 Log structure: time, tick? | Match > Run > Rounds | `Todo` | June | 
-| 2.2 Contents | Metadata, <br>Initial & final states, <br>Gameplay Info, <br>Players' actions | `Todo` | June | 
-| 2.3 Replay system | Replay system, <br>Analytic visualizer | `Todo` | June | 
+| ~2.1 Log structure: time, tick?~ | ~Match > Run > Rounds~ | `Done` | June | 
+| ~2.2 Contents~ | ~Metadata, <br>Initial & final states, <br>Gameplay Info, <br>Players' actions~ | `Done` | June | 
+| 2.3 Replay system | ~Replay system,~ <br>Analytic visualizer | `Doing` | June | 
 | | | | |
-| **3. Public API** | | `TBD` | June |
-| 3.1 Validator | Regex, IO | `TBD` | June | 
-| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `TBD` | June | 
-| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `TBD` | June | 
+| **3. Public API** | | `Doing` | June |
+| 3.1 Validator | Regex, IO | `Doing` | June | 
+| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `Doing` | June | 
+| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `Doing` | June | 
 | | | | |
-| **4. Battle Config** | | `TBD` | July |
-| 4.1 Player modes | PVP, PVAI, AIVAI | `TBD` | July | 
-| 4.2 Control modes | UI Buttons, Live Command, AI Script <br>(Implement interface for all those three) | `TBD` | July | 
-| 4.3 Other | HUD sprite, Skill, Player info | `TBD` | July | 
+| **4. Battle Config** | | `Todo` | July |
+| 4.1 Player modes | PVP, PVAI, AIVAI | `Todo` | July | 
+| 4.2 Control modes | UI Buttons, Live Command, AI Script <br>(Implement interface for all those three) | `Todo` | July | 
+| 4.3 Other | HUD sprite, Skill, Player info | `Todo` | July | 
 | | | | |
-| **5. AI Templates** | *Must define the problem representation first. | `TBD` | July |
-| 5.1 Rule-based/ Control | Simple rules, Fuzzy, FSM, Behavior Tree, Utility | `TBD` | July | 
-| 5.2 Computational Intelligence | Neural Network, Fuzzy Set, Evolutionary, Swarm | `TBD` | July | 
-| 5.3 Machine Learning-based | Supervised, Unsupervised, Reinforcement Learning | `TBD` | July | 
-| 5.4 ML/Neural-Network | Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision* | `TBD` | July | 
+| **5. AI Templates** | *Must define the problem representation first. | `Todo` | July |
+| 5.1 Rule-based/ Control | Simple rules, Fuzzy, FSM, Behavior Tree, Utility | `Todo` | July | 
+| 5.2 Computational Intelligence | Neural Network, Fuzzy Set, Evolutionary, Swarm | `Todo` | July | 
+| 5.3 Machine Learning-based | Supervised, Unsupervised, Reinforcement Learning | `Todo` | July | 
+| 5.4 ML/Neural-Network | Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision* | `Todo` | July | 
 | 5.5 Pre-trained Models* | Qwen2, TinyLama, Phi, Gemma | `TBD` | July | 
 | Misc | A*, Dijkstra | `TBD` | July | 
 | | | | |
