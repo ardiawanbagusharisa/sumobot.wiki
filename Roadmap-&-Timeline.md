@@ -1,11 +1,45 @@
-Our current tasks:  
-1. ~Clean up MVP~ 
-2. Battle Log 
-3. API 
-4. Config 
-5. AI Templates 
-6. Documentation 
-7. Simulation Rules 
+# September's Tasks
+
+| Task | Description | Status | Time | 
+| --- | --- | --- | --- |
+| | | | |
+| ~**1. AI Templates**~ |  | `Doing` | July |
+| ~1.1 Rule-based/ Control~ | ~Simple rules, Fuzzy, FSM, Behavior Tree, Utility~ | `Done` | July | 
+| ~1.2 Computational Intelligence~ | ~Neural Network, Fuzzy Set, Evolutionary~ | `Done` | Aug | 
+| ~1.3 Machine Learning-based~ | ~Supervised, Unsupervised, Reinforcement Learning~ | `Done` | Aug | 
+| ~1.4 ML/Neural-Network~ | ~Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision*~ | `Done` | Aug | 
+| 1.5 Pre-trained Models* | Qwen2, TinyLama, Phi, Gemma | `Todo` | Sep | 
+| | | | |
+| **1.6 UIs and game sprites** | | `Doing` | Sep |
+| 1.6.1 Pre-battle | Background, layout, doodle shader, sfx. | `Doing` | Sep |
+| 1.6.2 Battle | Background, layout, sprite, doodle shader, pause panel & UIs, sfx, fvx. | `Doing` | Sep |
+| 1.6.1 Post-battle | Background, layout, doodle shader, sfx. | `Doing` | Sep |
+| 1.6.1 Replay scene | Background, layout, doodle shader, sfx. | `Doing` | Sep |
+| | | | |
+| **2. Documentation** | *Throw everything that is not really related. | `Doing` | Sep |
+| 2.1 Update Home | about, contribute, current state | `Doing` | Sep | 
+| 2.2 Player page | game flow, mechanics, control, competition, <br>API, AI templates, AI submission, learning programming resource, future feature | `Doing` | Sep | 
+| 2.3 Developer page | Game Design: about, game flow, mechanics, future features (campaign, online multiplayer, avatar customization & inventory, market: skin, script/ module), <br>Technical Design: tips/ principles, git flow, coding style, design pattern, architecture (system overview, battle system, input system, log system, replay system, sfx system, ui system, API, AI templates, AI submission system)  <br>future work (campaigns & npc, market, visual scripting) | `Doing` | Sep | 
+| 2.4 Update Roadmap & Timeline | | `Doing` | Sep | 
+| | | | |
+| **3. Experiments** | *May need to create functions or script to automate the simulations and record the data. <br>I suggest that we have tool (or editor functionalities) to easily convert between data format (json, csv, sheet) for the gamelog, replay, recorded gameplay, etc. | `Doing` | Sep |
+| 3.1 Experiment 1: Initial | Run simulations for all 14 agents with the current agents' settings. Try different simulation settings (Round modes: bestof1, bestof2, bestof3; battle time: 15, 30, 45, 60; action interval: 0.1, 0.2, 0.5; agent pos: left, right; skill: same boost, same stone, boost stone, stone boost), but don't change the agents' setting just yet. Let's try, for each setting, we run 50 simulations. Therefore, Goal: Get the initial performance data from the agents, that later can be used as parameters and considerations for balanced agents settings and pacing implementation. Analyses: performance data (actions, win rates, collisions, timing), code analyses: code complexity, time, and memory. <br>*Therefore, we expecting hundred thousands or a million of rounds of gameplay. | `Doing` | Sep |
+| 3.2 Experiment 2: Pacing-based Challenges | Let the original agents as baselines, duplicate the settings, and apply the concept of pacing values (0-1; threat and tempo). Use the previously recorded performance data as consideration to implement and map the game pacing. Run simulations and compare with the baselines. Then do similar analysis like in experiment 1. Goal: compare the paced agents with the baselines agents, and find interesting patterns. | `Doing` | Sep |
+| 3.3 Experiment 3: Balanced | By this time, we already have the original baselines data, and the paced-agents data. In this experiment, we try to achieve: 1) whether each agent can produce the actual result by applying various pacing values (0-1), and 2) whether using similar pacing values to different agents could produce the similar output of gameplay. Because our goal here is to use the pacing values as a universal and more abstract input for different agent to provide controlled challenges accordingly. Also perform similar analysis. | `Doing` | Sep |
+| | | | |
+| **4. User study** | Conduct user studies, players vs agents | `Doing` | Sep |
+| 4.1 UI buttons | Player against 14 agents using selected game settings, but various pacing values. The goal is to observe the actual player experience and whether refinement on pacing parameters is needed. | `Doing` | Sep |
+| 4.2 Live command | Player against 14 agents using selected game settings, but various pacing values. Presumably, players won't have problems in facing low paced agents. But, it will be impossible to face against higher paced agents simply because of the input time limitations. But at least, we will still get some insight about the lower and upper boundaries of pacing settings to provide the correct challenges for the players. | `Doing` | Sep |
+| 4.3 AI script | This experiment will take longest time since it involve programming knowledge and self-test by the players. Therefore, this user study will be expanded in our next study, although the insight from this session could also be useful in the current study. <br> <br>Note that in the current study, the AI script submission will be done as follow: <br>1) Player (user) fork our Sumobot project source code including the AI templates from GitHub and then clone it locally; the learning resources are also provided on the GitHub Wiki. <br>2) Player write the AI script or modify from the available templates, test privately on their local machine. <br>3) Player may submit their AI scripts by creating a branch on their fork and make a PR (pull request) to our main project repository. After manual and LLM-based validation, we will merge the PR into our simulation branch. Then we (developer) may perform simulations after all submission have been made. <br><br>In the future, we may make the simulation to be automatically compiled using GitHub actions or other tools. | `Doing` | Sep |
+| | | | |
+| **5. Write a paper** | | `Todo` | Oct |
+| 5.1 Find a journal and submit | Find an SCI journal with IF > 2.0 | `Todo` | Oct |
+| | | | |
+
+<details>
+<summary> Legacy tasks (Feb-June 2025)</summary>
+
+## Task Done
 
 | Task | Description | Status | Time | 
 | --- | --- | --- | --- |
@@ -17,40 +51,23 @@ Our current tasks:
 | ~1.4 Check project structure~ |  | `Done` | June |
 | ~1.5 Visual features~ |  | `Done` | June |
 | | | | |
-| **2. Log System** | | `Todo` | June |
+| ~**2. Log System**~ | | `Todo` | June |
 | ~2.1 Log structure: time, tick?~ | ~Match > Run > Rounds~ | `Done` | June | 
 | ~2.2 Contents~ | ~Metadata, <br>Initial & final states, <br>Gameplay Info, <br>Players' actions~ | `Done` | June | 
-| 2.3 Replay system | ~Replay system,~ <br>Analytic visualizer | `Doing` | June | 
+| ~2.3 Replay system~ | ~Replay system,~ <br>~Analytic visualizer~ | `Done` | June | 
 | | | | |
-| **3. Public API** | | `Doing` | June |
-| 3.1 Validator | Regex, IO | `Doing` | June | 
-| 3.2 Gameplay Info | Gameplay/ Log, Robots, | `Doing` | June | 
-| 3.3 Player actions (command) | Accelerate, Turn, <br>Dash, Skill | `Doing` | June | 
+| ~**3. Public API** | | `Doing` | June |
+| ~3.1 Validator~ | ~Regex, IO~ | `Done` | June | 
+| ~3.2 Gameplay Info~ | ~Gameplay/ Log, Robots,~ | `Doing` | June | 
+| ~3.3 Player actions (command)~ | ~Accelerate, Turn,~ <br>~Dash, Skill~ | `Done` | June | 
 | | | | |
-| **4. Battle Config** | | `Todo` | July |
-| 4.1 Player modes | PVP, PVAI, AIVAI | `Todo` | July | 
-| 4.2 Control modes | UI Buttons, Live Command, AI Script <br>(Implement interface for all those three) | `Todo` | July | 
-| 4.3 Other | HUD sprite, Skill, Player info | `Todo` | July | 
+| ~**4. Battle Config**~ | | `Done` | July |
+| ~4.1 Player modes~ | ~PVP, PVAI, AIVAI~ | `Done` | July | 
+| ~4.2 Control modes~ | ~UI Buttons, Live Command, AI Script~ <br>~(Implement interface for all those three)~ | `Done` | July | 
+| ~4.3 Other~ | ~HUD sprite, Skill, Player info~ | `Done` | July | 
 | | | | |
-| **5. AI Templates** | *Must define the problem representation first. | `Todo` | July |
-| 5.1 Rule-based/ Control | Simple rules, Fuzzy, FSM, Behavior Tree, Utility | `Todo` | July | 
-| 5.2 Computational Intelligence | Neural Network, Fuzzy Set, Evolutionary, Swarm | `Todo` | July | 
-| 5.3 Machine Learning-based | Supervised, Unsupervised, Reinforcement Learning | `Todo` | July | 
-| 5.4 ML/Neural-Network | Deep Learning*, Generative Model (Transformer -> LLM), Computer Vision* | `Todo` | July | 
-| 5.5 Pre-trained Models* | Qwen2, TinyLama, Phi, Gemma | `TBD` | July | 
-| Misc | A*, Dijkstra | `TBD` | July | 
-| | | | |
-| **6. Documentation** | | `TBD` | Aug |
-| 6.1 How to clone & run | | `TBD` | Aug | 
-| 6.2 AI script | API call, modify, create, submit | `TBD` | Aug | 
-| | | | |
-| **7. Simulation Rules** | | `TBD` | Aug |
-| 7.1 Option 1: <br>Online submission, offline simulation | Player push AI via GitHub, <br> sumobot devs validate and simulate | `TBD` | Aug | 
-| 7.2 Option 2: <br>Online submission, online simulation | Same, but validate using [Game CI](https://game.ci/) | `TBD` | Aug | 
-| 7.3 Define all rules: Calls (API, C#, .NET), tick/ time? | | `TBD` | Aug | 
 
-<details>
-<summary> Legacy tasks (Feb-June 2025)</summary>
+--- 
 
 ## Timeline for Sumobot Development
 
