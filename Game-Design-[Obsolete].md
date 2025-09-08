@@ -1,3 +1,6 @@
+> [!WARNING]
+> This document will be removed soon. 
+
 ## About the game
 * Title: Sumobot
 * Genre: 2D arcade
