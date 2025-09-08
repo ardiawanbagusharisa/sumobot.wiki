@@ -1,14 +1,8 @@
 > [!NOTE]
 > This page is dedicated to developers who want to contribute in building this platform. 
 
+[Delete later]
 # Outlines 
-1. Development State 
-2. How to Contribute 
-   - Principles 
-   - Git Flow 
-   - Coding Style 
-   - Design Pattern 
-   - Tasks 
 3. Game Design 
    - About 
    - Game Flow 
@@ -375,5 +369,14 @@ Then you will see the expanded views of which functions are taken in such time.
 <img width="898" alt="image-23" src="https://github.com/user-attachments/assets/e497530f-9286-4dad-8b53-6a72ae25b198" />
 
 
-## 2.6 Tasks 
-[TBD] 
+## 2.6 How to Clone
+1. Clone this repo to your local. Open Git terminal on your local machine, then `git clone git@github.com:ardiawanbagusharisa/sumobot.git`.
+2. Put it inside your local Unity project (create new project if none). 
+3. Open your Unity, it will rebuild the project. You may need to install some packages manually, e.g., TMPro package. 
+
+This repo will only contains unity mandatory folders: 
+1. Assets/ – Your game assets (scripts, prefabs, scenes, textures, etc.).
+2. Packages/ – Manages package dependencies.
+3. ProjectSettings/ – Stores project configurations.
+
+For the folders and files that are ignored, please read gitignore.   
