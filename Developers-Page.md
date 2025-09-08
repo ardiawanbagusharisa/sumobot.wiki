@@ -164,5 +164,108 @@ catch (IOException ex)
     Debug.LogError("Failed to load game data: " + ex.Message);
 }
 ```
+
 ## 2.4 Design Pattern 
+Here are some common design patterns. 
+
+### 2.4.1 Singleton pattern 
+Singleton Pattern ensures only one global instance for the score system. This can be used for any object in the scene that has only certainly one instance.
+```csharp
+public class ScoreManager {
+    private static ScoreManager instance;
+    public int Score { get; private set; }
+
+    private ScoreManager() { Score = 0; }
+
+    public static ScoreManager Instance {
+        get {
+            if (instance == null) instance = new ScoreManager();
+            return instance;
+        }
+    }
+
+    public void AddScore(int points) {
+        Score += points;
+    }
+}
+
+// Usage:
+ScoreManager.Instance.AddScore(10);
+Debug.Log(ScoreManager.Instance.Score);
+```
+
+### 2.4.2 State pattern 
+State Pattern separates the logic of each state, making it easy to expand. This can be used widely, from scene to character states. 
+```csharp
+interface IGameState {
+    void EnterState();
+    void UpdateState();
+    void ExitState();
+}
+
+class MenuState : IGameState {
+    public void EnterState() { Debug.Log("Enter Menu State"); }
+    public void UpdateState() { /* Handle UI */ }
+    public void ExitState() { Debug.Log("Exit Menu State"); }
+}
+
+class GameStateManager {
+    private IGameState currentState;
+    public void SetState(IGameState newState) {
+        currentState?.ExitState();
+        currentState = newState;
+        currentState.EnterState();
+    }
+}
+```
+
+### 2.4.3 Observer pattern 
+With the Observer Pattern, events are not hardcoded, and the system remains flexible. This game has many events, such as robot getting hit, winning, losing, power-up effects activating, etc.
+```csharp
+public class EventManager {
+    public static Action<int> OnPlayerHit; // Event for damage
+}
+
+public class Robot {
+    void TakeDamage(int damage) {
+        EventManager.OnPlayerHit?.Invoke(damage);
+    }
+}
+
+public class UIHealthBar {
+    void Start() {
+        EventManager.OnPlayerHit += UpdateHealth;
+    }
+    void UpdateHealth(int damage) { /* Reduce HP in UI */ }
+}
+```
+
+### 2.4.4 MVC (model-view-controller) pattern 
+Separates Model (game data), View (UI), and Controller (player input) for cleaner structure. In real implementation, these could still written in the single script. By Unity's nature, it's better that way. 
+```csharp
+// Model
+public class PlayerData {
+    public int Score;
+}
+
+// View
+public class ScoreView : MonoBehaviour {
+    public Text scoreText;
+    public void UpdateScore(int newScore) {
+        scoreText.text = "Score: " + newScore;
+    }
+}
+
+// Controller
+public class GameController : MonoBehaviour {
+    PlayerData data = new PlayerData();
+    ScoreView scoreView;
+
+    void UpdateScore(int amount) {
+        data.Score += amount;
+        scoreView.UpdateScore(data.Score);
+    }
+}
+```
+
 ## 2.5 Tasks 
