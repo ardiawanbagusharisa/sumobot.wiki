@@ -1,5 +1,7 @@
 # September's Tasks
 
+The updated table can bee seen from this link: https://github.com/users/ardiawanbagusharisa/projects/2/views/1 
+
 | Task | Description | Status | Time | 
 | --- | --- | --- | --- |
 | | | | |
