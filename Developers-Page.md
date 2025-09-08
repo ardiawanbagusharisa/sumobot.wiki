@@ -63,5 +63,106 @@ If you want to do your task, follow these steps:
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/Git%20Flow.png" width="600" title="Our Git Flow" alt="Our Git Flow"/>
 
 ## 2.3 Coding Style 
+
+We are using Unity 6000f with Visual Studio 2022 as the IDE. Inspired by standards [C# conventions](https://github.com/ktaranov/naming-convention/blob/master/C%23%20Coding%20Standards%20and%20Naming%20Conventions.md), we provide our coding style you need to follow. Our intention is to provide comprehensive source code so that even beginner programmer can comprehend. 
+
+### 2.3.1 Naming Conventions
+- Use **PascalCase** for class, method, and property names. 
+- Use **camelCase** for local variables and parameters. 
+- Use `_` at the first of variable name for private property. 
+- Use **ALL_CAPS** for constants. 
+```csharp
+class PlayerController 
+{
+    const int MAX_LIVES = 5;
+    int playerScore;
+    int _speed;
+    
+    void StartGame() {}
+    void Move(float speed) {}
+}
+```
+
+### 2.3.2 Formatting & Structure
+- Keep **one statement per line**.
+- Place **braces on the next line**.
+- Limit line length to **100 characters** if possible.
+```csharp
+if (isGameOver)
+{
+    RestartGame();
+}
+```
+
+### 2.3.3 Code Organization
+- Order class members as follows:
+  1. Fields (public first, then private; if possible)
+  2. Properties
+  3. Constructors
+  4. Methods (public first, then private; if possible)
+- Use **regions** to organize large classes. 
+```csharp
+#region Movement methods
+void Dash() {}
+void Bounce() {}
+#endregion
+```
+
+### 2.3.4. Best Practices
+- Avoid **hardcoded numbers**; use constants instead. 
+- Always consider **null checks** to prevent errors.
+- Use **summary comments** for complex methods.
+```csharp 
+/// <summary>
+/// Moves the player forward based on input.
+/// </summary>
+void Move(float speed)
+{
+    if (player != null)
+    {
+        player.Dash();
+    }
+}
+```
+
+### 2.3.5 Control Flow Conventions
+- If-else: always use braces, even for single-line statements.
+- Ternary operator: use only for simple conditional assignments.
+- Switch statements: use default case and braces for clarity.
+- Try-catch logging: make exception catching a habit, even with simple Debug.Log(). 
+```csharp
+// Single if 
+if (isReady)
+{
+    StartGame();
+}
+
+// Ternary operator
+string status = isAlive ? "Alive" : "Dead";
+
+// Switch 
+switch (currentState)
+{
+    case GameState.Playing:
+        HandlePlaying();
+        break;
+    case GameState.Paused:
+        HandlePaused();
+        break;
+    default:
+        Debug.LogWarning("Unhandled state.");
+        break;
+}
+
+// Try-catch exception
+try
+{
+    LoadGameData();
+}
+catch (IOException ex)
+{
+    Debug.LogError("Failed to load game data: " + ex.Message);
+}
+```
 ## 2.4 Design Pattern 
 ## 2.5 Tasks 
