@@ -3,10 +3,6 @@
 
 [Delete later]
 # Outlines 
-3. Game Design 
-   - About 
-   - Game Flow 
-   - Mechanics 
 4. Technical Design 
    - Architecture 
      - System Overview 
@@ -379,4 +375,8 @@ This repo will only contains unity mandatory folders:
 2. Packages/ – Manages package dependencies.
 3. ProjectSettings/ – Stores project configurations.
 
-For the folders and files that are ignored, please read gitignore.   
+For the folders and files that are ignored, please read gitignore.
+
+---
+
+Now, that you are ready to contribute, please go to the game design and then the technical design page.
