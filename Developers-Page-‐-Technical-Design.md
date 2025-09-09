@@ -19,3 +19,35 @@
 
 ---
 
+# 1. Architecture 
+## 1.1 System Overview 
+If you haven't see our [game flow](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#2-game-flow), please read it first. In this section, we define some sub-systems (or modules) for more modular and comprehensible read, including: battle system, input system, log system, replay system, sfx system, UI system, API, AI templates, and AI script submission.  
+[Overview image]
+
+## 1.2 Battle System 
+In each match (battle), a robot could be played by either human player or AI agent. Human player can use UI buttons or live command as a control input. AI agent is of course a pre-written script. Due to our team capabilities, we only implement a real-time mode (no more turn-based mode). At the moment, live command mode can only executes 1 terminal at a time, therefore local multiplayer players need to switch the turn manually. For more detail about the battle rules, read the [game design about rules](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#33-rules).  
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/17%20battlesystem%20modesoverview.png" width="600" title="Battle" alt="Battle"/>  
+
+* In the pre-battle, all information related to the players or robots are initialized. If both player ready, proceed to the next phase by pressing `Start Battle` button. 
+* In battle scene, all of game objects are instantiated, and then 3-seconds initial timer starts. Then, the 60-seconds timer starts, and pop-up text appears to indicate the game is starting. Players play their actions until the game ends: either (1) one player out of the arena, or (2) time is up. The winner is the one who can survives. Then both player get rewards (XP, Coins), and the leaderboards and game data are updated. In case of both robot survived, no winner for the round. 
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/18%20battlesystem.png" title="Battle Flow" alt="Battle Flow"/>
+
+## 1.3 Input System 
+### 1.3.1 UI Buttons 
+### 1.3.2 Live Command 
+Live command is one of the control mode player can use as an alternative control to do actions and gain game information. 
+* First, player need to write a command on the command terminal. The terminal can also be unfolded by clicking the small arrow on the right. 
+* Then the terminal UI will get the command text and parse to the live command system. Here, the system will do initial checking if there is an error on the command text structure. 
+* Both pass command and error command will trigger a notification to the player. In case the command is exist and clean, the system will try to perform the action and it will directly impact the gameplay. Additionally, a Log system will try to push a log data.  
+<img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/15%20livecommandflow.png" width="600" title="Live Command Flow" alt="Live Command Flow"/>  
+
+### 1.3.3 AI Script 
+## 1.4 Log System 
+## 1.5 Replay System 
+## 1.6 API 
+## 1.7 AI Templates 
+## 1.8 AI Script Submission 
+## 1.9 SFX System 
+## 1.10 UI System 
+All UI elements on the scene should be under a panel parent depending on the functionality. All the panels should be under the same canvas root to make sure they are responsive and manageable. 
+[UI image]
