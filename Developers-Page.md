@@ -1,24 +1,6 @@
 > [!NOTE]
 > This page is dedicated to developers who want to contribute in building this platform. 
 
-[Delete later]
-# Outlines 
-4. Technical Design 
-   - Architecture 
-     - System Overview 
-     - Battle System 
-     - Input System 
-     - Log System 
-     - Replay System 
-     - SFX System 
-     - UI System 
-     - API 
-     - AI Templates 
-     - AI Script Submission 
-5. Future Features 
-
----
-
 # 1. Development State 
 
 | Milestone | Progress | Description | 
@@ -379,4 +361,4 @@ For the folders and files that are ignored, please read gitignore.
 
 ---
 
-Now, that you are ready to contribute, please go to the game design and then the technical design page.
+Now, that you are ready to contribute, please go to the game design and then the [technical design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Technical-Design/) page.
