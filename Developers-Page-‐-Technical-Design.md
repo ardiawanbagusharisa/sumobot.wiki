@@ -79,8 +79,15 @@ We have provided many AI templates using various algorithms that the players can
 ## 1.4 Log System 
 ## 1.5 Replay System 
 ## 1.6 API 
-## 1.7 AI Templates 
-## 1.8 AI Script Submission 
+## 1.7 Competition 
+## 1.8 AI Script Submission & Competition 
+We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
+1. Players (users) fork our main Sumobot repository, and clone it into player's local machine. 
+2. Players modify an AI script template and do local simulations. 
+3. Players submit the AI script by informing me Sumobot team through email, and then push a PR from the forked repository. Specifically, using this format: In the "`Competition`" folder, each player must create new folder "`<Developer name with no space>`". Then, put the modified script and rename it "`Bot<algorithm_name_with_no_space><version_if_any>`". 
+4. Then, the Sumobot team will validate it through semi-auto validation using LLM. 
+5. Once it reached the deadline, we will perform the simulations. We will make it as publicly available as possible. 
+
 ## 1.9 SFX System 
 ## 1.10 UI System 
 All UI elements on the scene should be under a panel parent depending on the functionality. All the panels should be under the same canvas root to make sure they are responsive and manageable. 
