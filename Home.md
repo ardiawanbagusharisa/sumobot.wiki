@@ -1,5 +1,5 @@
 # About
-Sumobot is a 2D, top-down sumo robot battle game intended to encourage player to learn the very basic of programming and artificial intelligence (AI). Inspired by real [Sumobot competition](https://www.sumobot.ca/competition) and [Battlesnake](https://play.battlesnake.com/leaderboards), we want to make this game (also AI competition platform) to be as simple and as open as possible. 
+Sumobot is a 2D, top-down sumo robot battle game intended to encourage player to learn the very basic of programming and artificial intelligence (AI). Inspired by real [Sumobot competition](https://www.sumobot.ca/competition) and [Battlesnake](https://play.battlesnake.com/leaderboards), we want to make this game (also AI competition platform) to be as simple and as open as possible.  
 [Header image]
 
 # Our purposes: 
