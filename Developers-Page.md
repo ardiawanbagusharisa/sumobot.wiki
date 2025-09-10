@@ -5,20 +5,22 @@
 
 | Milestone | Progress | Description | 
 | --- | --- | --- |
-| 1 | 60% | Focus on creating the initial MVP prototype, including: core gameplay, bot customization, three input systems, and AI templates. For more detail, go to project's Gantt chart [link]. | 
+| 1 | 60% | Focus on creating the initial MVP prototype, including: core gameplay, bot customization, three input systems, and AI templates. | 
 | 2 | 0% | TBD | 
 | 3 | 0% | TBD | 
 
+For the live tasks, go to [project timeline](https://github.com/users/ardiawanbagusharisa/projects/2), and for complete roadmap go to [roadmap & timeline](https://github.com/ardiawanbagusharisa/sumobot/wiki/Roadmap-&-Timeline). 
+
 # 2. How to Contribute 
-> [!IMPORTANT]
+> [!NOTE]
 > Please read this section thoroughly before starting to contribute! 
 
 ## 2.1 Principles 
 We have mentioned these simple principles many times, because we want you to make something that is comprehensible even for beginner. 
 
-> [!NOTE]
+> [!IMPORTANT]
 > Whether you are a **player** or a **developer**, please follow these principles: 
-> 1. **Design it simple**: Make it minimum but works first, rather than complicated and you don’t know how it works. Make a proof-of-work out of it (your ideas). Have exciting ideas? Probably 1 million "ideas-people" also have exciting ideas too. But only few will make it real. Ideas doesn’t count. Proof does. For example, if we want to create new in-game skills, just try to make 2 or 3 different skills as proof-of-work. 
+> 1. **Design it simple**: Make it minimum but works first, rather than complicated and you don’t know how it works. Make a proof-of-work out of it (your ideas). Ideas only doesn’t count. Proof does. 
 > 2. **Visualize it**: Help your team and yourself to picture your imagination. Visualize the structure and its behavior using a simplest form. You can use simple mind map, class diagram, flow chart, or activity chart. Just use the one you are comfortable to work with. 
 > 3. **Use design pattern**: Good code will be modular, which make it safer, reusable, clean looks, and optimized. 
 
@@ -248,7 +250,7 @@ We need to make sure that our codes are not troubling contributors and players t
 
 Although Unity can work with pretty much any IDE, we prefer Visual Studio 2022 as our default IDE. You may also use Visual Studio Code because its environment is quite similar, although Visual Studio has more powerful features.  
 
-To start, you can follow this steps:  
+**To start, you can follow this steps:  **
 1. Make sure that your Unity has installed *Visual Studio Editor* package (Window -> Package Manager)
 2. Set External Script Editor with Visual Studio (Unity -> Settings/Preferences -> External Tools -> External Script Editor)   
 3. Open Script Editor (Right click on Assets folder -> Open C# Project)
@@ -309,10 +311,10 @@ Robot:FixedUpdate () (at Assets/Scripts/Robot.cs:57)
 
 ### 2.5.2 Testing
 
-After we've done with our code, we need to test our code to match our expectations. Imagine developing a small function and it's used by many references, or the usability is in the deep of game flow that you have to Run the game and come over the function just to test it. It's painful apparently when it's actually repeating. With testing we can shorten the phase of debugging using Unit Testing. In this case, I've created `InputHandlingTest` class which covers player's input values in order to move their robots. Let's create for the Dash() behaviour.
+After we've done with our code, we need to test our code to match our expectations. Imagine developing a small function and it's used by many references, or the usability is in the deep of game flow that you have to Run the game and come over the function just to test it. It's painful apparently when it's actually repeating. With testing we can shorten the phase of debugging using Unit Testing. In this case, I've created `InputHandlingTest` class which covers player's input values in order to move their robots. Let's create for the `Dash()` behaviour.
 
 1.  In order to create a testing, we have to prepare "Tests" folder under "Scripts" folder
-2.  Then create InputHandlingTest and a function that similar to the real function. In this case, I named "RobotDashTest()"
+2.  Then create `InputHandlingTest` and a function that similar to the real function. In this case, I named "RobotDashTest()"
 
 ```csharp
 [Test]
@@ -326,7 +328,7 @@ public void RobotDashTest()
 }
 ``` 
 
-Then we can open Test Runner from Unity (Window -> General -> Test Runner) to test. Click Run All to test all the test codes we've created but in this case we only have one.
+Then we can open Test Runner from Unity (`Window -> General -> Test Runner`) to test. Click Run All to test all the test codes we've created but in this case we only have one.
 
 ![image-19](https://github.com/user-attachments/assets/e2e53a8f-1a0b-4f00-a6cc-d527ea9b92e4)
 
@@ -336,9 +338,9 @@ You will see the test would be passed since we've already know that `robot.Dash(
 
 As per the official documentation, Visual Studio 2022 in Mac doesn't support profiling (Diagnostic Tools window), if you are using Mac device, Unity Profiler can be a solution to look at the allocation and performance of Sumobot.
 
-To start profiling, you can open through Window -> Analysis -> Profiler. Run the game, and you can see graphics of movement allocation data per frame. For example, let's see how much time that the functions inside Robot.cs is handled by our hardware, then we can optimize the code.
+To start profiling, you can open through `Window -> Analysis -> Profiler`. Run the game, and you can see graphics of movement allocation data per frame. For example, let's see how much time that the functions inside Robot.cs is handled by our hardware, then we can optimize the code.
 
-Click on the FixedUpdate.ScriptRunBehaviourFixedUpdate usage inside Main Thread, and press F. 
+Click on the `FixedUpdate.ScriptRunBehaviourFixedUpdate` usage inside `Main Thread`, and press 'F'. 
 
 <img width="766" alt="image-24" src="https://github.com/user-attachments/assets/41e11764-b148-4a99-b323-d6584571e350" />
 
@@ -348,17 +350,17 @@ Then you will see the expanded views of which functions are taken in such time.
 
 
 ## 2.6 How to Clone
-1. Clone this repo to your local. Open Git terminal on your local machine, then `git clone git@github.com:ardiawanbagusharisa/sumobot.git`.
+1. **Clone** this repo to your local. Open Git terminal on your local machine, then `git clone git@github.com:ardiawanbagusharisa/sumobot.git`.
 2. Put it inside your local Unity project (create new project if none). 
 3. Open your Unity, it will rebuild the project. You may need to install some packages manually, e.g., TMPro package. 
 
 This repo will only contains unity mandatory folders: 
-1. Assets/ – Your game assets (scripts, prefabs, scenes, textures, etc.).
-2. Packages/ – Manages package dependencies.
-3. ProjectSettings/ – Stores project configurations.
+1. `Assets/` – Your game assets (scripts, prefabs, scenes, textures, etc.).
+2. `Packages/` – Manages package dependencies.
+3. `ProjectSettings/` – Stores project configurations.
 
-For the folders and files that are ignored, please read gitignore.
+For the folders and files that are ignored, please read [gitignore](https://github.com/ardiawanbagusharisa/sumobot/blob/main/.gitignore).
 
 ---
 
-Now, that you are ready to contribute, please go to the game design and then the [technical design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Technical-Design/) page.
+Now, that you are ready to contribute, please go to [game design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design) and then go to [technical design](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Technical-Design/) page.
