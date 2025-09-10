@@ -13,6 +13,8 @@
 ## 1.2 Game Summary 
 In Sumobot, a player controls a sumo robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-1, best-of-3, and best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There is only one mode of gameplay: real-time. There are three control modes: UI buttons, live command, and AI script. All winning converts to XP or coins, and can be used in the in-game market. 
 
+Currently we have only implemented offline, local multiplayer mode. Player may choose to control the Sumo robot using one of these: UI buttons, live command, or AI script. When choosing UI buttons, players can also use keyboard keys. While using live command (especially when both players are using the same live command as inputs), players may switch manually after a player done performing one command because we have not implemented the turn mechanism yet. 
+
 ## 1.3 Unique Points 
 * Easy to play 
 * Various round, player, and control modes  
@@ -23,7 +25,7 @@ In Sumobot, a player controls a sumo robot, compete another opponent by pushing 
 * Future features: Level editor and evolvable inventory feature
 
 # 2. Game flow  
-The main flow of the game: `Splash` -> `Main Menu` -> `Game Mode` -> ~`Turn Mode`~ -> `Control Mode` -> `Gameplay`.  
+The main flow of the game: `Splash` -> `Main Menu` -> `Game Mode` -> `Control Mode` -> `Gameplay`.  
 *Currently we have only real time mode.  
 ![Scene flow](https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/sumobot.png) 
 
@@ -86,7 +88,7 @@ Sumobot is extremely simple to play, but yet offers strategic move patterns to m
 ### 3.3.1 Battle Rules  
 * **Rounds**: Each battle is played for 3 rounds and each round must have a winner by deciding who is closest to the middle of area (for current development). 
 * **Timer**: Each round is played for 60 seconds. With the 10 seconds for the initial preparation before the 60 seconds-timer starts. The color of the timer font will change according to the condition of the timer closer to 0 seconds. For example, green color on 60-30s, orange on 29-15s, and red on 14-0s. The text may also shaken a little. Except single player (campaign) mode, there is no pause in timer in this game. 
-* **Win-lose Condition**: There are 2 ways to win: 1. Push the enemy robot or let it move out of the arena, or 2. Stay closer to the middle of arena when the timer goes to 0s. Because in the current development, there is no draw.  
+* **Win-lose Condition**: There is only one way to win: push the enemy robot or let it move out of the arena. In case both robots survived, no winner.   
 
 ### 3.3.2 Action Rules
 * **Robot Physic default**: In Unity's RigidBody2D some parameters need to be set up. 
@@ -105,7 +107,7 @@ Sumobot is extremely simple to play, but yet offers strategic move patterns to m
   * **Stone**: When activate, the opposing robot will move further upon collision (1.5 further distance). 
 
 ### 3.3.3 Other Physics Rules
-* **Collision**: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, the physic when dashing is not yet decided (TBD). 
+* **Collision**: When a robot A hit opposing robot B, the robot B will bounce relative to the reflective direction and the magnitude of the last velocity of robot A. However, we may also apply a random value to make the collision a little more unpredicted.
 * **Slowing Down**: If there is no input action (except just turning) and there stopping delay timer is reached, robot start to slowing down until it stops. 
 
 ## 3.4 Game States 
