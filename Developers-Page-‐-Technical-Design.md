@@ -34,6 +34,15 @@ In each match (battle), a robot could be played by either human player or AI age
 
 ## 1.3 Input System 
 ### 1.3.1 UI Buttons 
+The default key binding for UI buttons are as follows:   
+| Action | Player 1 | Player 2|
+| --- | --- | --- |
+| Accelerate | `W` | `O` |
+| Turn left | `A` | `K` |
+| Turn right | `D` | `;` (semicolon) |
+| Dash | `E` | `I` |
+| Skill | `Q` | `P` |
+
 ### 1.3.2 Live Command 
 Live command is one of the control mode player can use as an alternative control to do actions and gain game information. 
 * First, player need to write a command on the command terminal. The terminal can also be unfolded by clicking the small arrow on the right. 
@@ -41,7 +50,32 @@ Live command is one of the control mode player can use as an alternative control
 * Both pass command and error command will trigger a notification to the player. In case the command is exist and clean, the system will try to perform the action and it will directly impact the gameplay. Additionally, a Log system will try to push a log data.  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/15%20livecommandflow.png" width="600" title="Live Command Flow" alt="Live Command Flow"/>  
 
+**Available commands**  
+| **Command** | **Description** |
+| --- | --- |
+| `accelerate(d)` | Accelerate the robot forward within duration `d` (`0.1` to `n`) (second). Default duration = `0.1`. |
+| `turnleft(d)` | Turn the robot to the left (counter-clockwise) direction with given duration `d` (`0.1` to `n`) (second). Default duration = `0.1`. |
+| `turnright(d)` | Turn the robot to the right (clockwise) direction with given duration `d` (`0.1` to `n`) (second). Default duration = `0.1`. |
+| `dash()` | Dash the robot forward with a faster forward velocity. |
+| `skill()` | Activate robot's special skill (`Boost` or `Stone`). |
+| `clear()` | Clear the text on the command terminal. |
+| `open` | Open the command terminal. |
+| `close` | Close the command terminal. |
+| `help` | Show all available terminal commands. |
+| `API` | [TBD] |
+
 ### 1.3.3 AI Script 
+We have provided many AI templates using various algorithms that the players can modify. Within the template script, players can call our API to gather game states and feed them into your AI brain. 
+
+**Available AI script templates**  
+| **Categories** | **Algorithms** |
+| --- | --- | 
+| Template | `Dummy script` | 
+| Rule-based | `Primitive (if-else)`, `FSM`, `BT`, `Utility`, `Fuzzy` |
+| Computational Intelligence | `NN`, `MCTS`, `GA` |
+| Machine Learning | `NN`, `DQN`, `PPO` |
+| Language Model | `SLM-ActionGPT`, `Pre-builts` |
+
 ## 1.4 Log System 
 ## 1.5 Replay System 
 ## 1.6 API 
