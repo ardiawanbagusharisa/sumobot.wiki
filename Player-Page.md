@@ -2,10 +2,8 @@
 > This page is dedicated for Sumobot players. 
 
 # Outlines 
-4. Competition
 5. AI Templates 
 6. API 
-7. AI Script Submission 
 8. Programming Resources 
 9. Future Features 
 
@@ -78,7 +76,7 @@ We have provided many AI templates using various algorithms you can modify. With
 | Machine Learning | `NN`, `DQN`, `PPO` |
 | Language Model | `SLM-ActionGPT`, `Pre-builts` |
 
-# 4. Competition 
+# 4. AI Script Submission & Competition 
 We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
 1. Players (users) fork our main Sumobot repository, and clone it into player's local machine. 
 2. Players modify an AI script template and do local simulations. 
