@@ -63,8 +63,7 @@ Live command is one of the control mode player can use as an alternative control
 | `help` | Show all available terminal commands. |
 | `API` | [TBD] |
 
-## 3.3 AI Script 
-
+## 3.3 AI Script  
 We have provided many AI templates using various algorithms you can modify. Within the template script, you can call our API to gather game states and feed them into your AI brain. 
 
 **Available AI script templates**  
@@ -75,6 +74,8 @@ We have provided many AI templates using various algorithms you can modify. With
 | Computational Intelligence | `NN`, `MCTS`, `GA` |
 | Machine Learning | `NN`, `DQN`, `PPO` |
 | Language Model | `SLM-ActionGPT`, `Pre-builts` |
+
+*For the detailed information, go to [players page - AI script & resources](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-AI-Scripts-&-Resources). 
 
 # 4. AI Script Submission & Competition 
 We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
