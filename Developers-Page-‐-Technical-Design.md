@@ -49,6 +49,8 @@ Assets/
   Tools/                    // Store any tools needed for the development of Sumobot. 
 ```
 
+**How to name an in-progress scene**: <SceneName>_<FeatureName>_<version>
+
 ## 1.2 Battle System 
 In each match (battle), a robot could be played by either human player or AI agent. Human player can use UI buttons or live command as a control input. AI agent is of course a pre-written script. Due to our team capabilities, we only implement a real-time mode (no more turn-based mode). At the moment, live command mode can only executes 1 terminal at a time, therefore local multiplayer players need to switch the turn manually. For more detail about the battle rules, read the [game design about rules](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#33-rules).  
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/17%20battlesystem%20modesoverview.png" width="600" title="Battle" alt="Battle"/>  
