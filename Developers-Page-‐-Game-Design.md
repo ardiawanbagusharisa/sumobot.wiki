@@ -54,6 +54,10 @@ This is the main scene of the game. There are several main UI: robots, scores, t
 ### 2.6.3 Post-Battle  
 This scene shows the after battle stats. Put the winner highlighted and the defeated robot slightly on the side. There is a back button to  direct the player to the previous menu/ main menu. 
 
+## 2.7 Robot Customization 
+Before the gameplay, players may configure their robots appearances. Player may change the visual of the wheels, main body, and accessory. There will be a preview to help the player visualize their customization.   
+[Customization image]
+
 # 3. Game Mechanics 
 ## 3.1 Robot Stats 
 A robot has a base robot stats and history stats.  
