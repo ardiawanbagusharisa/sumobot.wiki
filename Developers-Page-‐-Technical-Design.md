@@ -22,7 +22,32 @@
 # 1. Architecture 
 ## 1.1 System Overview 
 If you haven't see our [game flow](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#2-game-flow), please read it first. In this section, we define some sub-systems (or modules) for more modular and comprehensible read, including: battle system, input system, log system, replay system, sfx system, UI system, API, AI templates, and AI script submission.  
-[Overview image]
+[Overview image]  
+
+### Folder Structure 
+```csharp
+Assets/                     
+  Devs/                     // Sumobot developer folder
+    <Developer folder>/     // A Sumobot developer folder which may includes: scripts, scenes, etc.
+    Competition/            
+      <Developer folder>    // A single developer for a player or a developer who want to compete in the AI competition. 
+  Resources/                
+    Logs/                   // All logs provided by the `LogManager` could be stored in here. 
+    Materials/                
+    Prefabs/               
+    Sprites/                
+    Models/                    
+    Fonts/                  // This folder stores the AI models, not 3D models. 
+  Scenes/
+  Scripts/                  // All Sumobot scripts are stored in here. 
+    Battle/ 
+    Bot/ 
+      Core/ 
+      Examples/             // Folder to stores all AI script templates. 
+    Editor/
+    Helper/ 
+  Tools/                    // Store any tools needed for the development of Sumobot. 
+```
 
 ## 1.2 Battle System 
 In each match (battle), a robot could be played by either human player or AI agent. Human player can use UI buttons or live command as a control input. AI agent is of course a pre-written script. Due to our team capabilities, we only implement a real-time mode (no more turn-based mode). At the moment, live command mode can only executes 1 terminal at a time, therefore local multiplayer players need to switch the turn manually. For more detail about the battle rules, read the [game design about rules](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#33-rules).  
