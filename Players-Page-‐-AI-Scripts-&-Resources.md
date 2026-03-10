@@ -10,21 +10,21 @@ Regardless of how advance your programming skills, start with reading the Templa
 * Action queue system. 
 * Basic game mechanics.  
 
-#### 🔨 Foundation 
+#### Foundation 
 0. **Template Bot** - Framework fundamentals, API reference, action system
 
-#### 📐 Rule-Based 
+#### Rule-Based 
 1. **Primitive Bot** ⭐ - If-else logic, simple decision making → new to AI programming 
 2. **FSM Bot** ⭐ - Finite state machines, state transitions → easy to debug 
 3. **Behavior Tree Bot** ⭐ - Hierarchical task decomposition → reusable hierarchical components
 4. **Fuzzy Logic Bot** ⭐ - Gradual membership functions → smooth, human-like decisions
 5. **Utility AI Bot** ⭐ - Score-based action selection → maximum flexibility  
 
-#### 🧬 Evolutionary Algorithms 
+#### Evolutionary Algorithms 
 6. **Genetic Algorithm Bot** ⭐⭐ - Population-based evolution
 7. **MCTS Bot** ⭐⭐ - Monte Carlo tree search, planning
 
-#### 🤖 Machine Learning 
+#### Machine Learning 
 8. **Neural Network Bot** ⭐⭐ - Feedforward NN from scratch
 9. **Classification Bot** ⭐⭐ - Pre-trained MLP with ONNX
 10. **DQN Bot** ⭐⭐⭐ - Deep Q-Learning reinforcement learning
@@ -163,34 +163,7 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
     }
 }
 ```
----
-
-# Tips 
-
-You may now realize that you can consider some factors to create the strategy for your own bot. Such as:   
-1. **Arena Awareness**: stay away from edges, use center positioning, push enemies toward edge. 
-2. **Timing**: track enemy cooldowns, bait enemy abilities, counter-attack.
-3. **Adaptability**: react to enemy patterns, multiple strategies, risk vs reward decisions. 
-4. **Efficiency**: don't waste abilities, optimize action timing, minimize unnecessary turns, etc. 
-
-### Performance Considerations
-- Keep `OnBotUpdate()` efficient (runs every frame)
-- Cache expensive calculations
-- Use early returns to skip unnecessary processing
-
-### Common Pitfalls
-- Forgetting to call `Submit()`
-- Not checking cooldowns before queueing actions
-- Dividing by zero in calculations
-- Not normalizing input values
-
-### Best Practices
-- Use meaningful variable names
-- Comment complex logic
-- Log important decisions
-- Test edge cases (arena boundaries, low health, etc.)
-
-TBD
+--- 
 
 # Other references  
 ## AI Overview  
