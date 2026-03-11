@@ -163,6 +163,353 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
     }
 }
 ```
+
+---
+
+# Bot Scripts 
+
+## Foundation 
+### 0. Template Bot
+
+Welcome to your first Sumo Bot! This tutorial will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
+
+<details>
+  <summary>Open for details.</summary>
+
+#### Introduction
+
+As you may already know, in the AI Script mode, players can create their own AI script to control the robot. No matter the script you create or an algorithm you use to control your robot's behavior, it will always follow a template flow pattern which we call `bot lifecycle`. In that template, we already created the basic properties and functions which we refer to as `pre-build` properties and functions. 
+
+When a battle is on, our system is responsible to handle these pre-build properties and functions so you don't need to create by yourself. However, you need to override (or modify) these functions later on. 
+
+*In this document, we use term "robot" to refer to the robot object (game object on the game scene), and "bot" to refer to your AI agent defined by your script. However, we might as well interchangeably use those terms as they may refer to the same thing in many contexts.
+
+An overview of a full bot lifecycle could be illustrated as follow: 
+
+```
+1. Game Start
+   ↓
+2. OnBotInit(api) - Initialize once
+   ↓
+3. Battle Countdown
+   ↓
+4. OnBattleStateChanged(Battle_Ongoing) - Battle starts
+   ↓
+5. OnBotUpdate() - A loop for the bot to: get game data, make choices, queue actions, and execute it. 
+   ↓
+6. OnBotCollision(event) - Handle collision, if any
+   ↓
+7. OnBattleStateChanged(Battle_End, winner) - Battle ends
+   ↓
+8. OnBotDestroy() - Cleanup
+```
+
+Let me explain a bit. A battle has several states, such as prepare, battle, and game end. You can see from the overview, there are functions (as indicated with prefix `On...`, such as `OnBotInit()`) that will be called automatically by our system. Generally these pre-build functions handle the behavior of your robot from the battle preparation to the battle end. 
+
+From the overview, we can see after the game is initiated, our system calls `OnBotInit(api)` in which responsible to initiate or prepare our bot, such as setting up the values of speed, turning angle speed and so on. After few seconds, the game state changes to "Countdown". After the counter timer ends, the system will call `OnBattleStateChanged(Battle_Ongoing)` to indicates our robot that now the state of the game is "OnGoing", which means our robot can now do any actions. 
+
+While the battle is ongoing, the system will calls `OnBotUpdate()` in which will be called many times in a game tick. A second of battle consists of a few ticks, by default our game applies 0.1s tick. This tick defines when it will evaluate or handle your bot actions. If there is any collisions between your bot and the enemy's, `OnBotCollision(event)` will automatically be called. Finally, when the timer is ended, `OnBattleStateChanged(Battle_End, winner)` is called and the state of the battle is changed to `End`. Then our bot is cleaned up from the battle as indicated by `OnBotDestroy()`. 
+
+You need no worry if you want to know the detail of those pre-builds, as we will explain on the following sections. If you want to know the details, go to the following sections while also try to create the script by yourself even if your script is exactly the same with the template. Your mission now is just to get familiar with what's already exists to know the general flow of our bot template.  
+
+#### Step 1: Setting-up the bot script
+
+Open your IDE (VS Code, Visual Studio, etc), and create a new empty c# (.cs) file and name it "AIBot_Template.cs". 
+
+> [!NOTE]
+> Integrated Development Environment (IDE): a software application that provides the essential tools developers need to write, test, and debug software into a single, user-friendly graphical interface. It's analogous to _MS Word_ for a writer. 
+
+Then write the following block of codes: 
+
+```csharp
+using SumoBot;
+using SumoCore;
+using SumoInput;
+using SumoManager;
+using UnityEngine;
+
+namespace SumoBot
+{
+    public class AIBot_Template : Bot
+    {
+        // 1. Define your bot's identity
+        public override string ID => "Bot_Template";
+        public override SkillType DefaultSkillType => SkillType.Boost;
+
+        // 2. Store API reference
+        private SumoAPI api;
+
+        // 3. Implement required methods
+        public override void OnBotInit(SumoAPI botAPI) { }
+        public override void OnBotUpdate() { }
+        public override void OnBotCollision(BounceEvent bounceEvent) { }
+        public override void OnBattleStateChanged(BattleState state, BattleWinner? winner) { }
+    }
+}
+```
+
+Let me explain a bit. So here we already have some required properties and methods for our bot script. Every AI bot in the Sumobot inherits from the `Bot` base class. It means the script you just created "AIBot_Template.cs" has block of codes to define the brain of your bot named `AIBot_Template` and it has all the properties and methods from `Bot`. 
+
+For example the skill the bot possesses, which is `Boost`. Actually many other properties and methods are also inherited to our new bot. But because of simplicity of this tutorial, we will not show it all at once for now. 
+
+Anyway, as we mentioned earlier in introduction, our newly created bot script extends everything from `Bot` which also implements these four key methods:
+
+```csharp
+public abstract class Bot : ScriptableObject
+{
+    ...
+    public abstract void OnBotInit(SumoAPI botAPI);        // Setup
+    public abstract void OnBotUpdate();                    // Main logic
+    public abstract void OnBotCollision(BounceEvent e);    // Handle collisions
+    public abstract void OnBattleStateChanged(...);        // Handle game states
+    ...
+}
+```
+
+Those methods or we could also refer to as functions, are the main functions in the bot lifecycle as they handle the most significant things happen in the battle. 
+
+```csharp
+public override string ID => "Bot_Template";
+```
+The code above define the unique identifier for your bot. You can also put any name on it such as: "Bot_Aggressive", "MyAwesomeBot", "TeamAlpha_v2". This will be used also as an ID in the competition. 
+
+```csharp
+public override SkillType DefaultSkillType => SkillType.Boost;
+```
+
+This code is to define the default skill or special ability of your bot. Generally, there are two options: `SkillType.Boost` or `SkillType.Stone`. However, in the competition you don't need to care about which one to use at the start as our simulation with explore all possible combinations for all bots from all players to make the competition remains fair. 
+  - **Boost**: Increases movement and dash speed
+  - **Stone**: Makes you immovable temporarily
+
+
+#### Step 2: Understanding the API 
+
+By now you may have thinking, what kind of data we can obtain from the battle and how can we leverage it? All of the runtime battle data can be accessed from our API class called `SumoAPI` which also already declared in our class `AIBot_Template`. 
+
+The `SumoAPI` is your bot's interface to the game world. It provides everything you need to make decisions. An API may provide you important properties and methods (or functions). 
+
+> [!NOTE]
+> Application Programming Interface (API) is a set of rules and protocols that allows two different software programs to communicate with each other and exchange data. It acts as a intermediary, defining the methods and data formats that developers can use to access a service or a specific functionality without needing to know the underlying code or implementation details. Think about this: we have Sumobot as a game AI competition platform, and you have the script (or we can also say a program) of your bot; thus we have two programs that serve purposes differently. Therefore, it is more convenient for you if you could use our pre-build functionalities and apply it to your bot script. For example, to calculate the distance between the bots, you don't really need to create your own function, as we already made one ready for you to use. 
+
+#### SumoAPI 
+
+Anyway, let's take a look at the simple simplified structure of our `SumoAPI`: 
+
+```csharp
+api.MyRobot        // Your bot's state
+api.EnemyRobot     // Enemy bot's state
+api.BattleInfo     // Arena and match information
+api.Log            // Historical events and data
+```
+
+We can also extract all the details within them. For example, accessing the robot properties: 
+
+```csharp
+// Position & Rotation
+api.MyRobot.Position           // Vector2 - Current position
+api.MyRobot.Rotation           // float - Current rotation (degrees)
+api.MyRobot.LinearVelocity     // Vector2 - Movement velocity
+api.MyRobot.AngularVelocity    // float - Rotation velocity
+
+// Movement Capabilities
+api.MyRobot.MoveSpeed          // float - Forward movement speed
+api.MyRobot.DashSpeed          // float - Dash speed
+api.MyRobot.RotateSpeed        // float - Turn rate (degrees/second)
+api.MyRobot.DashDuration       // float - How long dash lasts
+api.MyRobot.DashCooldown       // float - Dash cooldown duration
+
+// State Checks
+api.MyRobot.IsDashOnCooldown   // bool - Can I dash?
+api.MyRobot.IsDashActive       // bool - Am I currently dashing?
+api.MyRobot.IsMovementDisabled // bool - Can I move?
+api.MyRobot.IsOutFromArena     // bool - Am I outside the arena?
+
+// Skill Information
+api.MyRobot.Skill.Type                // SkillType - Boost or Stone
+api.MyRobot.Skill.IsActive            // bool - Is skill active now?
+api.MyRobot.Skill.IsSkillOnCooldown   // bool - Can I use skill?
+api.MyRobot.Skill.Cooldown            // float - Time until ready
+api.MyRobot.Skill.BoostMultiplier     // float - Speed multiplier
+api.MyRobot.Skill.StoneMultiplier     // float - Immovability multiplier
+
+// Active Actions
+api.MyRobot.ActiveActions      // Dictionary<ActionType, float> - Currently executing actions
+```
+
+#### BattleInfoAPI
+
+Other than API for the bot, we also provide you one for the battle information in `BattleInfoAPI` which you can use to access match and arena information:
+
+```csharp
+// Arena Properties
+api.BattleInfo.ArenaPosition   // Vector2 - Center of arena
+api.BattleInfo.ArenaRadius     // float - Arena size
+
+// Time Information
+api.BattleInfo.TimeLeft        // float - Seconds remaining in round
+api.BattleInfo.Duration        // float - Total round duration
+
+// Match Information
+api.BattleInfo.CurrentState    // BattleState - Current game phase
+api.BattleInfo.BestOf          // int - Best of N rounds
+api.BattleInfo.CurrentRound    // int - Current round number
+api.BattleInfo.LeftWinCount    // int - Left side wins
+api.BattleInfo.RightWinCount   // int - Right side wins
+
+// Action Timing
+api.BattleInfo.ActionInterval  // float - Time between bot updates (default 0.1s)
+api.BattleInfo.MinActionTime   // float - Minimum action duration
+```
+
+**Example Usage:**
+
+Do action `Dash` if it's not cooling down:
+ 
+```csharp
+// Check if you can dash
+if (!api.MyRobot.IsDashOnCooldown)
+{
+    // Dash is ready!
+    Enqueue(new DashAction(InputType.Script));
+}
+
+// Get your current position
+Vector2 myPos = api.MyRobot.Position;
+Logger.Info($"I am at {myPos}");
+```
+
+Notify when our bot is too close to the edge of arena: 
+
+```csharp
+// Check if near arena edge
+float distFromCenter = Vector2.Distance(
+    api.MyRobot.Position, 
+    api.BattleInfo.ArenaPosition
+);
+
+if (distFromCenter > api.BattleInfo.ArenaRadius * 0.9f)
+{
+    Logger.Info("Warning: Near arena edge!");
+}
+```
+
+#### Utility Functionalities 
+
+Here are some API properties and methods that are highly needed for out bot script.  
+
+**Distance calculation**:
+
+```csharp
+// Get distance vector to enemy
+Vector2 distVector = api.Distance();
+
+// Get distance from custom positions
+Vector2 toArena = api.Distance(
+    oriPos: api.MyRobot.Position,
+    targetPos: api.BattleInfo.ArenaPosition
+);
+
+// Get normalized distance (0-1)
+float normalizedDist = api.DistanceNormalized();
+```
+
+Returns:
+- `Distance()`: Vector2 from origin to target
+- `DistanceNormalized()`: float between 0.0 (touching) and 1.0 (far)
+
+**Angle Calculation**:
+
+```csharp
+// Get signed angle to enemy (-180 to 180)
+float angleToEnemy = api.Angle();
+
+// Get normalized angle (cosine: 0 to 1)
+float facingScore = api.Angle(normalized: true);
+
+// Custom angle calculation
+float angleToArena = api.Angle(
+    oriPos: api.MyRobot.Position,
+    oriRot: api.MyRobot.Rotation,
+    targetPos: api.BattleInfo.ArenaPosition,
+    normalized: false
+);
+```
+
+Returns:
+- `Angle()` (default): Signed angle in degrees
+  - Positive = enemy on the left
+  - Negative = enemy on the right
+  - 0 = enemy directly in front
+  - ±180 = enemy directly behind
+- `Angle(normalized: true)`: Cosine of angle (0 to 1)
+  - 1.0 = facing directly at enemy
+  - 0.0 = perpendicular to enemy
+  - -1.0 = facing away from enemy
+
+Visual:
+```
+        Front
+          ↑
+   0°~90° | -90°~0°
+          |
+Left ←───Bot────→ Right 
+          |
+ 90°~180° | -180°~-90°
+          ↓
+       Behind
+```
+
+**Action Checks**: 
+
+```csharp
+// Check if an action is currently active
+bool isTurning = api.IsActionActive(turnAction);
+
+// Check if you can execute an action
+bool canDash = api.CanExecute(dashAction);
+```
+
+**Movement Simulation**:
+
+```csharp
+// Simulate where you'll be after actions
+List<ISumoAction> plannedActions = new() {
+    new AccelerateAction(InputType.Script, 0.5f),
+    new TurnAction(InputType.Script, ActionType.TurnLeft, 0.3f)
+};
+
+(Vector2 newPos, float newRot) = api.Simulate(plannedActions);
+Logger.Info($"I will be at {newPos} facing {newRot}°");
+```
+
+#### Step 3: Initialization (`OnBotInit()`)
+
+Getting dizzy? That's great! Me too! 😅 
+But, that's alright. It means we are processing the materials, we are learning. 
+Enough with the theory. Let's back to our script. 
+
+
+</details>
+
+## Rule-Based 
+### Primitive Bot 
+### FSM Bot
+### Behavior Tree Bot 
+### Fuzzy Logic Bot
+### Utility AI Bot 
+
+## Evolutionary Algorithms 
+### Genetic Algorithm Bot
+### MCTS Bot
+
+## Machine Learning 
+### Neural Network Bot
+### Classification Bot
+### DQN Bot
+### PPO Bot
+### LLM Bot
+### SLM Bot
+
 --- 
 
 # Other references  
