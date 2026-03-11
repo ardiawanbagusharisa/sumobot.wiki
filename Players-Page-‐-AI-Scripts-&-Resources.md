@@ -607,7 +607,7 @@ bounceEvent.ImpactForce   // float - Collision strength
 
 ---
 
-## Step 6: Logging and Debugging
+#### Step 6: Logging and Debugging
 
 Phew! We almost finish this tutorial. 
 
