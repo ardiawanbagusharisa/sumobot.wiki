@@ -15,7 +15,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | Category | Bot Script | Difficulty | Description |
 | --- | --- | --- | --- |
 | **Foundation** | 0. **[Template Bot](#0-template-bot)**  |  | Framework fundamentals, API reference, action system. |
-| **Rule-Based** | 1. **Primitive Bot** | ⭐ | If-else logic, simple decision making → new to AI programming. |
+| **Rule-Based** | 1. **[Primitive Bot](#1-primitive-bot)** | ⭐ | If-else logic, simple decision making → new to AI programming. |
 | | 2. **FSM Bot** | ⭐ | Finite state machines, state transitions → easy to debug. |
 | | 3. **Behavior Tree Bot** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **Fuzzy Logic Bot** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
@@ -34,8 +34,6 @@ Regardless of how advance your programming skills, start with reading the Templa
 # 0. Template Bot  
 
 Welcome! This doc will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
-
-**Introduction**
 
 As you may already know, in the AI Script mode, players can create their own AI script to control the robot. No matter the script you create or an algorithm you use to control your robot's behavior, it will always follow a template flow pattern which we call `bot lifecycle`. In that template, we already created the basic properties and functions which we refer to as `pre-build` properties and functions. 
 
@@ -886,8 +884,329 @@ What's the next step? try these things:
 
 ---
 
+# 1. Primitive Bot 
+
+> [!NOTE] 
+> Make sure you've read the [Template Bot](#0-template-bot) first to understand the Bot framework, SumoAPI, and system basics.
+
+This primitive bot uses simple rule-based logic to make decisions, like multiple `if-else` statements. 
+
+The `AIBot_Primitive` script is a rule-based AI bot that:
+- **Turns** toward the enemy
+- **Accelerates** constantly toward the opponent
+- **Dashes** when close enough and facing the enemy
+- **Uses skills** when available and facing the enemy
+
+This bot uses simple logic that makes decisions based on the current game state, so it is really comprehensible.
+
+You may remember these important methods from the base class `Bot`:
+
+| Method | Purpose | When It's Called |
+|--------|---------|------------------|
+| `OnBotInit()` | Initialize your bot | Once at the start of the match |
+| `OnBotUpdate()` | Your AI decision-making logic | Every frame during the match |
+| `OnBotCollision()` | Handle collision events | When your bot collides with something |
+| `OnBattleStateChanged()` | Handle game state changes | When the battle state changes |
+
+**Step 1: Setup the script** 
+
+Let's setup the script by inherit our script from the `Bot` base class, give a proper namespace (recommended for organization). Later, we will also need to override specific methods to implement our AI logic. Don't forget to save it as `.cs` file format.
+
+```csharp
+namespace SumoBot.RuleBased.Primitive
+{
+    public class AIBot_Primitive : Bot
+    {
+        // Define the properties here 
+        
+        // Define the methods here
+
+    }
+}
+```
+
+Let's define the properties of the bot. Write it down under the comments as prepared above. 
+
+```csharp
+public override string ID => Name;
+public override SkillType DefaultSkillType => SkillType.Boost;
+public string Name = "Bot_Primitive";
+```
+
+This code  means we create an `ID`: a unique identifier for your bot, `DefaultSkillType`: the special ability your bot will use (Boost, Stone), and a `Name`: a friendly name for your bot. 
+
+Then prepare the variables related to our bot states during the gameplay. 
+
+```csharp
+private const float actionInterval = 0.1f;
+private SumoAPI api;
+private BattleState currState;
+```
+
+This code define the `actionInterval`: time between actions (currently not used in this example), `api`: the interface to interact with the game (movement, sensing, etc.), `currState`: tracks the current battle state.
+
+---
+
+**Step 2: Initialization**
+
+Override the `OnBotInit()` function to be:
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+    Logger.Info($"api {api.BattleInfo.ArenaPosition}");
+}
+```
+
+Based on the code, we store the `SumoAPI` reference for later use and also log information about the arena (useful for debugging). 
+
+Remember the key concept from `SumoAPI`?  
+The `SumoAPI` object is your bot's "eyes and hands". It provides some information such as:
+- `api.MyRobot` - Your bot's state (position, speed, cooldowns)
+- `api.EnemyRobot` - Enemy's state
+- `api.BattleInfo` - Arena and match information
+- `api.Angle()` - Angle calculation to the enemy
+
+---
+
+**Step 3: Main AI Logic** 
+
+Now, we hav eto make our bot decide the actions for every game tick. Let's break it down step by step. 
+
+**Calculate Angle to Enemy**
+
+Override the `OnBotUpdate()` and write this block of codes:
+```csharp
+float angleToEnemy = api.Angle();
+Logger.Info($"Angle To Enemy {angleToEnemy}");
+Logger.Info($"Angle To Enemy Norm {api.Angle(normalized: true)}");
+```
+
+What the code does:
+- Gets the angle between your bot's facing direction and the enemy (positive angle = enemy is to your left, negative angle = enemy is to your right). 
+- The `normalized: true` option gives you an angle between -180° and 180°.
+
+**Get Your Bot's State**
+
+Now, get your bot's current state, calculates how long it will take to turn to face the enemy with the formula: `time = angle / rotation_speed`.
+
+```csharp
+SumoBotAPI myState = api.MyRobot;
+float angleInDur = Mathf.Abs(angleToEnemy) / myState.RotateSpeed;
+```
+
+**Decision Making - Face the Enemy**
+
+Then implement this simple **if-else** condition to define the behaviour of our primitive bot:  
+- **If** facing enemy → attack
+- **Else** → turn
+
+```csharp
+if (Mathf.Abs(angleToEnemy) < 20)
+{
+    // We're facing the enemy (within 20 degrees)
+    // Execute offensive actions...
+}
+else
+{
+    // We're NOT facing the enemy
+    // Turn toward them...
+}
+```
+
+Update the `if` part to calculate the distance to the enemy `Vector2.Distance`, do dash if it's not on cooldown (`!IsDashOnCooldown`) AND enemy is close enough (`distance < 2.5f`). If a skill is not on cooldown (`!IsSkillOnCooldown`), then also use it. 
+
+```csharp
+if (Mathf.Abs(angleToEnemy) < 20)
+{
+    float distance = Vector2.Distance(api.EnemyRobot.Position, api.MyRobot.Position);
+
+    if (!api.MyRobot.IsDashOnCooldown && distance < 2.5f)
+        Enqueue(new DashAction(InputType.Script));
+
+    if (!api.MyRobot.Skill.IsSkillOnCooldown)
+        Enqueue(new SkillAction(InputType.Script));
+}
+```
+
+> [!IMPORTANT]   
+> Actions are queued using `Enqueue()`, not executed immediately.  
+
+and update the else part to let our bot turning when it is not facing the enemy yet. 
+* **If angle > 0** → enemy is on the left → turn left.
+* **If angle < 0** → enemy is on the right → turn right.
+* Pass the calculated duration (`angleInDur`) so the turn completes at the right time.
+
+```csharp
+else
+{
+    if (angleToEnemy > 0)
+    {
+        Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, angleInDur));
+    }
+    else
+    {
+        Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, angleInDur));
+    }
+}
+```
+
+After the previous block of codes, add these:  
+
+```csharp
+Enqueue(new AccelerateAction(InputType.Script));
+
+Submit();
+```
+
+Meaning that the bot always moves forward, creating constant pressure on the opponent.  
+Finally, we submit the queued actions to the system to handle. 
+
+> [!IMPORTANT] 
+> You must call `Submit()` to execute all queued actions. Without this, nothing happens!
+
+---
+
+**Step 4: Event Handling**
+
+**Collision Handling**
+
+When the bot collides with something, clear all queued commands. This prevents executing outdated actions after a collision. It also helps the bot respond to unexpected situations.
+
+```csharp
+public override void OnBotCollision(BounceEvent bounceEvent)
+{
+    OnPlayerBounce(bounceEvent.Actor);
+}
+
+void OnPlayerBounce(PlayerSide side)
+{
+    ClearCommands();
+}
+```
+
+**Battle State Changes**
+
+Update the internal state tracker and log the winner when the match ends. This is useful for tracking match phases (Starting, InProgress, Ended, etc). 
+
+```csharp
+public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+{
+    currState = state;
+    Logger.Info($"winner {winner}");
+}
+```
+
+---
+
+**Complete Example**
+
+Here's the full code:
+
+```csharp
+using SumoCore;
+using SumoInput;
+using SumoManager;
+using UnityEngine;
+
+namespace SumoBot.RuleBased.Primitive
+{
+    public class AIBot_Primitive : Bot
+    {
+        // ====== CONFIGURATION ======
+        public override string ID => Name;
+        public override SkillType DefaultSkillType => SkillType.Boost;
+        public string Name = "Bot_Primitive";
+        
+        // ====== INTERNAL STATE ======
+        private const float actionInterval = 0.4f;
+        private SumoAPI api;
+        private BattleState currState;
+
+        // ====== INITIALIZATION ======
+        public override void OnBotInit(SumoAPI botAPI)
+        {
+            api = botAPI;
+            Logger.Info($"api {api.BattleInfo.ArenaPosition}");
+        }
+
+        // ====== MAIN AI LOGIC ======
+        public override void OnBotUpdate()
+        {
+            // 1. Sense: Get angle to enemy
+            float angleToEnemy = api.Angle();
+            SumoBotAPI myState = api.MyRobot;
+            float angleInDur = Mathf.Abs(angleToEnemy) / myState.RotateSpeed;
+
+            // 2. Decide & Act
+            if (Mathf.Abs(angleToEnemy) < 20)
+            {
+                // FACING ENEMY: Use offensive abilities
+                float distance = Vector2.Distance(api.EnemyRobot.Position, api.MyRobot.Position);
+
+                if (!api.MyRobot.IsDashOnCooldown && distance < 2.5f)
+                    Enqueue(new DashAction(InputType.Script));
+
+                if (!api.MyRobot.Skill.IsSkillOnCooldown)
+                    Enqueue(new SkillAction(InputType.Script));
+            }
+            else
+            {
+                // NOT FACING ENEMY: Turn toward them
+                if (angleToEnemy > 0)
+                    Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, angleInDur));
+                else
+                    Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, angleInDur));
+            }
+
+            // Always move forward
+            Enqueue(new AccelerateAction(InputType.Script));
+
+            // 3. Execute all queued actions
+            Submit();
+        }
+
+        // ====== EVENT HANDLERS ======
+        public override void OnBotCollision(BounceEvent bounceEvent)
+        {
+            OnPlayerBounce(bounceEvent.Actor);
+        }
+
+        void OnPlayerBounce(PlayerSide side)
+        {
+            ClearCommands();
+        }
+
+        public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+        {
+            currState = state;
+            Logger.Info($"winner {winner}");
+        }
+    }
+}
+```
+
+---
+
+**Next Steps**
+
+You may ttry implementing these improvements:  
+- Make the bot avoid arena edges.
+- Add a defensive mode when health is low.
+- Implement prediction - attack where the enemy will be, not where they are.
+- Create different strategies based on the enemy's behavior.
+- Add a state machine with multiple modes (Aggressive, Defensive, Evasive).
+
+Good luck! 🤖🏆
+
+> [!NOTE]
+> Check out other bot examples in `Assets\Scripts\Bot\Example\`.
+> Review the SumoAPI documentation for all available methods. 
+
+--- 
+
 ## Rule-Based 
-### Primitive Bot 
 ### FSM Bot
 ### Behavior Tree Bot 
 ### Fuzzy Logic Bot
