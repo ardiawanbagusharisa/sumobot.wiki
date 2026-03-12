@@ -2,7 +2,9 @@
 
 As you know, in Sumobot, players can control the bot by using several inputs: UI buttons, terminal command, or AI script. As we mentioned, we aim to let the user gradually learning how to program a bot through game playing. Players may get into the game by using UI buttons, and once the are familiar with it, they can move to try writing a command, and ultimately write their own AI script. 
 
-This page provides some AI script templates for the bots where player can easily modify and test it within the game against other bots. We categorize the templates into three categories: rule-based, evolutionary algorithm, and machine learning. Each template script has a certain complexity (⭐). If you are new to programming, start with a template with fewer ⭐. Each tutorial includes a complete source code and overview or flow diagrams so you can comprehend it easily. Once you finish understanding a tutorial on a template, we encourage you to experiment by modifying the template to make small changes on the variables' values, or even the bot decision process. 
+This page provides some AI script templates for the bots where player can easily modify and test it within the game against other bots. We categorize the templates into three categories: rule-based, evolutionary algorithm, and machine learning. Each template script has a certain complexity (⭐). If you are new to programming, start with a template with fewer ⭐. 
+
+Each tutorial includes a complete source code and overview or flow diagrams so you can comprehend it easily. Once you finish understanding a tutorial on a template, we encourage you to experiment by modifying the template to make small changes on the variables' values, or even the bot decision process. 
 
 Regardless of how advance your programming skills, start with reading the Template Bot and Primitive Bot templates to understand: 
 * The `Bot` base class. 
@@ -34,17 +36,13 @@ Regardless of how advance your programming skills, start with reading the Templa
 
 ---
 
-# Bot Scripts 
+# Foundation
 
-## Foundation 
-### 0. Template Bot
+# 0. Template Bot
 
-Welcome to your first Sumo Bot! This tutorial will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
+Welcome! This doc will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
 
-<details>
-  <summary>Open for details.</summary>
-
-#### Introduction
+## Introduction
 
 As you may already know, in the AI Script mode, players can create their own AI script to control the robot. No matter the script you create or an algorithm you use to control your robot's behavior, it will always follow a template flow pattern which we call `bot lifecycle`. In that template, we already created the basic properties and functions which we refer to as `pre-build` properties and functions. 
 
@@ -82,7 +80,7 @@ You need no worry if you want to know the detail of those pre-builds, as we will
 
 ---
 
-#### Step 1: Setting-up the bot script
+## Step 1: Setting-up the bot script
 
 Open your IDE (VS Code, Visual Studio, etc), and create a new empty c# (.cs) file and name it "AIBot_Template.cs". 
 
@@ -153,16 +151,17 @@ This code is to define the default skill or special ability of your bot. General
 
 ---
 
-#### Step 2: Understanding the API 
+## Step 2: Understanding the API 
 
 By now you may have thinking, what kind of data we can obtain from the battle and how can we leverage it? All of the runtime battle data can be accessed from our API class called `SumoAPI` which also already declared in our class `AIBot_Template`. 
 
 The `SumoAPI` is your bot's interface to the game world. It provides everything you need to make decisions. An API may provide you important properties and methods (or functions). 
 
 > [!NOTE]
-> Application Programming Interface (API) is a set of rules and protocols that allows two different software programs to communicate with each other and exchange data. It acts as a intermediary, defining the methods and data formats that developers can use to access a service or a specific functionality without needing to know the underlying code or implementation details. Think about this: we have Sumobot as a game AI competition platform, and you have the script (or we can also say a program) of your bot; thus we have two programs that serve purposes differently. Therefore, it is more convenient for you if you could use our pre-build functionalities and apply it to your bot script. For example, to calculate the distance between the bots, you don't really need to create your own function, as we already made one ready for you to use. 
+> Application Programming Interface (API) is a set of rules and protocols that allows two different software programs to communicate with each other and exchange data. It acts as a intermediary, defining the methods and data formats that developers can use to access a service or a specific functionality without needing to know the underlying code or implementation details.  
+> Think about this: we have Sumobot as a game AI competition platform, and you have the script (or we can also say a program) of your bot; thus we have two programs that serve purposes differently. Therefore, it is more convenient for you if you could use our pre-build functionalities and apply it to your bot script. For example, to calculate the distance between the bots, you don't really need to create your own function, as we already made one ready for you to use. 
 
-#### SumoAPI 
+### SumoAPI 
 
 Anyway, let's take a look at the simple simplified structure of our `SumoAPI`: 
 
@@ -207,7 +206,7 @@ api.MyRobot.Skill.StoneMultiplier     // float - Immovability multiplier
 api.MyRobot.ActiveActions      // Dictionary<ActionType, float> - Currently executing actions
 ```
 
-#### BattleInfoAPI
+### BattleInfoAPI
 
 Other than API for the bot, we also provide you one for the battle information in `BattleInfoAPI` which you can use to access match and arena information:
 
@@ -264,7 +263,7 @@ if (distFromCenter > api.BattleInfo.ArenaRadius * 0.9f)
 }
 ```
 
-#### Utility Functionalities 
+### Utility Functionalities 
 
 Here are some API properties and methods that are highly needed for out bot script.  
 
@@ -355,7 +354,7 @@ Logger.Info($"I will be at {newPos} facing {newRot}°");
 
 ---
 
-#### Step 3: Initialization (`OnBotInit()`)
+## Step 3: Initialization (`OnBotInit()`)
 
 Getting dizzy? That's great! Me too! 😅 
 But, that's alright. It means we are processing the materials, we are learning. 
@@ -381,11 +380,12 @@ public override void OnBotInit(SumoAPI botAPI)
 
 ---
 
-#### Step 4: Main Logic (`OnBotUpdate()`)
+## Step 4: Main Logic (`OnBotUpdate()`)
 
 Let's move to the `OnBotUpdate()`. This function is called in every **tick** of the game (default: every 0.1 seconds) during the battle. You can think a tick as a time for our bot to think and to queue all of the decided actions. Actually, you can make your bot thinking much faster than the game tick. However, we want to make sure fairness for the opponents by set up the game tick to be as we mentioned to let their bot think and decide as well.
 
 Remember the lifecycle of a bot script? You can edit and apply the behavior of the bot to be: 
+
 ```
 OnBotUpdate() called
       ↓
@@ -453,9 +453,9 @@ public override void OnBotUpdate()
 After you call `Submit()` our system will handle the performance of the queued actions you have submitted. 
 
 > [!WARNING]  
-> You have to call `Submit()`, otherwise the actions won't be executed. 
-> The action is executed in FIFO (first in first out), or first queued first executed. 
-> You can see other api functions such as `ClearCommands()` to that removes all queued actions. 
+> You have to call `Submit()`, otherwise the actions won't be executed.  
+> The action is executed in FIFO (first in first out), or first queued first executed.  
+> You can see other api functions such as `ClearCommands()` to that removes all queued actions.  
 
 In the current Sumobot, there are only five actions a bot can do in the battle. 
 
@@ -566,7 +566,7 @@ Frame N+1:
 
 ---
 
-#### Step 5: Collision Event Handling
+### Step 5: Collision Event Handling
 
 What your bot have to do if there is an event like collision happens? Well, `OnBotCollision()` is called when your bot collides with another bot and you can use this event to plan the bot's next actions. For example, keep pressuring the enemy if your bot is the hitter, and run away when your bot is the one that got struck. 
 
@@ -607,7 +607,7 @@ bounceEvent.ImpactForce   // float - Collision strength
 
 ---
 
-#### Step 6: Logging and Debugging
+### Step 6: Logging and Debugging
 
 Phew! We almost finish this tutorial. 
 
@@ -637,6 +637,7 @@ public override void OnBotUpdate()
 ```
 
 Which could produce the output:
+
 ```
 [Left] Bot Update:
   Distance Score: 0.45
@@ -663,6 +664,7 @@ foreach (var evt in recentEvents)
     }
 }
 ```
+
  and calculate the facing direction: 
 
 ```csharp
@@ -729,9 +731,9 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 ---
 
-#### Final Script 
+### Final Script 
 
-Here is your final version of your script looks like. Make sure your c# script file name accordance to the `AIBot_Simple` as the defined class. 
+Here is the final version of the script looks like. Make sure your C# script file name accordance to the `AIBot_Simple` as the defined class. Before the script can be executed by the system when you play the game, the script must be put in a specific folder, `Assets\Dev\Competition\Scripts\<Your_folder>`.
 
 ```csharp
 using SumoBot;
@@ -880,15 +882,16 @@ float edgeDistance = Vector2.Distance(
 bool nearEdge = edgeDistance > api.BattleInfo.ArenaRadius * 0.9f;
 ```
 
-What's the next step? try these things: 
+Congrats! You have made a big start. 
+
+What's the next step? try these things:  
 1. Copy `AIBot_Template.cs` and rename it, as well as the name of the class. 
 2. Modify the `OnBotUpdate()` logic as you wish. 
 3. Test against other bots and observe the performance. 
 4. Read the Primitive Bot tutorial and more.
 5. And of course join our Sumobot AI competition 🤖🏆.
----
 
-</details>
+---
 
 ## Rule-Based 
 ### Primitive Bot 
