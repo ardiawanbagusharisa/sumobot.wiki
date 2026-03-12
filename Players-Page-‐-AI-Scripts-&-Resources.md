@@ -73,7 +73,7 @@ You need no worry if you want to know the detail of those pre-builds, as we will
 
 ---
 
-## Step 1: Setting-up the bot script
+**Step 1: Setting-up the bot script**
 
 Open your IDE (VS Code, Visual Studio, etc), and create a new empty c# (.cs) file and name it "AIBot_Template.cs". 
 
@@ -144,7 +144,7 @@ This code is to define the default skill or special ability of your bot. General
 
 ---
 
-## Step 2: Understanding the API 
+**Step 2: Understanding the API** 
 
 By now you may have thinking, what kind of data we can obtain from the battle and how can we leverage it? All of the runtime battle data can be accessed from our API class called `SumoAPI` which also already declared in our class `AIBot_Template`. 
 
@@ -154,7 +154,7 @@ The `SumoAPI` is your bot's interface to the game world. It provides everything 
 > Application Programming Interface (API) is a set of rules and protocols that allows two different software programs to communicate with each other and exchange data. It acts as a intermediary, defining the methods and data formats that developers can use to access a service or a specific functionality without needing to know the underlying code or implementation details.  
 > Think about this: we have Sumobot as a game AI competition platform, and you have the script (or we can also say a program) of your bot; thus we have two programs that serve purposes differently. Therefore, it is more convenient for you if you could use our pre-build functionalities and apply it to your bot script. For example, to calculate the distance between the bots, you don't really need to create your own function, as we already made one ready for you to use. 
 
-### SumoAPI 
+**SumoAPI** 
 
 Anyway, let's take a look at the simple simplified structure of our `SumoAPI`: 
 
@@ -199,7 +199,7 @@ api.MyRobot.Skill.StoneMultiplier     // float - Immovability multiplier
 api.MyRobot.ActiveActions      // Dictionary<ActionType, float> - Currently executing actions
 ```
 
-### BattleInfoAPI
+**BattleInfoAPI**
 
 Other than API for the bot, we also provide you one for the battle information in `BattleInfoAPI` which you can use to access match and arena information:
 
@@ -256,7 +256,7 @@ if (distFromCenter > api.BattleInfo.ArenaRadius * 0.9f)
 }
 ```
 
-### Utility Functionalities 
+**Utility Functionalities**
 
 Here are some API properties and methods that are highly needed for out bot script.  
 
@@ -347,7 +347,7 @@ Logger.Info($"I will be at {newPos} facing {newRot}°");
 
 ---
 
-## Step 3: Initialization (`OnBotInit()`)
+**Step 3: Initialization (`OnBotInit()`)**
 
 Getting dizzy? That's great! Me too! 😅 
 But, that's alright. It means we are processing the materials, we are learning. 
@@ -373,7 +373,7 @@ public override void OnBotInit(SumoAPI botAPI)
 
 ---
 
-## Step 4: Main Logic (`OnBotUpdate()`)
+**Step 4: Main Logic (`OnBotUpdate()`)**
 
 Let's move to the `OnBotUpdate()`. This function is called in every **tick** of the game (default: every 0.1 seconds) during the battle. You can think a tick as a time for our bot to think and to queue all of the decided actions. Actually, you can make your bot thinking much faster than the game tick. However, we want to make sure fairness for the opponents by set up the game tick to be as we mentioned to let their bot think and decide as well.
 
@@ -559,7 +559,7 @@ Frame N+1:
 
 ---
 
-### Step 5: Collision Event Handling
+**Step 5: Collision Event Handling**
 
 What your bot have to do if there is an event like collision happens? Well, `OnBotCollision()` is called when your bot collides with another bot and you can use this event to plan the bot's next actions. For example, keep pressuring the enemy if your bot is the hitter, and run away when your bot is the one that got struck. 
 
@@ -600,7 +600,7 @@ bounceEvent.ImpactForce   // float - Collision strength
 
 ---
 
-### Step 6: Logging and Debugging
+**Step 6: Logging and Debugging**
 
 Phew! We almost finish this tutorial. 
 
@@ -633,9 +633,9 @@ Which could produce the output:
 
 ```
 [Left] Bot Update:
-  Distance Score: 0.45
-  Angle Score: 0.89
-  Angle To Enemy: 15.3°
+ Distance Score: 0.45
+ Angle Score: 0.89
+ Angle To Enemy: 15.3°
 ```
 
 Another example of how to access historical events and data:
@@ -724,7 +724,7 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 ---
 
-### Final Script 
+**Final Script** 
 
 Here is the final version of the script looks like. Make sure your C# script file name accordance to the `AIBot_Simple` as the defined class. Before the script can be executed by the system when you play the game, the script must be put in a specific folder, `Assets\Dev\Competition\Scripts\<Your_folder>`.
 
