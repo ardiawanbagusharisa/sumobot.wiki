@@ -12,33 +12,26 @@ Regardless of how advance your programming skills, start with reading the Templa
 * Action queue system. 
 * Basic game mechanics.  
 
-#### Foundation 
-0. **Template Bot** - Framework fundamentals, API reference, action system
-
-#### Rule-Based 
-1. **Primitive Bot** ⭐ - If-else logic, simple decision making → new to AI programming 
-2. **FSM Bot** ⭐ - Finite state machines, state transitions → easy to debug 
-3. **Behavior Tree Bot** ⭐ - Hierarchical task decomposition → reusable hierarchical components
-4. **Fuzzy Logic Bot** ⭐ - Gradual membership functions → smooth, human-like decisions
-5. **Utility AI Bot** ⭐ - Score-based action selection → maximum flexibility  
-
-#### Evolutionary Algorithms 
-6. **Genetic Algorithm Bot** ⭐⭐ - Population-based evolution
-7. **MCTS Bot** ⭐⭐ - Monte Carlo tree search, planning
-
-#### Machine Learning 
-8. **Neural Network Bot** ⭐⭐ - Feedforward NN from scratch
-9. **Classification Bot** ⭐⭐ - Pre-trained MLP with ONNX
-10. **DQN Bot** ⭐⭐⭐ - Deep Q-Learning reinforcement learning
-11. **PPO Bot** ⭐⭐⭐ - Proximal Policy Optimization RL
-12. **LLM Bot** ⭐⭐⭐ - Large language model (API)
-13. **SLM Bot** ⭐⭐⭐ - Small language model (on-device)
+| Category | Bot Script | Difficulty | Description |
+| --- | --- | --- | --- |
+| **Foundation** | 0. **[Template Bot](#0-template-bot)**  |  | Framework fundamentals, API reference, action system. |
+| **Rule-Based** | 1. **Primitive Bot** | ⭐ | If-else logic, simple decision making → new to AI programming. |
+| | 2. **FSM Bot** | ⭐ | Finite state machines, state transitions → easy to debug. |
+| | 3. **Behavior Tree Bot** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
+| | 4. **Fuzzy Logic Bot** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
+| | 5. **Utility AI Bot**  | ⭐ | Score-based action selection → maximum flexibility . |
+| **Evolutionary Algorithms** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
+| | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **Machine Learning** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
+| | 9. **Classification Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| | 10. **DQN Bot** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
+| | 11. **PPO Bot** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
+| | 12. **LLM Bot** | ⭐⭐⭐ | Large language model (API). |
+| | 13. **SLM Bot** | ⭐⭐⭐ | Small language model (on-device). |
 
 ---
 
-# Foundation
-
-# 0. Template Bot
+# 0. Template Bot  
 
 Welcome! This doc will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
 
