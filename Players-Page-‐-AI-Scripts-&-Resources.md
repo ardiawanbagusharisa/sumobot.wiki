@@ -35,7 +35,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 
 Welcome! This doc will guide you through the `AIBot_Template.cs` and teach you everything you need to know to create your own AI bot from scratch.
 
-## Introduction
+**Introduction**
 
 As you may already know, in the AI Script mode, players can create their own AI script to control the robot. No matter the script you create or an algorithm you use to control your robot's behavior, it will always follow a template flow pattern which we call `bot lifecycle`. In that template, we already created the basic properties and functions which we refer to as `pre-build` properties and functions. 
 
