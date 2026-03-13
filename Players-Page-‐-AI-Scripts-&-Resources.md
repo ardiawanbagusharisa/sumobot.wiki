@@ -1800,156 +1800,7 @@ Some tips:
 > No exit conditions that the bot can get stuck in a state.  
 > Design the state combinations that are unreachable.  
 
-
-## Rule-Based 
-### Fuzzy Logic Bot
-### Utility AI Bot 
-
-## Evolutionary Algorithms 
-### Genetic Algorithm Bot
-### MCTS Bot
-
-## Machine Learning 
-### Neural Network Bot
-### Classification Bot
-### DQN Bot
-### PPO Bot
-### LLM Bot
-### SLM Bot
-
 ---
-
-# Core Concepts
-
-You don't really have to worry if you are having difficult time to understand these concepts now. You will understand gradually once you start reading the template tutorials. 
-
-## The Bot Base Class
-
-Every bot inherits from `Bot` and overrides:
-
-```csharp
-public override void OnBotInit(SumoAPI botAPI)
-{
-    // Initialize your bot (called once)
-}
-
-public override void OnBotUpdate()
-{
-    // Main AI logic (called every frame)
-}
-
-public override void OnBotCollision(BounceEvent bounceEvent)
-{
-    // Handle collisions
-}
-
-public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
-{
-    // Handle game state changes
-}
-...
-```
-
-## The SumoAPI
-
-Your interface to the game:
-
-```csharp
-// Your bot
-api.MyRobot.Position             // Track your robot position
-api.MyRobot.Velocity             // Get your robot velocity
-api.MyRobot.Rotation             // Get your robot rotation
-api.MyRobot.IsDashOnCooldown     // Get whether your robot dash is cooling down
-api.MyRobot.Skill                // Get the state of the robot skill
-
-// Enemy bot
-api.EnemyRobot.Position
-api.EnemyRobot.Velocity
-
-// Arena
-api.BattleInfo.ArenaPosition     // Get the info of the battle arena position
-api.BattleInfo.ArenaRadius        
-
-// Utilities
-api.Angle()                     // Angle to enemy
-api.DistanceNormalized()        // Distance to enemy (0-1)
-api.Distance(targetPos, oriPos) // Custom distance
-```
-Some use cases:
-Get angle to enemy
-```csharp
-float angle = api.Angle();
-```
-
-Check if facing enemy
-```csharp
-bool facing = Mathf.Abs(api.Angle()) < 20f;
-```
-
-Get distance to enemy
-```csharp
-float dist = Vector2.Distance(api.MyRobot.Position, api.EnemyRobot.Position);
-```
-
-Check cooldowns
-```csharp
-bool canDash = !api.MyRobot.IsDashOnCooldown;
-bool canSkill = !api.MyRobot.Skill.IsSkillOnCooldown;
-```
-
-Avoid arena edge
-```csharp
-float distFromCenter = Vector2.Distance(api.MyRobot.Position, api.BattleInfo.ArenaPosition);
-bool nearEdge = distFromCenter > api.BattleInfo.ArenaRadius * 0.9f;
-```
-
-## Actions
-
-Queue actions with `Enqueue()` and execute with `Submit()`:
-
-```csharp
-// Movement
-Enqueue(new AccelerateAction(InputType.Script));
-Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, duration));
-
-// Abilities
-Enqueue(new DashAction(InputType.Script));
-Enqueue(new SkillAction(InputType.Script));
-
-// Execute all queued actions
-Submit();
-```
-
-## Logging 
-Log Everything
-```csharp
-Logger.Info($"Distance: {api.DistanceNormalized():F2}");
-Logger.Info($"Angle: {api.Angle():F2}");
-Logger.Info($"State: {currentState}");
-```
-
-Visualize Decisions
-```csharp
-Logger.Info($"[Decision] {action.Type} because {reason}");
-```
-
-Track Performance
-```csharp
-private int wins = 0;
-private int losses = 0;
-
-public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
-{
-    if (state == BattleState.Battle_End)
-    {
-        if (winner == mySide) wins++;
-        else losses++;
-        Logger.Info($"Record: {wins}W - {losses}L");
-    }
-}
-```
-
---- 
 
 # 3. Behavior Tree Bot
 
@@ -2652,6 +2503,157 @@ lastly, some tips:
 > * Side effects: Don't modify bot state in conditions.   
 > * No fallback: Always have a default action.   
 
+---
+
+## Rule-Based 
+### Fuzzy Logic Bot
+### Utility AI Bot 
+
+## Evolutionary Algorithms 
+### Genetic Algorithm Bot
+### MCTS Bot
+
+## Machine Learning 
+### Neural Network Bot
+### Classification Bot
+### DQN Bot
+### PPO Bot
+### LLM Bot
+### SLM Bot
+
+---
+
+# Core Concepts
+
+You don't really have to worry if you are having difficult time to understand these concepts now. You will understand gradually once you start reading the template tutorials. 
+
+## The Bot Base Class
+
+Every bot inherits from `Bot` and overrides:
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    // Initialize your bot (called once)
+}
+
+public override void OnBotUpdate()
+{
+    // Main AI logic (called every frame)
+}
+
+public override void OnBotCollision(BounceEvent bounceEvent)
+{
+    // Handle collisions
+}
+
+public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+{
+    // Handle game state changes
+}
+...
+```
+
+## The SumoAPI
+
+Your interface to the game:
+
+```csharp
+// Your bot
+api.MyRobot.Position             // Track your robot position
+api.MyRobot.Velocity             // Get your robot velocity
+api.MyRobot.Rotation             // Get your robot rotation
+api.MyRobot.IsDashOnCooldown     // Get whether your robot dash is cooling down
+api.MyRobot.Skill                // Get the state of the robot skill
+
+// Enemy bot
+api.EnemyRobot.Position
+api.EnemyRobot.Velocity
+
+// Arena
+api.BattleInfo.ArenaPosition     // Get the info of the battle arena position
+api.BattleInfo.ArenaRadius        
+
+// Utilities
+api.Angle()                     // Angle to enemy
+api.DistanceNormalized()        // Distance to enemy (0-1)
+api.Distance(targetPos, oriPos) // Custom distance
+```
+Some use cases:
+Get angle to enemy
+```csharp
+float angle = api.Angle();
+```
+
+Check if facing enemy
+```csharp
+bool facing = Mathf.Abs(api.Angle()) < 20f;
+```
+
+Get distance to enemy
+```csharp
+float dist = Vector2.Distance(api.MyRobot.Position, api.EnemyRobot.Position);
+```
+
+Check cooldowns
+```csharp
+bool canDash = !api.MyRobot.IsDashOnCooldown;
+bool canSkill = !api.MyRobot.Skill.IsSkillOnCooldown;
+```
+
+Avoid arena edge
+```csharp
+float distFromCenter = Vector2.Distance(api.MyRobot.Position, api.BattleInfo.ArenaPosition);
+bool nearEdge = distFromCenter > api.BattleInfo.ArenaRadius * 0.9f;
+```
+
+## Actions
+
+Queue actions with `Enqueue()` and execute with `Submit()`:
+
+```csharp
+// Movement
+Enqueue(new AccelerateAction(InputType.Script));
+Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, duration));
+
+// Abilities
+Enqueue(new DashAction(InputType.Script));
+Enqueue(new SkillAction(InputType.Script));
+
+// Execute all queued actions
+Submit();
+```
+
+## Logging 
+Log Everything
+```csharp
+Logger.Info($"Distance: {api.DistanceNormalized():F2}");
+Logger.Info($"Angle: {api.Angle():F2}");
+Logger.Info($"State: {currentState}");
+```
+
+Visualize Decisions
+```csharp
+Logger.Info($"[Decision] {action.Type} because {reason}");
+```
+
+Track Performance
+```csharp
+private int wins = 0;
+private int losses = 0;
+
+public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+{
+    if (state == BattleState.Battle_End)
+    {
+        if (winner == mySide) wins++;
+        else losses++;
+        Logger.Info($"Record: {wins}W - {losses}L");
+    }
+}
+```
+
+--- 
 ---
 ---
 
