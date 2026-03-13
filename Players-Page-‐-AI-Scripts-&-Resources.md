@@ -19,7 +19,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | | 2. **[FSM Bot](#2-fsm-bot)** | ⭐ | Finite state machines, state transitions → easy to debug. |
 | | 3. **[Behavior Tree Bot](#3-behavior-tree-bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **[Fuzzy Logic Bot](#4-fuzzy-logic-bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
-| | 5. **Utility AI Bot**  | ⭐ | Score-based action selection → maximum flexibility . |
+| | 5. **[Utility AI Bot](#5-utility-ai-bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
 | **Evolutionary Algorithms** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
 | | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
 | **Machine Learning** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
@@ -3188,13 +3188,810 @@ Some tips:
 > * Complex conditions**: Keep rules simple (2-3 conditions max). 
 > * Ignoring normalization**: Inputs must be normalized (0-1). 
 
+---
+
+# 5. Utility AI Bot 
+
+**Utility AI** evaluates all possible actions by calculating a **utility score** for each based on multiple **considerations**. The action with the highest score is selected.
+
+Utility AI is useful because it provides flexibility, allowing developers to easily add, remove, or adjust considerations when designing behaviors. It is also transparent, since the calculated scores clearly show why a particular action was chosen. Additionally, Utility AI is dynamic because it naturally responds to changing conditions in the environment. 
+
+The utility system is tunable as well, meaning response curves can be adjusted to fine-tune how the AI behaves. Finally, it enables emergent behavior, where complex and interesting actions arise from relatively simple rules and scoring mechanisms.
+
+Example decision:
+
+```
+Current State:
+- Enemy Distance: 0.8 (close)
+- Enemy Angle: 0.3 (slightly off-center)
+- Dash Ready: Yes
+
+Action Scores:
+- Dash:       0.85 ← BEST CHOICE
+- Accelerate: 0.72
+- Turn Left:  0.45
+- Skill:      0.30
+
+Selected: Dash
+```
+
+We will apply a simple utility AI pipeline as follow:
+
+```
+Game State → Considerations → Response Curves → Utility Score → Action
+  (inputs)      (evaluate)      (transform)       (combine)    (execute)
+```
+
+Architecture:
+
+```
+UtilityAI
+    ├── UtilityAction #1
+    │   ├── Consideration A (inputs + curve)
+    │   ├── Consideration B (inputs + curve)
+    │   └── Final Score = A × B
+    │
+    ├── UtilityAction #2
+    │   ├── Consideration C
+    │   └── Final Score = C
+    │
+    └── Select Top N Actions by Score
+```
+
+There are some concepts or terms you must know. 
+
+**Considerations**
+
+A **consideration** evaluates one aspect of the game state:
+- "How close is the enemy?"
+- "Is my dash ready?"
+- "Am I near the arena edge?"
+
+**Response Curves**
+
+A **response curve** transforms raw values (0-1) into utility scores (0-1):
+- Linear: Direct relationship
+- Exponential: Extreme values matter more
+- Inverse: Lower input = higher utility
+
+**Utility Score**
+
+The final **utility score** combines all considerations:
+```
+Score = Consideration₁ × Consideration₂ × ... × Considerationₙ
+```
+
+---
+
+**Step 1: Understanding Considerations**
+
+**Consideration Types**
+
+```csharp
+public enum ConsiderationType
+{
+    DistanceFromCenter,       // How far from arena center
+    DistanceToEnemy,          // How close to enemy
+    EnemyInSideLeft,          // Enemy to the left side
+    EnemyInSideRight,         // Enemy to the right side
+    EnemyInFront,             // Enemy in front
+    EnemyInBack,              // Enemy behind
+    EnemyInFrontAndClose,     // Enemy close AND in front
+    DashIsReady,              // Dash off cooldown
+    SkillIsReady,             // Skill off cooldown
+    NearArena,                // Near arena edge
+    NotNearArena,             // Not near arena edge
+}
+```
+
+**Consideration Class**
+
+```csharp
+[Serializable]
+public class Consideration
+{
+    public List<ConsiderationType> InputType;           // What to evaluate
+    public AnimationCurve ResponseCurve;                // How to score it
+
+    public float Evaluate(Func<List<ConsiderationType>, float> evaluator)
+    {
+        float rawValue = evaluator.Invoke(InputType);   // Get raw value (0-1)
+        return ResponseCurve.Evaluate(Mathf.Clamp01(rawValue));  // Transform
+    }
+}
+```
+
+---
+
+**Step 2: Response Curves**
+
+**Linear Curve**
+
+```csharp
+AnimationCurve.Linear(0f, 0f, 1f, 1f)
+```
+
+Visual:
+```
+Output
+1.0 |           ╱
+0.5 |        ╱
+0.0 |     ╱
+    └───────────── Input
+    0.0       1.0
+```
+
+Use: Direct proportional relationship (e.g., "closer = better").
+
+**Exponential Curve (Aggressive)**
+
+```csharp
+new AnimationCurve(
+    new Keyframe(0f, 0f),
+    new Keyframe(0.3f, 0.1f),
+    new Keyframe(0.7f, 0.4f),
+    new Keyframe(1f, 1f)
+)
+```
+
+Visual:
+```
+Output
+1.0 |             _╱
+0.5 |        ____╱
+0.0 |   ____╱
+    └───────────── Input
+    0.0       1.0
+```
+
+Use: Only high values matter (e.g., "only attack if very close")
+
+**Inverse Curve (Defensive)**
+
+```csharp
+new AnimationCurve(
+    new Keyframe(0f, 1f),
+    new Keyframe(0.5f, 0.3f),
+    new Keyframe(1f, 0f)
+)
+```
+
+Visual:
+```
+Output
+1.0 | ╲
+0.5 |   ╲___
+0.0 |       ╲___
+    └───────────── Input
+    0.0       1.0
+```
+
+Use: Lower values preferred (e.g., "flee when enemy close").
+
+---
+
+**S-Curve (Threshold)**
+
+```csharp
+new AnimationCurve(
+    new Keyframe(0f, 0f),
+    new Keyframe(0.4f, 0.1f),
+    new Keyframe(0.6f, 0.9f),
+    new Keyframe(1f, 1f)
+)
+```
+
+Visual:
+```
+Output
+1.0 |        ╱‾‾‾‾‾
+0.5 |      ╱
+0.0 | ___╱
+    └───────────── Input
+    0.0       1.0
+```
+
+Use: Sudden decision at threshold (e.g., "engage when close enough")
+
+---
+
+**Step 3: Utility Actions**
+
+**Utility Action Structure**
+
+```csharp
+[Serializable]
+public class UtilityAction
+{
+    public ISumoAction Action;                    // What to do
+    public List<Consideration> Considerations;    // How to evaluate it
+
+    public float Evaluate(Func<List<ConsiderationType>, float> evaluator)
+    {
+        float score = 1f;
+        
+        // Multiply all consideration scores
+        foreach (var consideration in Considerations)
+        {
+            float value = consideration.Evaluate(evaluator);
+            score *= value;
+
+            if (score == 0f) break;  // Short-circuit if any is 0
+        }
+        
+        return score;
+    }
+}
+```
+
+**Key Insight:** Multiplying scores means **all considerations must be satisfied** for high utility.
+
+Example: Dash Action
+
+```csharp
+new UtilityAction {
+    Action = new DashAction(InputType.Script),
+    Considerations = new List<Consideration>
+    {
+        new Consideration {
+            InputType = new() {
+                ConsiderationType.EnemyInFront,
+                ConsiderationType.DashIsReady,
+                ConsiderationType.NotNearArena,
+            },
+            ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+        }
+    }
+}
+```
+
+Evaluation:
+```
+EnemyInFront: 0.9
+DashIsReady: 1.0
+NotNearArena: 0.8
+
+Score = (0.9 + 1.0 + 0.8) / 3 = 0.9   (average in Evaluator)
+Curve = Linear(0.9) = 0.9
+Final = 0.9
+```
+
+---
+
+Example: Turn Left Action
+
+```csharp
+new UtilityAction {
+    Action = new TurnAction(InputType.Script, ActionType.TurnLeft, 0.35f),
+    Considerations = new List<Consideration>
+    {
+        new Consideration {
+            InputType = new() { ConsiderationType.EnemyInSideLeft },
+            ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+        }
+    }
+}
+```
+
+Evaluation:
+```
+EnemyInSideLeft: 0.7
+
+Score = 0.7
+Curve = Linear(0.7) = 0.7
+Final = 0.7
+```
+
+---
+
+**Step 4: Evaluator Function**
+
+**The Evaluator**
+
+```csharp
+public float Evaluator(List<ConsiderationType> types)
+{
+    float result = 0;
+
+    float angleToEnemy = api.Angle();
+    float distanceFromArena = api.Distance(targetPos: api.BattleInfo.ArenaPosition).magnitude;
+    bool isNearArena = distanceFromArena >= (api.BattleInfo.ArenaRadius * 0.9f);
+    
+    foreach (var type in types)
+    {
+        switch (type)
+        {
+            case ConsiderationType.DistanceFromCenter:
+                result += 1 - api.DistanceNormalized(targetPos: api.BattleInfo.ArenaPosition);
+                break;
+            
+            case ConsiderationType.DistanceToEnemy:
+                result += 1 - api.DistanceNormalized();
+                break;
+            
+            case ConsiderationType.EnemyInFront:
+                {
+                    float angle = api.Angle(normalized: true);
+                    result += angle > 0.7f ? angle : -1;
+                    break;
+                }
+            
+            case ConsiderationType.DashIsReady:
+                result += api.MyRobot.IsDashOnCooldown ? -1 : 1;
+                break;
+            
+            // ... more cases
+        }
+    }
+    
+    return result / types.Count;  // Average
+}
+```
+
+Let's break it down. 
+
+**Distance Evaluations**
+
+```csharp
+case ConsiderationType.DistanceToEnemy:
+    result += 1 - api.DistanceNormalized();
+    break;
+```
+
+Logic:
+- Far (0.0 normalized) → score = 1 - 0.0 = 1.0 (high)
+- Close (1.0 normalized) → score = 1 - 1.0 = 0.0 (low)
+
+**Angular Evaluations**
+
+```csharp
+case ConsiderationType.EnemyInSideLeft:
+    {
+        float delta = Mathf.Abs(Mathf.DeltaAngle(90, angleToEnemy));
+        result += Mathf.Clamp01((90 - delta) / 90);
+        break;
+    }
+```
+
+Logic:
+- If angle = 90° (perfect left) → delta = 0 → score = 1.0
+- If angle = 0° (front) → delta = 90 → score = 0.0
+- If angle = 180° (back) → delta = 90 → score = 0.0
+
+Visual (Top View):
+```
+              0° (front)
+              |
+   90° ───── bot ───── -90°
+              |
+            -+180° (back)
+```
+
+**Boolean Evaluations**
+
+```csharp
+case ConsiderationType.DashIsReady:
+    result += api.MyRobot.IsDashOnCooldown ? -1 : 1;
+    break;
+```
+
+Logic:
+- Ready → +1 (encourage action)
+- On cooldown → -1 (discourage action)
+
+**Combined Evaluations**
+
+```csharp
+case ConsiderationType.EnemyInFrontAndClose:
+    {
+        float dist = 1 - api.DistanceNormalized();
+        float angle = api.Angle(normalized: true);
+        float val = (angle + dist) / 2;
+        result += val > 0.8f ? val : -1;
+        break;
+    }
+```
+
+Logic:
+- Both close AND in front → high score
+- Either far OR not in front → negative score (discourage)
+
+---
+
+## Step 5: Action Selection
+
+The Run method flow: 
+1. Evaluate every action's utility score.  
+2. Attach reason strings (for debugging).  
+3. Sort by score (descending).  
+4. Return top N actions.  
+
+```csharp
+public List<(ISumoAction, float score, string Reason)> Run(int topNumAction = 2)
+{
+    List<(ISumoAction action, float score, string Reason)> result = new();
+
+    // Evaluate all actions
+    Actions.ForEach((x) =>
+    {
+        List<string> reasons = x.Considerations
+            .Select((types) => string.Join(", ", types.InputType.Select(t => t.ToString())))
+            .ToList();
+        
+        result.Add((x.Action, x.Evaluate(Evaluator), string.Join(":", reasons)));
+    });
+
+    // Return top N by score
+    return result.OrderByDescending(x => x.score)
+        .Take(topNumAction)
+        .ToList();
+}
+```
+
+Example Scoring: 
+
+```
+Frame N:
+
+Action Evaluations:
+- Dash:           0.85 (EnemyInFront, DashIsReady, NotNearArena)
+- Accelerate:     0.72 (DistanceToEnemy, NotNearArena)
+- Turn Left:      0.45 (EnemyInSideLeft)
+- Turn Right:     0.38 (EnemyInSideRight)
+- Skill (Boost):  0.30 (EnemyInFront, SkillIsReady)
+
+Top 2 Selected:
+1. Dash (0.85)
+2. Accelerate (0.72)
+```
+
+---
+
+## Step 6: Implementation
+
+**Initialization**
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+
+    // Create utility system with evaluator
+    utility = new UtilityAI(Evaluator);
+    
+    // Generate action library
+    utility.Actions.GenerateUtilityAction();
+}
+```
+
+**Action Library Generation**
+
+```csharp
+public static void GenerateUtilityAction(this List<UtilityAction> actions)
+{
+    actions.AddRange(new List<UtilityAction>
+    {
+        // Accelerate when enemy distant and not near edge
+        new() {
+            Action = new AccelerateAction(InputType.Script, 0.1f),
+            Considerations = new List<Consideration>
+            {
+                new() {
+                    InputType = new() {
+                        ConsiderationType.DistanceToEnemy,
+                        ConsiderationType.NotNearArena,
+                    },
+                    ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+                }
+            }
+        },
+
+        // Dash when enemy in front and dash ready
+        new() {
+            Action = new DashAction(InputType.Script),
+            Considerations = new List<Consideration>
+            {
+                new() {
+                    InputType = new() {
+                        ConsiderationType.EnemyInFront,
+                        ConsiderationType.DashIsReady,
+                        ConsiderationType.NotNearArena,
+                    },
+                    ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+                }
+            }
+        },
+
+        // Turn left when enemy on left side
+        new() {
+            Action = new TurnAction(InputType.Script, ActionType.TurnLeft, 0.35f),
+            Considerations = new List<Consideration>
+            {
+                new() {
+                    InputType = new() { ConsiderationType.EnemyInSideLeft },
+                    ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+                }
+            }
+        },
+
+        // Use skill when near arena edge
+        new() {
+            Action = new SkillAction(InputType.Script),
+            Considerations = new List<Consideration>
+            {
+                new() {
+                    InputType = new() {
+                        ConsiderationType.SkillIsReady,
+                        ConsiderationType.NearArena,
+                    },
+                    ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+                }
+            }
+        },
+
+        // Use skill when enemy close and in front
+        new() {
+            Action = new SkillAction(InputType.Script),
+            Considerations = new List<Consideration>
+            {
+                new() {
+                    InputType = new() {
+                        ConsiderationType.EnemyInFrontAndClose,
+                        ConsiderationType.SkillIsReady,
+                    },
+                    ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+                }
+            }
+        }
+    });
+}
+```
+
+**Main Update Loop**
+
+```csharp
+public override void OnBotUpdate()
+{
+    ClearCommands();
+
+    // 1. Run utility system
+    var scoredActions = utility.Run(2);  // Get top 2 actions
+
+    // 2. Filter and enqueue
+    foreach (var (action, score, reason) in scoredActions)
+    {
+        // Skip if turn already active
+        if (action is TurnAction && api.IsActionActive(action))
+            continue;
+
+        // Add debug info
+        action.Reason = reason;
+        Enqueue(action);
+    }
+
+    Submit();
+}
+```
+
+Full execution flow: 
+
+```
+Frame N:
+
+[Game State]
+- Enemy Distance: 3.5 units (normalized: 0.4)
+- Enemy Angle: 15° (front-ish)
+- Dash Ready: Yes
+- Near Arena: No (0.8 from center)
+
+[Evaluate All Actions]
+
+Action: Dash
+  Consideration 1:
+    - EnemyInFront: angle=15° → 0.9
+    - DashIsReady: yes → 1.0
+    - NotNearArena: 0.8 from center → 1.0
+    - Average: (0.9 + 1.0 + 1.0) / 3 = 0.93
+    - Curve: Linear(0.93) = 0.93
+  Final Score: 0.93
+
+Action: Accelerate
+  Consideration 1:
+    - DistanceToEnemy: 0.4 → 1-0.4 = 0.6
+    - NotNearArena: 1.0
+    - Average: (0.6 + 1.0) / 2 = 0.8
+    - Curve: Linear(0.8) = 0.8
+  Final Score: 0.8
+
+Action: TurnLeft
+  Consideration 1:
+    - EnemyInSideLeft: angle=15° → delta=75° → (90-75)/90 = 0.16
+  Final Score: 0.16
+
+[Action Selection]
+Top 2:
+1. Dash (0.93)
+2. Accelerate (0.8)
+
+[Execute]
+Enqueue(DashAction)
+Enqueue(AccelerateAction)
+Submit()
+```
+
+Don't forget the powerful logging. 
+
+**Log Action Scores**
+
+```csharp
+public override void OnBotUpdate()
+{
+    var scoredActions = utility.Run(10);  // Get all actions
+    
+    Logger.Info("[Utility AI] Action Scores:");
+    foreach (var (action, score, reason) in scoredActions)
+    {
+        Logger.Info($"  {action.Type}: {score:F2} ({reason})");
+    }
+    
+    // Use top 2
+    foreach (var (action, score, reason) in scoredActions.Take(2))
+    {
+        action.Reason = reason;
+        Enqueue(action);
+    }
+    
+    Submit();
+}
+```
+
+**Visualize Response Curves**
+
+```csharp
+// Unity Editor: Inspector shows AnimationCurve visually
+[SerializeField] private AnimationCurve debugCurve;
+
+void OnValidate()
+{
+    for (float x = 0f; x <= 1f; x += 0.1f)
+    {
+        Debug.Log($"Curve({x:F1}) = {debugCurve.Evaluate(x):F2}");
+    }
+}
+```
+---
+
+**Next Steps**
+
+Other improvements you can do: 
+
+1. Add More Considerations
+
+```csharp
+case ConsiderationType.HealthPercentage:
+    result += api.MyRobot.Health / api.MyRobot.MaxHealth;
+    break;
+
+case ConsiderationType.VelocityTowardEnemy:
+    {
+        Vector2 toEnemy = (api.EnemyRobot.Position - api.MyRobot.Position).normalized;
+        float dot = Vector2.Dot(api.MyRobot.LinearVelocity.normalized, toEnemy);
+        result += (dot + 1f) / 2f;  // Normalize -1..1 to 0..1
+        break;
+    }
+
+case ConsiderationType.TimeRemaining:
+    result += api.BattleInfo.TimeRemaining / api.BattleInfo.TotalTime;
+    break;
+```
+
+2. Advanced Response Curves
+
+**Exponential Boost:**
+```csharp
+// Only care if VERY close
+new AnimationCurve(
+    new Keyframe(0f, 0f, 0f, 0f),
+    new Keyframe(0.8f, 0.2f, 2f, 2f),
+    new Keyframe(1f, 1f, 3f, 0f)
+)
+```
+
+**Boolean Threshold:**
+```csharp
+// Either 0 or 1, no middle ground
+new AnimationCurve(
+    new Keyframe(0f, 0f),
+    new Keyframe(0.49f, 0f),
+    new Keyframe(0.51f, 1f),
+    new Keyframe(1f, 1f)
+)
+```
+
+3. Multiple Considerations per Action
+
+```csharp
+new UtilityAction {
+    Action = new DashAction(InputType.Script),
+    Considerations = new List<Consideration>
+    {
+        // Must be close AND in front
+        new Consideration {
+            InputType = new() {
+                ConsiderationType.EnemyInFrontAndClose,
+                ConsiderationType.DashIsReady
+            },
+            ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+        },
+        
+        // AND not near edge
+        new Consideration {
+            InputType = new() { ConsiderationType.NotNearArena },
+            ResponseCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
+        }
+    }
+}
+
+// Final Score = Consideration1 × Consideration2
+```
+
+4. Context-Aware Scoring
+
+```csharp
+case ConsiderationType.AggressiveContext:
+    {
+        bool winning = api.MyRobot.Health > api.EnemyRobot.Health;
+        bool timeRunningOut = api.BattleInfo.TimeRemaining < 30f;
+        
+        if (winning && !timeRunningOut)
+            result += 1.0f;  // Play aggressive
+        else if (!winning && timeRunningOut)
+            result += -1.0f; // Play desperate
+        else
+            result += 0.0f;  // Neutral
+        break;
+    }
+```
+
+---
+
+5. Dynamic Action Generation
+
+```csharp
+// Generate turn actions for different angles
+for (int angle = 15; angle <= 90; angle += 15)
+{
+    float duration = angle / api.MyRobot.RotateSpeed;
+    
+    actions.Add(new UtilityAction {
+        Action = new TurnAction(InputType.Script, ActionType.TurnLeft, duration),
+        Considerations = new List<Consideration> {
+            new() {
+                InputType = new() { ConsiderationType.EnemyInSideLeft },
+                ResponseCurve = CreatePeakCurveAt(angle / 180f)
+            }
+        }
+    });
+}
+```
+
+---
+
+Some tips. 
+
+> [!NOTE]
+> * Normalize inputs: Keep all values 0-1. 
+> * Log scores: Debug why actions were chosen.
+> * Balance considerations: Too many → always 0, too few → not nuanced. 
+> * Start with linear curves and only add complexity when needed. 
+
+> [!WARNING]
+> * Only linear curves: Defeats the purpose of utility AI. 
+> * Forgetting cooldowns: Check before queuing. 
+> * Too many actions: Performance + hard to tune. 
 
 ---
 # Outline
-
-## Rule-Based 
-### Utility AI Bot 
-
 ## Evolutionary Algorithms 
 ### Genetic Algorithm Bot
 ### MCTS Bot
