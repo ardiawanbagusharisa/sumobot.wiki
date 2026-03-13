@@ -3598,7 +3598,7 @@ Logic:
 
 ---
 
-## Step 5: Action Selection
+**Step 5: Action Selection**
 
 The Run method flow: 
 1. Evaluate every action's utility score.  
@@ -3647,7 +3647,7 @@ Top 2 Selected:
 
 ---
 
-## Step 6: Implementation
+**Step 6: Implementation**
 
 **Initialization**
 
