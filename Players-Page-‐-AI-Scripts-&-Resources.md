@@ -18,7 +18,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | **Rule-Based** | 1. **[Primitive Bot](#1-primitive-bot)** | ⭐ | If-else logic, simple decision making → new to AI programming. |
 | | 2. **[FSM Bot](#2-fsm-bot)** | ⭐ | Finite state machines, state transitions → easy to debug. |
 | | 3. **[Behavior Tree Bot](#3-behavior-tree-bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
-| | 4. **Fuzzy Logic Bot** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
+| | 4. **[Fuzzy Logic Bot](#4-fuzzy-logic-bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **Utility AI Bot**  | ⭐ | Score-based action selection → maximum flexibility . |
 | **Evolutionary Algorithms** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
 | | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
@@ -2440,8 +2440,6 @@ new Parallel(
 )
 ```
 
-
-
 6. Add Logging
 
 ```csharp
@@ -2505,8 +2503,696 @@ lastly, some tips:
 
 ---
 
+# 4. Fuzzy Logic Bot 
+
+**Fuzzy Logic** allows reasoning with imprecise concepts like "close", "far", "fast", "slow" instead of binary true/false. It models how humans think: "The enemy is somewhat close and slightly to the left."
+
+Advantages include smooth transitions with no sudden behavior changes, more human-like decision making that mimics natural reasoning, the ability to handle uncertainty and imprecise data, flexible rule evaluation where multiple rules can fire simultaneously, and intuitive rule definitions such as “IF distance is close AND angle is front THEN attack.”
+
+However, it also has some limitations: harder to debug and requires careful design and tuning. 
+
+Here are the differences between fuzzy and crisp: 
+| Crisp Logic | Fuzzy Logic |
+|-------------|-------------|
+| Distance < 2.5 → TRUE | Distance = 0.7 "close", 0.3 "medium" |
+| Temperature = 20°C | Temperature = 0.6 "warm", 0.4 "cool" |
+| Binary: ON or OFF | Gradual: 0.0 to 1.0 |
+
+
+Anyway, let's implement a fuzzy logic with this pipeline:
+
+```
+Input Values → Fuzzification → Rule Evaluation → Defuzzification → Actions
+   (crisp)      (fuzzy sets)    (rule strength)    (crisp scores)    (execute)
+```
+
+Example Flow:
+```
+Distance = 3.5 units
+    ↓
+Fuzzification: "far" (0.7), "medium" (0.3), "close" (0.0)
+    ↓
+Rules: "IF far THEN turn" (strength 0.7)
+       "IF medium THEN accelerate" (strength 0.3)
+    ↓
+Defuzzification: Turn (score 2.1), Accelerate (score 0.9)
+    ↓
+Execute: Turn (highest score), Accelerate (second highest)
+```
+
+**Core Concepts**
+
+**1. Fuzzy Sets**
+
+Instead of "close" or "far", we have degrees of membership:
+
+```
+Distance = 3.0 units might be:
+- 0.2 "close"
+- 0.8 "medium"
+- 0.0 "far"
+```
+
+**2. Membership Functions**
+
+Triangular function defines fuzzy set:
+
+```
+Membership Degree
+    1.0 |      /\
+        |     /  \
+    0.5 |    /    \
+        |   /      \
+    0.0 |__/________\__
+        0   2   4   6   (Distance)
+           Center: 4
+           Spread: 2
+```
+
+**Sugeno System**
+
+The bot uses **Sugeno fuzzy inference**:
+1. **Fuzzify** inputs into membership degrees.
+2. **Evaluate** rules using minimum (AND) operator.
+3. **Defuzzify** using weighted average.
+
+> [!NOTE]  
+> There are other fuzzy systems and membership shapes you may take a look into.   
+
+---
+
+**Step 1: Understanding Fuzzy Sets**
+
+**Fuzzy Triangle Value**
+
+```csharp
+public class FuzzyTriangleValue
+{
+    public string Label;      // "close", "medium", "far"
+    public float Center;      // Peak of triangle
+    public float Spread;      // Width of triangle
+
+    public float EvaluateSet(float input)
+    {
+        return Mathf.Clamp01(1f - Mathf.Abs(input - Center) / Spread);
+    }
+}
+```
+
+How it works:
+```csharp
+// Example: "close" with center=1.0, spread=0.6
+FuzzyTriangleValue close = new("close", center: 1f, spread: 0.6f);
+
+close.EvaluateSet(1.0f);  // Returns 1.0 (at peak)
+close.EvaluateSet(0.7f);  // Returns 0.5 (halfway down)
+close.EvaluateSet(0.0f);  // Returns 0.0 (outside range)
+close.EvaluateSet(1.3f);  // Returns 0.5 (other side)
+```
+
+Formula:
+```
+μ(x) = max(0, 1 - |x - center| / spread)
+```
+
+**Fuzzy Triangle Set**
+
+```csharp
+public class FuzzyTriangleSet
+{
+    public string Name;                      // "distance_from_enemy"
+    public List<FuzzyTriangleValue> Sets;   // [far, medium, close]
+
+    public Dictionary<string, float> EvaluateMembership(float input)
+    {
+        var result = new Dictionary<string, float>();
+        foreach (var category in Sets)
+        {
+            result[category.Label] = category.EvaluateSet(input);
+        }
+        return result;
+    }
+}
+```
+
+For example: 
+```csharp
+var distanceSet = new FuzzyTriangleSet("distance_from_enemy", new()
+{
+    new FuzzyTriangleValue("far",    center: 0f,  spread: 0.3f),
+    new FuzzyTriangleValue("medium", center: 0.6f, spread: 0.25f),
+    new FuzzyTriangleValue("close",  center: 1f,  spread: 0.6f)
+});
+
+// Evaluate for distance = 0.4 (normalized)
+var membership = distanceSet.EvaluateMembership(0.4f);
+// Result: { "far": 0.0, "medium": 0.2, "close": 0.0 }
+```
+
+---
+
+**Step 2: Membership Functions**
+
+**Distance From Enemy**
+
+```csharp
+new("distance_from_enemy", new()
+{
+    new FuzzyTriangleValue(label: "far",    center: 0f,  spread: 0.3f),
+    new FuzzyTriangleValue(label: "medium", center: 0.6f, spread: 0.25f),
+    new FuzzyTriangleValue(label: "close",  center: 1f,  spread: 0.6f),
+})
+```
+
+**Visual:**
+```
+Membership
+1.0 |  far       medium      close
+    |\       /\    / \
+0.5 | \     /  \ /    \
+    |  \   /   / \     \
+0.0 |___\_/_/_____X_____\
+   0.0 0.3  0.6    1.0  (normalized)
+```
+
+*The diagram is not exactly correct. That is just to show a simple visualization. 
+
+**Enemy Position**
+
+```csharp
+new("enemy_position", new()
+{
+    new FuzzyTriangleValue(label: "front",       center: 0,     spread: 0.25f),
+    new FuzzyTriangleValue(label: "right",       center: -0.5f, spread: 0.25f),
+    new FuzzyTriangleValue(label: "left",        center: 0.5f,  spread: 0.25f),
+    new FuzzyTriangleValue(label: "back",        center: 1,     spread: 0.25f),
+    new FuzzyTriangleValue(label: "front_left",  center: 0.25f, spread: 0.25f),
+    new FuzzyTriangleValue(label: "front_right", center: -0.25f, spread: 0.25f),
+    new FuzzyTriangleValue(label: "back_left",   center: 0.75f, spread: 0.25f),
+    new FuzzyTriangleValue(label: "back_right",  center: -0.75f, spread: 0.25f),
+})
+```
+
+**Enemy Side**
+
+Show the normalized angle (0-1) indicating how "head-on" the enemy is. 
+
+```csharp
+new("enemy_side", new()
+{
+    new FuzzyTriangleValue(label: "behind", center: 0f,  spread: 0.4f),
+    new FuzzyTriangleValue(label: "side",   center: 0.7f, spread: 0.3f),
+    new FuzzyTriangleValue(label: "front",  center: 1f,  spread: 0.7f),
+})
+```
+
+**Distance From Arena**
+
+Detect when near edge to avoid falling off. 
+
+```csharp
+new("distance_from_arena", new()
+{
+    new FuzzyTriangleValue(label: "near_border",  center: 0f,  spread: 0.3f),
+    new FuzzyTriangleValue(label: "close_border", center: 0.6f, spread: 0.2f),
+    new FuzzyTriangleValue(label: "center",       center: 1f,  spread: 0.8f),
+})
+```
+
+**Facing to Arena**
+
+Check if facing toward or away from center. 
+
+```csharp
+new("facing_to_arena", new()
+{
+    new FuzzyTriangleValue("front",  center: -1f, spread: 1f),
+    new FuzzyTriangleValue("behind", center:  1f, spread: 1f),
+})
+```
+
+---
+
+**Step 3: Fuzzy Rules**
+
+**Rule Structure**
+
+```csharp
+public class SugenoRule
+{
+    public Dictionary<string, string> Conditions = new();  // IF part
+    public ISumoAction Action;                              // THEN part
+    public float CrispOutput;                               // Output score
+}
+```
+
+**1. Rule 1: Avoid Arena Edge**
+
+Reads as: "IF near border AND facing away THEN accelerate (toward center) with score 0.9".
+
+```csharp
+new SugenoRule {
+    Conditions = new()
+    {
+        { "distance_from_arena", "near_border" },
+        { "facing_to_arena", "front" },
+    },
+    Action = new TurnAction(InputType.Script, ActionType.Accelerate, 0.2f),
+    CrispOutput = 0.9f
+}
+```
+
+**2. Rule 2: Turn Toward Enemy (Back Left)**
+
+Reads as: "IF enemy is behind-left THEN turn left for 0.65s with score 0.9".
+
+```csharp
+new SugenoRule {
+    Conditions = new()
+    {
+        { "enemy_position", "back_left" },
+    },
+    Action = new TurnAction(InputType.Script, ActionType.TurnLeft, 0.65f),
+    CrispOutput = 0.9f
+}
+```
+
+**3. Rule 3: Attack When Close**
+
+Reads as: "IF enemy is close AND in front THEN dash with score 5.0". 
+
+```csharp
+new SugenoRule {
+    Conditions = new()
+    {
+        { "distance_from_enemy", "close" },
+        { "enemy_side", "front" },
+    },
+    Action = new DashAction(InputType.Script),
+    CrispOutput = 5f
+}
+```
+
+**4. Rule 4: Use Skill**
+
+Reads as: "IF enemy in front AND medium distance THEN use boost skill with score 1.0". 
+
+```csharp
+new SugenoRule {
+    Conditions = new()
+    {
+        { "enemy_side", "front" },
+        { "distance_from_enemy", "medium" },
+    },
+    Action = new SkillAction(InputType.Script, ActionType.SkillBoost),
+    CrispOutput = 1f
+}
+```
+
+---
+
+**Step 4: Fuzzification**
+
+**1. Input Preparation**
+
+```csharp
+public override void OnBotUpdate()
+{
+    ClearCommands();
+
+    // 1. Calculate crisp inputs
+    float distanceFromEnemy = api.DistanceNormalized();
+    float enemyPosition = api.Angle() / 180;
+    float enemySide = api.Angle(normalized: true);
+    float distanceFromArena = api.Distance(targetPos: api.BattleInfo.ArenaPosition).magnitude 
+                              / api.BattleInfo.ArenaRadius;
+
+    var centerToMe = api.Distance(targetPos: api.MyRobot.Position, 
+                                  oriPos: api.BattleInfo.ArenaPosition).normalized;
+
+    var zRot = api.MyRobot.Rotation % 360f;
+    if (zRot < 0) zRot += 360f;
+    Vector2 facingDir = Quaternion.Euler(0, 0, zRot) * Vector2.up;
+
+    var facingToOutside = Vector2.Dot(facingDir, centerToMe);
+
+    // 2. Package inputs
+    List<float> inputs = new() {
+        distanceFromEnemy,
+        enemyPosition,
+        enemySide,
+        distanceFromArena,
+        facingToOutside
+    };
+
+    // 3. Run fuzzy system
+    var result = Fuzzy.Run(inputs: inputs, topActionsNum: 2);
+    // ... enqueue and submit
+}
+```
+
+**2. Fuzzification Process**
+
+```csharp
+public virtual Dictionary<string, Dictionary<string, float>> Fuzzification(List<float> inputs)
+{
+    var result = new Dictionary<string, Dictionary<string, float>>();
+
+    for (int i = 0; i < inputs.Count; i++)
+    {
+        result[Membership[i].Name] = Membership[i].EvaluateMembership(inputs[i]);
+    }
+    return result;
+}
+```
+
+Example:
+```
+Input: distanceFromEnemy = 0.4 (normalized)
+
+Output: {
+    "distance_from_enemy": {
+        "far": 0.0,
+        "medium": 0.4,
+        "close": 0.0
+    }
+}
+```
+
+---
+
+**Step 5: Defuzzification**
+
+**Rule Evaluation**
+
+```csharp
+public float GetOutputScore(
+    Dictionary<string, Dictionary<string, float>> fuzzyInputs,
+    out float strength)
+{
+    strength = 1f;
+    
+    // Evaluate each condition using AND (minimum)
+    foreach (var (varName, label) in Conditions)
+    {
+        if (!fuzzyInputs.TryGetValue(varName, out var v) || 
+            !v.TryGetValue(label, out float membershipMiu))
+        {
+            strength = 0f;
+            return 0f;
+        }
+        strength *= membershipMiu;  // AND operation
+    }
+    
+    return CrispOutput;
+}
+```
+
+Example:
+```
+Rule: IF distance="close" AND enemy_side="front" THEN dash (output=5.0)
+
+Fuzzy Inputs:
+- distance="close": 0.7
+- enemy_side="front": 0.9
+
+Rule Strength = min(0.7, 0.9) = 0.7
+Weighted Score = 0.7 * 5.0 = 3.5
+```
+
+**Defuzzification (Weighted Average)**
+
+```csharp
+public List<(ISumoAction action, float score)> Defuzzification(
+    Dictionary<string, Dictionary<string, float>> inputResult)
+{
+    Dictionary<ISumoAction, (float sumWeightScore, float sumWeight)> actionMap = new();
+
+    // Aggregate all rules for each action
+    foreach (var rule in Rules)
+    {
+        float z = rule.GetOutputScore(inputResult, out float w);
+
+        if (w > 0f)
+        {
+            if (!actionMap.TryGetValue(rule.Action, out var agg))
+                agg = (0f, 0f);
+
+            agg.sumWeightScore += w * z;  // Numerator
+            agg.sumWeight += w;            // Denominator
+
+            actionMap[rule.Action] = agg;
+        }
+    }
+
+    // Calculate final scores
+    List<(ISumoAction action, float score)> scoredActions = new();
+    foreach (var (action, (wz, w)) in actionMap)
+    {
+        if (w > 0f)
+            scoredActions.Add((action, wz / w));  // Weighted average
+    }
+
+    return scoredActions;
+}
+```
+
+Example:
+```
+Action: TurnLeft
+
+Rule 1: strength=0.7, output=1.0 → weighted=0.7
+Rule 2: strength=0.3, output=0.9 → weighted=0.27
+
+Final Score = (0.7 + 0.27) / (0.7 + 0.3) = 0.97 / 1.0 = 0.97
+```
+
+---
+
+**Step 6: Implementation**
+
+**Initialization**
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+    Fuzzy.Rules.GenerateSugenoRule();        // Generate rule base
+    Fuzzy.Membership.GenerateTriangular();   // Generate membership functions
+}
+```
+
+**Main Update Loop**
+
+```csharp
+public override void OnBotUpdate()
+{
+    ClearCommands();
+
+    // 1. Calculate crisp inputs (shown earlier)
+    List<float> inputs = new() { /* ... */ };
+
+    // 2. Run fuzzy system
+    var result = Fuzzy.Run(inputs: inputs, topActionsNum: 2);
+
+    // 3. Enqueue top actions
+    foreach (var act in result)
+    {
+        // Skip if skill on cooldown
+        if (act is SkillAction)
+        {
+            if (act.Type != DefaultSkillType.ToActionType() || 
+                api.MyRobot.Skill.IsSkillOnCooldown)
+            {
+                continue;
+            }
+        }
+
+        // Skip if dash on cooldown
+        if (act.Type == ActionType.Dash && api.MyRobot.IsDashOnCooldown)
+        {
+            continue;
+        }
+
+        // Skip if turn already active
+        if (act is TurnAction && api.IsActionActive(act))
+        {
+            continue;
+        }
+
+        Enqueue(act);
+    }
+
+    Submit();
+}
+```
+
+Full execution flow:
+
+```
+Frame N:
+    ↓
+[Input Values]
+- distanceFromEnemy = 0.4
+- enemyPosition = 0.2
+- enemySide = 0.8
+- distanceFromArena = 0.9
+- facingToOutside = -0.5
+    ↓
+[Fuzzification]
+- distance_from_enemy: {"far": 0.0, "medium": 0.4, "close": 0.0}
+- enemy_position: {"front": 0.2, "front_left": 0.8, ...}
+- enemy_side: {"behind": 0.0, "side": 0.2, "front": 0.8}
+- distance_from_arena: {"near_border": 0.0, "close_border": 0.0, "center": 0.9}
+- facing_to_arena: {"front": 0.5, "behind": 0.0}
+    ↓
+[Rule Evaluation]
+Rule: "IF enemy_position=front_left THEN TurnLeft"
+  → strength = 0.8
+  → score = 0.8 * 0.9 = 0.72
+
+Rule: "IF distance_from_enemy=medium AND enemy_side=front THEN Accelerate"
+  → strength = min(0.4, 0.8) = 0.4
+  → score = 0.4 * 2.5 = 1.0
+    ↓
+[Defuzzification]
+Actions ranked by score:
+1. Accelerate: 1.0
+2. TurnLeft: 0.72
+3. ...
+    ↓
+[Action Selection]
+Select top 2: Accelerate, TurnLeft
+    ↓
+[Execution]
+Enqueue(AccelerateAction)
+Enqueue(TurnLeft(0.3f))
+Submit()
+```
+
+Finally, log the membership values for further analysis. 
+
+```csharp
+public override void OnBotUpdate()
+{
+    // ... inputs ...
+    
+    var fuzzified = Fuzzy.Fuzzification(inputs);
+    
+    foreach (var (varName, memberships) in fuzzified)
+    {
+        Logger.Info($"[Fuzzy] {varName}:");
+        foreach (var (label, value) in memberships)
+        {
+            if (value > 0.1f)  // Only log significant values
+                Logger.Info($"  {label}: {value:F2}");
+        }
+    }
+}
+```
+
+Also log rule activations. 
+
+```csharp
+foreach (var rule in Rules)
+{
+    float z = rule.GetOutputScore(inputResult, out float w);
+    if (w > 0.1f)
+        Logger.Info($"[Rule] {rule.Action.Type} (strength: {w:F2}, score: {z:F2})");
+}
+```
+
+---
+
+**Next Steps**
+
+Several improvements you can do: 
+
+1. Add More Membership Functions
+
+Try trapezoidal or Gaussian:
+
+```csharp
+public class FuzzyTrapezoidValue
+{
+    public float a, b, c, d;  // Trapezoid points
+    
+    public float EvaluateSet(float input)
+    {
+        if (input <= a || input >= d) return 0f;
+        if (input >= b && input <= c) return 1f;
+        if (input < b) return (input - a) / (b - a);
+        return (d - input) / (d - c);
+    }
+}
+```
+
+2. Tune Membership Functions
+
+Visualize and adjust:
+- **Center**: Where peak membership occurs
+- **Spread**: How wide the fuzzy set is
+- **Overlap**: How much sets overlap (smooth vs crisp)
+
+3. Add More Rules
+
+```csharp
+new SugenoRule {
+    Conditions = new()
+    {
+        { "distance_from_arena", "near_border" },
+        { "enemy_side", "behind" },
+    },
+    Action = new SkillAction(InputType.Script, ActionType.SkillStone),
+    CrispOutput = 3f
+}
+```
+
+4. Adjust Rule Outputs
+
+Higher `CrispOutput` = higher priority:
+- Defensive actions: 0.5 - 1.0
+- Normal actions: 1.0 - 3.0
+- Aggressive actions: 3.0 - 5.0
+- Emergency actions: 5.0+
+
+5. Add Dynamic Rule Weights
+
+```csharp
+public class SugenoRule
+{
+    public float BaseOutput;
+    public Func<float> DynamicWeight;
+    
+    public float CrispOutput => BaseOutput * (DynamicWeight?.Invoke() ?? 1f);
+}
+
+// Usage: boost attack when low on time
+new SugenoRule {
+    Conditions = ...,
+    Action = new DashAction(...),
+    BaseOutput = 3f,
+    DynamicWeight = () => timeRemaining < 30f ? 2f : 1f
+}
+```
+
+Some tips: 
+
+> [!NOTE]
+> Do: 
+> * Overlapping sets: Ensures smooth transitions. 
+> * Clear labels: "close" not "set_1". 
+
+> [!WARNING]
+> Don't: 
+> * Complex conditions**: Keep rules simple (2-3 conditions max). 
+> * Ignoring normalization**: Inputs must be normalized (0-1). 
+
+
+---
+# Outline
+
 ## Rule-Based 
-### Fuzzy Logic Bot
 ### Utility AI Bot 
 
 ## Evolutionary Algorithms 
