@@ -726,6 +726,12 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 Here is the final version of the script looks like. Make sure your C# script file name accordance to the `AIBot_Simple` as the defined class. Before the script can be executed by the system when you play the game, the script must be put in a specific folder, `Assets\Dev\Competition\Scripts\<Your_folder>`.
 
+<details> 
+<summary>
+Click to open. 
+</summary>
+
+
 ```csharp
 using SumoBot;
 using SumoCore;
@@ -799,6 +805,8 @@ namespace SumoBot
     }
 }
 ```
+
+</details>
 
 Here are some example codes you can also try: 
 
@@ -1100,9 +1108,14 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 ---
 
-**Complete Example**
+**Final Script**
 
-Here's the full code:
+Here's the full code. 
+
+<details>
+<summary>
+Click to open. 
+</summary>
 
 ```csharp
 using SumoCore;
@@ -1186,6 +1199,8 @@ namespace SumoBot.RuleBased.Primitive
     }
 }
 ```
+
+</details>
 
 ---
 
@@ -1727,7 +1742,16 @@ public override void OnBotCollision(BounceEvent param)
 
 **Final Script**  
 
-<Todo>
+<details>
+<summary>
+Click to open. 
+</summary>  
+
+`<Todo>`
+
+
+</details>
+
 
 --- 
 
