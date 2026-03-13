@@ -17,7 +17,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | **Foundation** | 0. **[Template Bot](#0-template-bot)**  |  | Framework fundamentals, API reference, action system. |
 | **Rule-Based** | 1. **[Primitive Bot](#1-primitive-bot)** | ⭐ | If-else logic, simple decision making → new to AI programming. |
 | | 2. **[FSM Bot](#2-fsm-bot)** | ⭐ | Finite state machines, state transitions → easy to debug. |
-| | 3. **Behavior Tree Bot** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
+| | 3. **[Behavior Tree Bot](#3-behavior-tree-bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **Fuzzy Logic Bot** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **Utility AI Bot**  | ⭐ | Score-based action selection → maximum flexibility . |
 | **Evolutionary Algorithms** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
@@ -1952,6 +1952,706 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 --- 
 
+# 3. Behavior Tree Bot
+
+A **Behavior Tree** is a hierarchical structure that models decision-making through a tree of nodes. Each node either makes a decision (condition), performs an action, or controls flow (selector/sequence).
+
+Why Use Behavior Trees?
+
+* **Modularity**: Nodes are reusable building blocks. 
+* **Hierarchy**: Complex behaviors composed of simple parts. 
+* **Readability**: Tree structure is visual and intuitive. 
+* **Flexibility**: Easy to add/remove/reorder behaviors. 
+* **Reactive**: Re-evaluates tree every frame. 
+
+However, it also has some limitations: 
+* Can become large quickly
+* Requires good organization
+* Harder to blend behaviors
+* More complex than simple rules
+
+
+The `AIBot_BT` uses a hierarchical tree structure:
+
+```
+         [Selector - Root]
+                |
+    ┌───────────┼───────────┬───────┐
+    ↓           ↓           ↓       ↓
+[Sequence]  [Sequence]  [Action] [Action]
+(Attack)    (Approach)  (Search) (Idle)
+```
+
+**Flow Logic:**
+1. Try to attack (if in range)
+2. If can't attack, try to approach
+3. If can't approach, search for enemy
+4. If all else fails, idle
+
+**Core Concepts**
+
+Every BT node returns one of three states:
+
+| State | Meaning | Symbol |
+|-------|---------|--------|
+| **Success** | Node completed successfully | ✅ |
+| **Failure** | Node could not complete | ❌ |
+| **Running** | Node is still executing | ⏳ |
+
+It has 4 types of node:
+
+| Type | Purpose | Logic |
+|------|---------|-------|
+| **Selector** | Try children until one succeeds | OR logic |
+| **Sequence** | Execute children until one fails | AND logic |
+| **Condition** | Check if something is true | Boolean test |
+| **Action** | Perform a behavior | Execute commands |
+
+---
+
+**Step 1: Understanding BT Nodes**
+
+**Base Node Class**
+
+```csharp
+public abstract class BTNode
+{
+    public enum State { Success, Failure, Running }
+    public abstract State Tick();
+}
+```
+
+What this does:
+- Defines the interface all nodes must implement
+- `Tick()` is called to execute/evaluate the node
+
+**Selector Node (OR Logic)**
+
+```csharp
+public class Selector : BTNode
+{
+    public List<BTNode> children;
+    public Selector(params BTNode[] nodes) => children = new List<BTNode>(nodes);
+
+    public override State Tick()
+    {
+        foreach (var child in children)
+        {
+            var result = child.Tick();
+            if (result != State.Failure)
+                return result;  // Return first Success or Running
+        }
+        return State.Failure;  // All children failed
+    }
+}
+```
+
+Logic Flow:
+```
+Try Child 1 → Failed? Try Child 2 → Failed? Try Child 3...
+              Success/Running? Return immediately!
+```
+
+Use Case: "Try attack OR approach OR search".
+
+---
+
+**Sequence Node (AND Logic)**
+
+```csharp
+public class Sequence : BTNode
+{
+    public List<BTNode> children;
+    public Sequence(params BTNode[] nodes) => children = new List<BTNode>(nodes);
+
+    public override State Tick()
+    {
+        foreach (var child in children)
+        {
+            var result = child.Tick();
+            if (result != State.Success)
+                return result;  // Return first Failure or Running
+        }
+        return State.Success;  // All children succeeded
+    }
+}
+```
+
+Logic Flow:
+```
+Execute Child 1 → Success? Execute Child 2 → Success? Execute Child 3...
+                  Failed/Running? Return immediately!
+```
+
+Use Case: "Check if in range AND attack". 
+
+**Condition Node**
+
+```csharp
+public class ConditionNode : BTNode
+{
+    private Func<bool> condition;
+    
+    public ConditionNode(Func<bool> condition) => this.condition = condition;
+    
+    public override State Tick() => condition() ? State.Success : State.Failure;
+}
+```
+
+What this does:
+- Wraps a boolean function
+- Returns Success if true, Failure if false
+
+Example:
+```csharp
+new ConditionNode(IsEnemyInRange)  // Success if enemy is close
+```
+
+**Action Node**
+
+```csharp
+public class ActionNode : BTNode
+{
+    private Func<State> action;
+    
+    public ActionNode(Func<State> action) => this.action = action;
+    
+    public override State Tick() => action();
+}
+```
+
+What this does:
+- Wraps an action function
+- Returns the result of the action
+
+Example:
+```csharp
+new ActionNode(Attack)  // Execute attack behavior
+```
+
+---
+
+**Step 2: Building the Tree Structure**
+
+**The Root Tree**
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+
+    root = new Selector(
+        // First priority: Attack if possible
+        new Sequence(
+            new ConditionNode(IsEnemyInAttackRange),
+            new ActionNode(Attack)
+        ),
+        
+        // Second priority: Approach if visible
+        new Sequence(
+            new ConditionNode(IsEnemyInApproachRange),
+            new ActionNode(Approach)
+        ),
+        
+        // Third priority: Search for enemy
+        new ActionNode(Search),
+        
+        // Last resort: Idle
+        new ActionNode(Idle)
+    );
+}
+```
+
+Let's break it down. 
+
+**Priority 1: Attack Sequence**
+
+```csharp
+new Sequence(
+    new ConditionNode(IsEnemyInAttackRange),  // Check: Enemy close?
+    new ActionNode(Attack)                     // Do: Attack!
+)
+```
+
+Logic: "IF enemy in attack range THEN attack". 
+
+**Priority 2: Approach Sequence**
+
+```csharp
+new Sequence(
+    new ConditionNode(IsEnemyInApproachRange),  // Check: Enemy visible?
+    new ActionNode(Approach)                     // Do: Move closer!
+)
+```
+
+Logic: "IF enemy in approach range THEN approach". 
+
+**Priority 3 & 4: Fallback Actions**
+
+```csharp
+new ActionNode(Search),  // Always succeeds: search for enemy
+new ActionNode(Idle)     // Always succeeds: do nothing
+```
+
+Logic: "Search if nothing else works, idle as last resort"
+
+---
+
+**Step 3: Condition Nodes**
+
+**Configuration Parameters**
+
+```csharp
+[Header("BT Parameters")]
+public float approachAngle = 20f;
+public float attackAngle = 15f;
+public float dashSkillAngle = 10f;
+public float approachDistance = 5.0f;
+public float attackDistance = 2.5f;
+public float minTurnDuration = 0.1f;
+public float minAccelerationRatio = 0.9f;
+```
+
+1. Condition 1: Is Enemy Visible?
+
+```csharp
+private bool IsEnemyVisible()
+{
+    float angle = Mathf.Abs(api.Angle());
+    float dist = Vector3.Distance(api.MyRobot.Position, api.EnemyRobot.Position);
+    return angle < 90f && dist < 10f;
+}
+```
+
+Returns true if:
+- Enemy is within 90° in front
+- AND enemy is within 10 units distance
+
+---
+
+2. Condition 2: Is Enemy in Approach Range?
+
+```csharp
+private bool IsEnemyInApproachRange()
+{
+    float angle = Mathf.Abs(api.Angle());
+    float dist = Vector3.Distance(api.MyRobot.Position, api.EnemyRobot.Position);
+    return angle < approachAngle && dist < approachDistance;
+}
+```
+
+Returns true if:
+- Enemy angle < 20° (facing roughly toward enemy)
+- AND distance < 5.0 units
+
+**3. Condition 3: Is Enemy in Attack Range?**
+
+```csharp
+private bool IsEnemyInAttackRange()
+{
+    float angle = Mathf.Abs(api.Angle());
+    float dist = Vector3.Distance(api.MyRobot.Position, api.EnemyRobot.Position);
+    return angle < attackAngle && dist < attackDistance;
+}
+```
+
+Returns true if:
+- Enemy angle < 15° (well-aligned)
+- AND distance < 2.5 units (close range)
+
+---
+
+**Step 4: Action Nodes**
+
+1. **Action 1: Search**
+
+**Goal:** Look for the enemy by turning and moving
+
+```csharp
+private BTNode.State Search()
+{
+    float angle = api.Angle();
+    
+    // Calculate turn parameters
+    float turnAmount = Mathf.Clamp(Mathf.Abs(angle), 5f, 30f);
+    float duration = Mathf.Max(turnAmount / api.MyRobot.RotateSpeed, minTurnDuration);
+
+    // Determine turn direction
+    ActionType turn = angle >= 0 ? ActionType.TurnLeft : ActionType.TurnRight;
+    Enqueue(new TurnAction(InputType.Script, turn, duration));
+
+    // Move forward while searching
+    if (api.MyRobot.LinearVelocity.magnitude < api.MyRobot.MoveSpeed * minAccelerationRatio)
+        Enqueue(new AccelerateAction(InputType.Script));
+
+    return BTNode.State.Success;
+}
+```
+
+Logic:
+1. Calculate angle to enemy (even if far)
+2. Clamp turn amount between 5° and 30°
+3. Turn in the correct direction
+4. Accelerate forward
+5. Always return Success (never give up searching)
+
+**2. Action 2: Approach**
+
+**Goal:** Move toward the enemy
+
+```csharp
+private BTNode.State Approach()
+{
+    float angle = api.Angle();
+    float distance = Vector3.Distance(api.EnemyRobot.Position, api.MyRobot.Position);
+
+    // Fine-tune facing direction
+    if (Mathf.Abs(angle) > 3f)
+    {
+        float dur = Mathf.Max(Mathf.Abs(angle) / api.MyRobot.RotateSpeed, minTurnDuration);
+        ActionType turn = angle > 0 ? ActionType.TurnLeft : ActionType.TurnRight;
+        Enqueue(new TurnAction(InputType.Script, turn, dur));
+    }
+
+    // Accelerate toward enemy
+    if (api.MyRobot.LinearVelocity.magnitude < api.MyRobot.MoveSpeed * minAccelerationRatio)
+        Enqueue(new AccelerateAction(InputType.Script));
+
+    return BTNode.State.Success;
+}
+```
+
+Logic:
+- If not well-aligned (> 3°), adjust facing  
+- Accelerate toward enemy  
+- Always return Success  
+
+**3. Action 3: Attack**
+
+**Goal:** Execute offensive abilities
+
+```csharp
+private BTNode.State Attack()
+{
+    float angle = Mathf.Abs(api.Angle());
+
+    // Use Dash if available and aligned
+    if (!api.MyRobot.IsDashOnCooldown && angle < dashSkillAngle)
+        Enqueue(new DashAction(InputType.Script));
+
+    // Use Skill if available and aligned
+    if (!api.MyRobot.Skill.IsSkillOnCooldown && angle < dashSkillAngle)
+        Enqueue(new SkillAction(InputType.Script));
+
+    // Maintain forward momentum
+    if (api.MyRobot.LinearVelocity.magnitude < api.MyRobot.MoveSpeed * minAccelerationRatio)
+        Enqueue(new AccelerateAction(InputType.Script));
+
+    return BTNode.State.Success;
+}
+```
+
+Logic:
+1. If aligned well (< 10°) and dash ready → dash
+2. If aligned well and skill ready → use skill
+3. Always maintain speed
+4. Always return Success
+
+**4. Action 4: Idle**
+
+**Goal:** Do nothing (placeholder)
+
+```csharp
+private BTNode.State Idle()
+{
+    return BTNode.State.Success; // Do nothing for now
+}
+```
+
+Logic:
+- Simply return Success
+- Can be expanded for battle end handling
+
+---
+
+**Step 5: Executing the Tree**
+
+**The Main Update Loop**
+
+```csharp
+public override void OnBotUpdate()
+{
+    ClearCommands();  // Clear previous frame's commands
+    root.Tick();      // Execute the behavior tree
+    Submit();         // Submit queued commands
+}
+```
+
+Flow:
+1. Clear old commands
+2. Start at root node (Selector)
+3. Tree evaluates top-to-bottom
+4. First successful branch executes
+5. Submit all queued actions
+
+**Visual Tree Structure**
+
+Execution Example: Enemy Far Away
+
+```
+                    [Selector]
+                        |
+        ┌───────────────┼───────────────┬──────┐
+        ↓               ↓               ↓      ↓
+    [Sequence]      [Sequence]      [Search] [Idle]
+   Attack Check   Approach Check       ✅
+        |               |
+    ┌───┴───┐       ┌───┴───┐
+    ↓       ↓       ↓       ↓
+[InRange?][Attack] [InRange?][Approach]
+    ❌              ❌
+
+Result: Search executes
+```
+
+Execution Example: Enemy in Attack Range
+
+```
+                    [Selector]
+                        |
+        ┌───────────────┼───────────────┬──────┐
+        ↓               ↓               ↓      ↓
+    [Sequence]      [Sequence]      [Search] [Idle]
+   Attack Check   Approach Check
+        ✅
+        |
+    ┌───┴───┐
+    ↓       ↓
+[InRange?][Attack]
+    ✅       ✅
+
+Result: Attack executes
+```
+
+**Full Tree Evaluation**
+
+```csharp
+// Frame N: Enemy far away
+root.Tick()
+  → Selector tries children in order:
+    1. Attack Sequence
+       → IsEnemyInAttackRange? → False → Sequence fails
+    2. Approach Sequence
+       → IsEnemyInApproachRange? → False → Sequence fails
+    3. Search Action
+       → Search() → Turns toward enemy, accelerates → Success
+  → Selector returns Success (found a working child)
+
+// Frame N+1: Enemy in approach range
+root.Tick()
+  → Selector tries children in order:
+    1. Attack Sequence
+       → IsEnemyInAttackRange? → False → Sequence fails
+    2. Approach Sequence
+       → IsEnemyInApproachRange? → True → Sequence continues
+       → Approach() → Turns and accelerates → Success
+  → Selector returns Success
+
+// Frame N+2: Enemy in attack range
+root.Tick()
+  → Selector tries children in order:
+    1. Attack Sequence
+       → IsEnemyInAttackRange? → True → Sequence continues
+       → Attack() → Dash, skill, accelerate → Success
+  → Selector returns Success
+```
+
+---
+
+**Next Steps**
+
+Some example of further improvements for this behavior tree bot are shown below. 
+
+1. Add More Conditions
+
+```csharp
+private bool IsNearArenaEdge()
+{
+    float dist = Vector2.Distance(api.MyRobot.Position, api.BattleInfo.ArenaPosition);
+    return dist > api.BattleInfo.ArenaRadius * 0.9f;
+}
+
+private bool IsLowHealth()
+{
+    return api.MyRobot.Health < 30f;
+}
+```
+
+2. Defensive Behaviors
+
+```csharp
+root = new Selector(
+    // NEW: Flee if low health
+    new Sequence(
+        new ConditionNode(IsLowHealth),
+        new ActionNode(Flee)
+    ),
+    
+    // Existing behaviors...
+    new Sequence(
+        new ConditionNode(IsEnemyInAttackRange),
+        new ActionNode(Attack)
+    ),
+    // ... rest of tree
+);
+```
+
+3. Decorators
+
+Decorators modify child behavior:
+
+```csharp
+public class Inverter : BTNode
+{
+    private BTNode child;
+    public Inverter(BTNode child) => this.child = child;
+    
+    public override State Tick()
+    {
+        var result = child.Tick();
+        if (result == State.Success) return State.Failure;
+        if (result == State.Failure) return State.Success;
+        return result;
+    }
+}
+
+// Usage: Check if NOT in range
+new Inverter(new ConditionNode(IsEnemyInAttackRange))
+```
+
+4. Add Repeaters
+
+```csharp
+public class Repeat : BTNode
+{
+    private BTNode child;
+    private int times;
+    
+    public Repeat(BTNode child, int times)
+    {
+        this.child = child;
+        this.times = times;
+    }
+    
+    public override State Tick()
+    {
+        for (int i = 0; i < times; i++)
+        {
+            var result = child.Tick();
+            if (result == State.Failure) return State.Failure;
+        }
+        return State.Success;
+    }
+}
+```
+
+5. Parallel Nodes
+
+Execute multiple children simultaneously:
+
+```csharp
+public class Parallel : BTNode
+{
+    public List<BTNode> children;
+    public Parallel(params BTNode[] nodes) => children = new List<BTNode>(nodes);
+    
+    public override State Tick()
+    {
+        bool anyFailed = false;
+        bool allSucceeded = true;
+        
+        foreach (var child in children)
+        {
+            var result = child.Tick();
+            if (result == State.Failure) anyFailed = true;
+            if (result != State.Success) allSucceeded = false;
+        }
+        
+        if (anyFailed) return State.Failure;
+        if (allSucceeded) return State.Success;
+        return State.Running;
+    }
+}
+
+// Usage: Attack while dodging
+new Parallel(
+    new ActionNode(Attack),
+    new ActionNode(Dodge)
+)
+```
+
+
+
+6. Add Logging
+
+```csharp
+public class LogAction : BTNode
+{
+    private BTNode child;
+    private string label;
+    
+    public LogAction(BTNode child, string label)
+    {
+        this.child = child;
+        this.label = label;
+    }
+    
+    public override State Tick()
+    {
+        Logger.Info($"[BT] Executing: {label}");
+        var result = child.Tick();
+        Logger.Info($"[BT] {label} returned {result}");
+        return result;
+    }
+}
+
+// Usage:
+new LogAction(new ActionNode(Attack), "Attack Behavior")
+```
+
+7. Visualize Execution
+
+```csharp
+private void LogTreeExecution(BTNode node, int depth = 0)
+{
+    string indent = new string(' ', depth * 2);
+    Logger.Info($"{indent}→ {node.GetType().Name}");
+}
+```
+
+Other things you can also implement: 
+* Add a "Dodge" behavior when enemy dashes.
+* Implement an "Inverter" decorator node.
+* Create a "Parallel" node that executes multiple behaviors.
+* Add a "Flee" behavior when near arena edge.
+
+lastly, some tips: 
+
+> [!NOTE]   
+> Do:   
+> * Keep actions simple: Each action should do one thing well.  
+> * Use clear condition names: `IsEnemyInRange()` not `Check1()`.  
+> * Build trees bottom-up: Test small branches before combining.  
+> * Reuse conditions: Don't duplicate condition logic.  
+> * Start shallow: Begin with simple tree, add depth later.  
+
+> [!WARNING]  
+> Don't:  
+> * Too deep trees: Hard to understand and debug.   
+> * Complex conditions: Keep boolean checks simple.   
+> * Stateful actions: Actions should be self-contained.  
+> * Side effects: Don't modify bot state in conditions.   
+> * No fallback: Always have a default action.   
 
 ---
 ---
