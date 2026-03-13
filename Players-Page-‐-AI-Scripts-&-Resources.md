@@ -16,7 +16,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | --- | --- | --- | --- |
 | **Foundation** | 0. **[Template Bot](#0-template-bot)**  |  | Framework fundamentals, API reference, action system. |
 | **Rule-Based** | 1. **[Primitive Bot](#1-primitive-bot)** | ⭐ | If-else logic, simple decision making → new to AI programming. |
-| | 2. **FSM Bot** | ⭐ | Finite state machines, state transitions → easy to debug. |
+| | 2. **[FSM Bot](#2-fsm-bot)** | ⭐ | Finite state machines, state transitions → easy to debug. |
 | | 3. **Behavior Tree Bot** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **Fuzzy Logic Bot** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **Utility AI Bot**  | ⭐ | Score-based action selection → maximum flexibility . |
@@ -879,7 +879,7 @@ What's the next step? try these things:
 1. Copy `AIBot_Template.cs` and rename it, as well as the name of the class. 
 2. Modify the `OnBotUpdate()` logic as you wish. 
 3. Test against other bots and observe the performance. 
-4. Read the Primitive Bot tutorial and more.
+4. Read the [Primitive Bot](#1-primitive-bot) tutorial and more.
 5. And of course join our Sumobot AI competition 🤖🏆.
 
 ---
@@ -1191,7 +1191,7 @@ namespace SumoBot.RuleBased.Primitive
 
 **Next Steps**
 
-You may ttry implementing these improvements:  
+You may try implementing these improvements:  
 - Make the bot avoid arena edges.
 - Add a defensive mode when health is low.
 - Implement prediction - attack where the enemy will be, not where they are.
@@ -1206,8 +1206,578 @@ Good luck! 🤖🏆
 
 --- 
 
+# 2. FSM Bot 
+
+> [!NOTE] 
+> Make sure you've read the [Template Bot](#0-template-bot) and/or [Primitive Bot](#1-primitive-bot) first to understand the Bot framework, SumoAPI, and system basics.
+
+What is a Finite State Machine? 
+
+A **Finite State Machine (FSM)** is an AI design pattern where your bot can be in one of several distinct **states** at any given time. The bot behaves differently depending on its current state and can **transition** between states based on specific conditions.
+
+It's seems simple. Why use it? 
+
+* **Organization**: Each behavior is isolated in its own state handler. 
+* **Debugging**: Easy to track what the bot is doing at any moment. 
+* **Maintainability**: Adding new behaviors means adding new states. 
+* **Clarity**: State transitions make the bot's logic transparent. 
+
+**FSM Advantages:**
+- Clear, debuggable state transitions.
+- Easy to understand and maintain.
+- Good for behaviors with distinct phases.
+- Predictable behavior.
+
+**FSM Limitations:**
+- Can become complex with many states.
+- Rigid transitions (no blending).
+- State explosion problem with many variables.
+
+In this script, we are going to make our bot behaves as shown in the following state diagram. 
+
+```
+        [Start]
+           ↓
+        [Idle] ←───────────────────┐
+           ↓                       │
+      [Searching] ←────────────────┤
+           ↓                       │
+           ├→ (Enemy spotted)      │
+           ↓                       │
+      [Approaching] ←──────────────┤
+           ↓                       │
+           ├→ (Enemy in range)     │
+           ↓                       │
+      [Attacking]                  │
+           ↓                       │
+    (Collision detected)           │
+           ↓                       │
+       [Dodging]                   │
+           ↓                       │
+      [Recovering] ────────────────┘
+```
+
+The `AIBot_FSM` uses six distinct states:
+
+| State | Purpose | When Active |
+|-------|---------|-------------|
+| **Searching** | Looking for the enemy | Don't know where enemy is. |
+| **Approaching** | Moving toward the enemy | Enemy spotted but not in range. |
+| **Attacking** | Aggressive offensive actions | Enemy is close and aligned. |
+| **Dodging** | Evasive maneuvers after collision | Just collided with something. |
+| **Recovering** | Stabilizing after dodge | Finishing dodge maneuver. |
+| **Idle** | Waiting/inactive | Battle not started or ended. |
+
+---
+
+**Step 1: Setup the bot**
+
+Setup the script similar to the template or primitive bot, rename the class, and assign the name of the bot to be "Bot_FSM".  
+
+```csharp
+namespace SumoBot.RuleBased.Primitive
+{
+    public class AIBot_Primitive : Bot
+    {
+        // Define the properties here 
+        public string Name = "Bot_FSM";
+        ...
+
+        // Define the methods here
+
+    }
+}
+```
+
+Define the states using `enum` type. 
+
+```csharp
+public enum BotState
+{
+    Searching,
+    Approaching,
+    Attacking,
+    Dodging,
+    Recovering,
+    Idle
+}
+```
+
+and create a variable to track the current state, `currentState`: tracks which state the bot is currently in, and `stateTimer`: Tracks how long the bot has been in the current state (useful for timed transitions). 
+ 
+```csharp
+private BotState currentState = BotState.Searching;
+private float stateTimer = 0f;
+```
+
+Next, we create some variables to define the state transition thresholds. The purposes of these values is to define when the bot should transition between states. 
+
+```csharp
+[Header("State Transition Thresholds")]
+public float approachAngle = 20f;        // Max angle to start approaching
+public float attackAngle = 15f;          // Max angle to start attacking
+public float searchAngle = 45f;          // Max angle before losing track
+public float approachDistance = 5.0f;    // Distance to start approaching
+public float attackDistance = 2.5f;      // Distance to start attacking
+public float searchRatio = 0.7f;         // Arena ratio for search behavior
+```
+
+We then also create variable to define the behavior threshold, to fine-tune bot behavior within each state.
+
+```csharp
+[Header("Action & Behavior Modifiers")]
+public float focusAngle = 3f;            // Angle tolerance before adjusting
+public float dashSkillAngle = 10f;       // Max angle to use dash/skill
+public float searchTurnAngle = 15f;      // Turn amount while searching
+public float minTurnDuration = 0.1f;     // Minimum turn duration
+public float dodgeDuration = 0.2f;       // How long to dodge
+public float recoveryDuration = 0.1f;    // How long to recover
+public float minAccelerationRatio = 0.9f; // Speed threshold
+public float stableLinearVelocity = 1.0f; // Velocity for "stable" check
+public float stableAngularVelocity = 10.0f; // Angular velocity for "stable"
+public float edgeAvoidDistance = 1f;     // Distance from edge to avoid
+```
+
+---
+
+**Step 2: Initialization**
+
+Other than to store the API reference and reset the state timer, we also set initial state to `Searching`. 
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+    currentState = BotState.Searching;
+    stateTimer = 0f;
+}
+```
+
+---
+
+**Step 3: Main Loop & State Transition** 
+
+**Main Loop**
+
+Go to `OnBotUpdate()` method and write the code below. The following code will do: 
+1. Clear previous commands
+2. Get robot states
+3. Increment state timer
+4. Call the appropriate handler based on current state
+5. Submit actions
+6. Log current state for debugging
+
+Here's the full decision flow:
+
+```
+OnBotUpdate()
+     ↓
+Clear Commands
+     ↓
+Increment Timer
+     ↓
+Check Current State
+     ↓
+Execute State Handler
+     ↓
+   [In Handler]
+     ↓
+Check Transitions → Maybe change state
+     ↓
+Execute Behaviors → Queue actions
+     ↓
+Submit Actions
+     ↓
+Log State
+```
+
+```csharp
+public override void OnBotUpdate()
+{
+    ClearCommands();
+    SumoBotAPI myRobot = api.MyRobot;
+    SumoBotAPI enemyRobot = api.EnemyRobot;
+    stateTimer += Time.deltaTime; 
+
+    switch (currentState)
+    {
+        case BotState.Searching:
+            HandleSearching(myRobot, enemyRobot);
+            break;
+        case BotState.Approaching:
+            HandleApproaching(myRobot, enemyRobot);
+            break;
+        case BotState.Attacking:
+            HandleAttacking(myRobot, enemyRobot);
+            break;
+        case BotState.Dodging:
+            HandleDodging(myRobot, enemyRobot);
+            break;
+        case BotState.Recovering:
+            HandleRecovering(myRobot, enemyRobot);
+            break;
+        case BotState.Idle:
+            HandleIdle(myRobot, enemyRobot);
+            break;
+    }
+    
+    Submit(); 
+    Logger.Info($"Current State: {currentState}");
+}
+```
+
+Create a `TransitionToState()` function, which has the following functionalities: 
+- Prevents redundant transitions
+- Logs transitions for debugging
+- Resets the state timer
+- Clears any queued commands
+
+```csharp
+private void TransitionToState(BotState newState)
+{
+    if (currentState == newState) return;
+    
+    Logger.Info($"Transitioning from {currentState} to {newState}");
+    currentState = newState;
+    stateTimer = 0f;
+    ClearCommands();
+}
+```
+
+**State Handling** 
+
+**1. State 1: Searching**  
+
+**Goal:** Find the enemy and track them.  
+**Key Logic:**  
+1. Check if enemy is visible and in range → transition to Approaching.
+2. Move forward (especially if near arena edge).
+3. Turn toward enemy in small increments.
+
+```csharp
+private void HandleSearching(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    float angleToEnemy = api.Angle();
+    float distanceToEnemy = Vector3.Distance(enemyRobot.Position, myRobot.Position);
+
+    // TRANSITION: Enemy found and in range → Approach
+    if (Mathf.Abs(angleToEnemy) < approachAngle && distanceToEnemy < approachDistance)
+    {
+        TransitionToState(BotState.Approaching);
+        return;
+    }
+
+    // BEHAVIOR: Move toward center if near edge
+    if (myRobot.LinearVelocity.magnitude < myRobot.MoveSpeed * minAccelerationRatio)
+    {
+        if (Vector3.Distance(myRobot.Position, api.BattleInfo.ArenaPosition) > 
+            api.BattleInfo.ArenaRadius * searchRatio || 
+            distanceToEnemy > approachDistance)
+        {
+            Enqueue(new AccelerateAction(InputType.Script));
+        }
+    }
+
+    // BEHAVIOR: Turn toward enemy
+    if (Mathf.Abs(angleToEnemy) > focusAngle)
+    {
+        float turnAmount = Mathf.Min(Mathf.Abs(angleToEnemy), searchTurnAngle);
+        turnAmount = Mathf.Max(turnAmount, minTurnDuration * myRobot.RotateSpeed);
+
+        if (angleToEnemy > 0)
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, turnAmount));
+        else
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, turnAmount));
+    }
+}
+```
+
+**State 2: Approaching**
+
+**Goal:** Close the distance to the enemy.   
+**Key Logic:**
+1. Check multiple transition conditions (close enough, lost track, too far).
+2. Adjust facing direction with higher precision.
+3. Accelerate toward enemy.
+
+
+```csharp
+private void HandleApproaching(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    float angleToEnemy = api.Angle();
+    float distanceToEnemy = Vector3.Distance(enemyRobot.Position, myRobot.Position);
+
+    // TRANSITION: Close enough → Attack
+    if (distanceToEnemy < attackDistance && Mathf.Abs(angleToEnemy) < attackAngle)
+    {
+        TransitionToState(BotState.Attacking);
+        return;
+    }
+    // TRANSITION: Lost track → Search
+    else if (Mathf.Abs(angleToEnemy) > searchAngle)
+    {
+        TransitionToState(BotState.Searching);
+        return;
+    }
+    // TRANSITION: Enemy too far → Search
+    else if (distanceToEnemy > api.BattleInfo.ArenaRadius + 1f)
+    {
+        TransitionToState(BotState.Searching);
+        return;
+    }
+
+    // BEHAVIOR: Fine-tune facing direction
+    if (Mathf.Abs(angleToEnemy) > focusAngle)
+    {
+        float angleInDur = Mathf.Abs(angleToEnemy) / myRobot.RotateSpeed;
+        angleInDur = Mathf.Max(angleInDur, minTurnDuration);
+
+        if (angleToEnemy > 0)
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, angleInDur));
+        else
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, angleInDur));
+    }
+
+    // BEHAVIOR: Accelerate toward enemy
+    if (myRobot.LinearVelocity.magnitude < myRobot.MoveSpeed * minAccelerationRatio)
+        Enqueue(new AccelerateAction(InputType.Script));
+}
+```
+
+**State 3: Attacking**
+
+**Goal:** Execute offensive abilities.  
+**Key Logic:**
+1. Check if enemy escaped → transition to Approaching.
+2. Fine-tune aim with precise turns.
+3. Use Dash when aligned and available.
+4. Use Skill when aligned and available.
+5. Maintain forward momentum. 
+
+```csharp
+private void HandleAttacking(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    float angleToEnemy = api.Angle();
+    float distanceToEnemy = Vector3.Distance(enemyRobot.Position, myRobot.Position);
+
+    // TRANSITION: Enemy moved away → Approach
+    if (distanceToEnemy > approachDistance || Mathf.Abs(angleToEnemy) > approachAngle)
+    {
+        TransitionToState(BotState.Approaching);
+        return;
+    }
+
+    // BEHAVIOR: Fine-tune aim
+    if (Mathf.Abs(angleToEnemy) > focusAngle)
+    {
+        float angleInDur = Mathf.Abs(angleToEnemy) / myRobot.RotateSpeed;
+        angleInDur = Mathf.Max(angleInDur, minTurnDuration);
+
+        if (angleToEnemy > 0)
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, angleInDur));
+        else
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, angleInDur));
+    }
+
+    // BEHAVIOR: Use Dash
+    if (!myRobot.IsDashOnCooldown && Mathf.Abs(angleToEnemy) < dashSkillAngle)
+    {
+        Enqueue(new DashAction(InputType.Script));
+    }
+
+    // BEHAVIOR: Use Skill
+    if (!myRobot.Skill.IsSkillOnCooldown && Mathf.Abs(angleToEnemy) < dashSkillAngle)
+    {
+        Enqueue(new SkillAction(InputType.Script));
+    }
+
+    // BEHAVIOR: Maintain speed
+    if (myRobot.LinearVelocity.magnitude < myRobot.MoveSpeed * minAccelerationRatio)
+    {
+        Enqueue(new AccelerateAction(InputType.Script));
+    }
+}
+```
+
+**State 4: Dodging**
+
+**Goal:** Evade after collision.  
+**Key Logic:**
+1. Calculate perpendicular direction to enemy (dodge sideways).
+2. If near edge, dodge toward center instead.
+3. Add randomness to make movement unpredictable.
+4. Maintain speed during dodge.
+5. After timeout → transition to Recovering.
+
+```csharp
+private void HandleDodging(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    Vector2 directionToEnemy = (enemyRobot.Position - myRobot.Position).normalized;
+    Vector2 dodgeDirection = new Vector2(-directionToEnemy.y, directionToEnemy.x); 
+    Vector2 arenaCenter = api.BattleInfo.ArenaPosition;
+
+    // BEHAVIOR: Avoid arena edge
+    if (Vector2.Distance(myRobot.Position, arenaCenter) > 
+        api.BattleInfo.ArenaRadius - edgeAvoidDistance)
+    {
+        dodgeDirection = (arenaCenter - myRobot.Position).normalized;
+    }
+    else
+    {
+        // Add randomness to dodge direction
+        float randomAngle = Random.Range(-Mathf.PI / 4, Mathf.PI / 4);
+        dodgeDirection = Quaternion.Euler(0, 0, randomAngle) * dodgeDirection;
+    }
+
+    float dodgeTurnDuration = Random.Range(dodgeDuration / 2f, dodgeDuration * 2f);
+    Enqueue(new TurnAction(InputType.Script, 
+        dodgeDirection.x > 0 ? ActionType.TurnLeft : ActionType.TurnRight, 
+        dodgeTurnDuration));
+
+    // BEHAVIOR: Maintain speed while dodging
+    if (myRobot.LinearVelocity.magnitude < myRobot.MoveSpeed * minAccelerationRatio)
+        Enqueue(new AccelerateAction(InputType.Script));
+
+    // TRANSITION: Dodge complete → Recover
+    if (stateTimer >= dodgeDuration)
+        TransitionToState(BotState.Recovering);
+}
+```
+
+> [!NOTE]
+> Math explanation: 
+> Perpendicular vector: `(-y, x)` gives 90° rotation.  
+> Random angle: adds unpredictability.
+
+**State 5: Recovering**
+
+**Goal:** Stabilize and reorient.  
+**Key Logic:**
+1. Check if stable (low velocity) OR timeout → transition to Searching. 
+2. Turn toward arena center. 
+3. Move toward center if safe. 
+
+```csharp
+private void HandleRecovering(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    // TRANSITION: Recovery complete → Search
+    if (stateTimer >= recoveryDuration || 
+        (myRobot.LinearVelocity.magnitude < stableLinearVelocity && 
+         Mathf.Abs(myRobot.AngularVelocity) < stableAngularVelocity))
+    {
+        TransitionToState(BotState.Searching);
+    }
+
+    // BEHAVIOR: Orient toward center
+    if (myRobot.LinearVelocity.magnitude < myRobot.MoveSpeed * minAccelerationRatio)
+    {
+        Vector2 directionToCenter = (api.BattleInfo.ArenaPosition - myRobot.Position).normalized;
+        Vector2 forward = Quaternion.Euler(0, 0, myRobot.Rotation) * Vector2.up;
+        float angleToCenter = Vector2.SignedAngle(forward, directionToCenter);
+        
+        if (angleToCenter < 0)
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 
+                Mathf.Max(minTurnDuration, Mathf.Abs(angleToCenter) / myRobot.RotateSpeed)));
+        else if (angleToCenter > 0)
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, 
+                Mathf.Max(minTurnDuration, Mathf.Abs(angleToCenter) / myRobot.RotateSpeed)));
+        
+        // BEHAVIOR: Move toward center if not too close to edge
+        float distance = Vector2.Distance(myRobot.Position, api.BattleInfo.ArenaPosition);
+        if (distance < api.BattleInfo.ArenaRadius - edgeAvoidDistance)
+            Enqueue(new AccelerateAction(InputType.Script));
+    }
+}
+```
+**State 6: Idle**
+
+**Goal:** Wait for battle to start.  
+**Key Logic:** Simply wait and check if battle has started. 
+
+```csharp
+private void HandleIdle(SumoBotAPI myRobot, SumoBotAPI enemyRobot)
+{
+    // TRANSITION: Battle started → Search
+    if (api.BattleInfo.CurrentState == BattleState.Battle_Ongoing)
+        TransitionToState(BotState.Searching);
+}
+```
+
+--- 
+
+**Step 4: Collision Handling**
+
+**Logic:** If collision with enemy (not your own bot), and check again if currently attacking → stay attacking (aggressive). Otherwise → start dodging (defensive). 
+
+```csharp
+public override void OnBotCollision(BounceEvent param)
+{
+    if (param.Actor != mySide)
+    {
+        ClearCommands();
+        BotState newState = currentState == BotState.Attacking 
+            ? BotState.Attacking 
+            : BotState.Dodging;
+        TransitionToState(newState);
+    }
+}
+```
+
+---
+
+**Final Script**  
+
+<Todo>
+
+--- 
+
+**Next Steps**
+
+You can do additional behavior such as "Fleeing", "Ambushing", and so on. You can also create additional sub-states for more specific situation such as "Aggressive Attacking" vs "Defensive Attacking", "Quick Dodge" vs "Chill Dodge". For more advance behavior, you can save the history of enemy bot's state too for further improvement. 
+
+You may add this helper function to visualize state flow:
+
+```csharp
+private void LogStateTransition(BotState from, BotState to)
+{
+    Logger.Info($"[{Time.time:F2}s] {from} → {to}");
+}
+```
+
+and track the state duration. 
+
+```csharp
+private Dictionary<BotState, float> totalTimeInState = new();
+
+public override void OnBotUpdate()
+{
+    if (!totalTimeInState.ContainsKey(currentState))
+        totalTimeInState[currentState] = 0f;
+    
+    totalTimeInState[currentState] += Time.deltaTime;
+    // ... rest of update logic
+}
+```
+
+Some tips: 
+> [!NOTE]
+> Do:  
+> Each state should have a clear purpose.   
+> Validate conditions before transitioning.   
+> Clear state-specific data when entering.  
+> Log your state transition to make debugging and tuning much easier.  
+> Consider to also add timer for the states to prevent getting stuck in states.  
+
+> [!WARNING]
+> Dont:  
+> Make the system complex and hard to maintain. Keep it as simple as possible.  
+> Duplicated logic: code should not be repeated across states.  
+> Circular dependencies: States should not depend on each other.  
+> No exit conditions that the bot can get stuck in a state.  
+> Design the state combinations that are unreachable.  
+
+
 ## Rule-Based 
-### FSM Bot
 ### Behavior Tree Bot 
 ### Fuzzy Logic Bot
 ### Utility AI Bot 
@@ -1357,7 +1927,10 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 ```
 
 --- 
---- 
+
+
+---
+---
 
 # Other references  
 ## AI Overview  
