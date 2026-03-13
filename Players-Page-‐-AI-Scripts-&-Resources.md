@@ -1802,7 +1802,6 @@ Some tips:
 
 
 ## Rule-Based 
-### Behavior Tree Bot 
 ### Fuzzy Logic Bot
 ### Utility AI Bot 
 
