@@ -20,13 +20,13 @@ Regardless of how advance your programming skills, start with reading the Templa
 | | 3. **[Behavior Tree Bot](#3-behavior-tree-bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **[Fuzzy Logic Bot](#4-fuzzy-logic-bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **[Utility AI Bot](#5-utility-ai-bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
-| **Evolutionary Algorithms** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
-| | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
-| **Machine Learning** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
+| **Evolution-based** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
+| **Tree-based** | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **ML - Traditional** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
 | | 9. **Classification Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
-| | 10. **DQN Bot** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
+| **ML - Reinforcement Learning** | 10. **DQN Bot** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
 | | 11. **PPO Bot** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
-| | 12. **LLM Bot** | ⭐⭐⭐ | Large language model (API). |
+| **Language Model** | 12. **LLM Bot** | ⭐⭐⭐ | Large language model (API). |
 | | 13. **SLM Bot** | ⭐⭐⭐ | Small language model (on-device). |
 
 ---
