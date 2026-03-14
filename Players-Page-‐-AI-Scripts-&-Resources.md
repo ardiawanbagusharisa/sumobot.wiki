@@ -22,7 +22,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | | 5. **[Utility AI Bot](#5-utility-ai-bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
 | **Evolution-based** | 6. **[GA Bot](#6-genetic-algorithm-bot)** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
 | **Tree-based** | 7. **[MCTS Bot](#7-monte-carlo-tree-search-bot)** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
-| **ML - Traditional** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
+| **ML - Traditional** | 8. **[Neural Network Bot](#8-neural-network-bot)** | ⭐⭐ | Feedforward NN from scratch. |
 | | 9. **Classification Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
 | **ML - Reinforcement Learning** | 10. **DQN Bot** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
 | | 11. **PPO Bot** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
@@ -5645,6 +5645,1335 @@ Some tips.
 > * No diversity: Gets stuck in local optima.  
 
 ---
+
+# 8. Neural Network Bot
+
+This tutorial explains how `AIBot_NN.cs` works, block by block, for readers who are new to machine learning.
+
+This script creates a Unity sumobot that:  
+
+1. Reads the game state.  
+2. Sends those values into a small neural network.  
+3. Uses the neural network outputs to decide what actions to perform.
+4. Trains the neural network during play using hand-crafted target values.
+5. Optionally saves the trained model and logs training data.
+
+In simple terms: The bot looks at the arena, guesses what to do, performs actions, and then slightly adjusts its neural network so it can make better guesses next time.
+
+**Big Picture**
+
+```text
++------------------+
+|  Game State      |
+|  - position      |
+|  - angle         |
+|  - distance      |
+|  - cooldowns     |
++---------+--------+
+          |
+          v
++------------------+
+|  Neural Network  |
+|  Input -> Hidden |
+|  -> Output       |
++---------+--------+
+          |
+          v
++------------------+
+|  Bot Actions     |
+|  - turn          |
+|  - accelerate    |
+|  - dash          |
+|  - skill         |
++---------+--------+
+          |
+          v
++------------------+
+|  Training Step   |
+|  Compare output  |
+|  with targets    |
+|  then update     |
+|  weights         |
++------------------+
+```
+
+---
+
+**Machine Learning Idea Behind This Script**
+
+Before reading the code, it helps to understand the core ML idea.
+
+**1. Inputs**
+
+The neural network needs numbers as input. In this script, those numbers describe the current state of the bot and its opponent.
+
+Examples:  
+- where the bot is
+- what angle the bot should correct
+- how far the enemy is
+- whether dash or skill is on cooldown
+
+**2. Outputs**
+
+The neural network produces five output values. These represent action preferences.
+
+- accelerate
+- turn left
+- turn right
+- dash
+- use skill
+
+**3. Training**
+
+The script also creates a target output array. This target is a rule-based answer to the question:
+
+> “Given the current situation, what should the bot probably do?”
+
+The network compares:
+
+- what it predicted
+- what the target says it should do
+
+Then it updates internal weights using backpropagation.
+
+This means the bot is not learning from reward signals like reinforcement learning. Instead, it is learning from target labels generated directly by the script.
+
+That is closer to supervised learning.
+
+---
+
+**File Structure**
+
+The file contains two classes:
+
+1. `AIBot_NN`
+2. `NeuralNetwork`
+
+```text
+AIBot_NN.cs
+|
++-- AIBot_NN
+|   |
+|   +-- Bot setup
+|   +-- Game loop update
+|   +-- Decision making
+|   +-- Training
+|   +-- Logging and saving
+|
++-- NeuralNetwork
+    |
+    +-- Initialize weights
+    +-- Forward pass
+    +-- Backpropagation training
+    +-- Save and load model
+```
+
+**Part 1: Using Statements**
+
+```csharp
+using UnityEngine;
+using SumoBot;
+using SumoCore;
+using SumoManager;
+using SumoInput;
+using System.IO;
+using System;
+```
+
+These `using` statements import namespaces so the script can access Unity features, the sumobot framework, file handling, and standard C# utilities.
+
+- `UnityEngine` gives access to Unity types like `Mathf`, `SerializeField`, and `Application`.
+- `System.IO` allows reading and writing files.
+- `System` provides utilities such as `Math`, `MathF`, and `Serializable`.
+- The `Sumo...` namespaces provide the bot API and action system.
+
+> [!NOTE]  
+> Think of `using` statements as telling the script which toolboxes it can open.  
+
+**Part 2: Class Declaration and Bot Identity**
+
+```csharp
+public class AIBot_NN : Bot
+{
+    #region Bot Template Properties
+    public override string ID => "Bot_NN";
+    public override SkillType DefaultSkillType => SkillType.Boost;
+    private SumoAPI api;
+    #endregion
+```
+
+This creates a bot class named `AIBot_NN` that inherits from `Bot`.
+
+- `public class AIBot_NN : Bot`
+  This bot uses the base behavior and lifecycle provided by the game framework.
+
+- `public override string ID => "Bot_NN";`
+  Gives the bot a unique identifier.
+
+- `public override SkillType DefaultSkillType => SkillType.Boost;`
+  Sets the bot's default skill to `Boost`.
+
+- `private SumoAPI api;`
+  Stores a reference to the game API so the bot can query the game state and act.
+
+Visualization: 
+
+```text
+AIBot_NN
+   |
+   +-- inherits from Bot
+   |
+   +-- has ID: Bot_NN
+   +-- has default skill: Boost
+   +-- keeps API reference: api
+```
+
+> [!NOTE]  
+> Inheritance means this class receives standard bot behavior from `Bot`, then customizes it.
+
+**Part 3: Neural Network Configuration Variables**
+
+```csharp
+    #region NN Configs
+    public bool loadModel = true;
+    public bool saveModel = false;
+    public string modelFileName = "NN_Model";
+    public string csvLogFileName = "NN_LearningLog.csv";
+    public float learningRate = 0.01f;
+    public float maxEpisodeTime = 10f;
+    public float angleThreshold = 10f;
+    public int totalEpisodes = 0;
+
+    public int input = 4; // Position X, Position Y, Angle, Distance Normalized
+    public int hidden = 16; // Hidden layer size
+    public int output = 5; // Accelerate, TurnLeft, TurnRight, Dash, Skill
+
+    private NeuralNetwork NN;
+    [SerializeField]
+    private float timer = 0f;
+
+    #endregion
+```
+
+This block defines all the settings for loading, saving, training, and structuring the neural network.
+
+Important variables:
+
+- `loadModel`
+  If `true`, the bot tries to load a saved model instead of making a fresh one.
+
+- `saveModel`
+  If `true`, the bot saves the model when the battle ends or the application closes.
+
+- `learningRate`
+  Controls how strongly the weights are updated during training.
+
+- `maxEpisodeTime`
+  Defines how long one episode lasts before a reset counter is triggered.
+
+- `angleThreshold`
+  Used to decide when the bot is pointing close enough to the target to move forward or use abilities.
+
+- `totalEpisodes`
+  Counts how many episodes have completed.
+
+**About the neural network size**
+
+The intended design is:
+
+- input layer: state features
+- hidden layer: 16 neurons
+- output layer: 5 action values
+
+```text
+Input Layer         Hidden Layer        Output Layer
+
+[x]                 [o]                 [accelerate]
+[y]      ------>    [o]      ------>    [turn left]
+[angle]             [o]                 [turn right]
+[distance]          [o]                 [dash]
+[cooldown?]         ...                 [skill]
+[cooldown?]         [o]
+```
+
+**Important observation**
+
+There is a mismatch here:
+
+```csharp
+public int input = 4;
+```
+
+But later the script actually sends **6 input values** into the network:
+
+- position X
+- position Y
+- angle
+- normalized distance
+- dash cooldown
+- skill cooldown
+
+The actual input being used is 4, after some little experiments. 
+
+If `loadModel` is `false` and a new network is created with `input = 4`, but `Forward(inputs)` receives 6 values, the code becomes logically inconsistent and can fail or behave unpredictably depending on how the loops interact.
+ 
+> [!NOTE]  
+> In machine learning, input size must always match the number of features you provide.
+
+---
+
+**Part 4: Bot Initialization**
+
+```csharp
+    public override void OnBotInit(SumoAPI botAPI)
+    {
+        api = botAPI;
+
+        //string path = Path.Combine(Application.persistentDataPath, modelFileName);
+        string path = "ML/Models/NN/" + modelFileName;
+        if (loadModel)
+        {
+            NN = NeuralNetwork.Load(path);
+            Logger.Info($"Loaded NN from {path}");
+            return;
+        }
+        else
+        {
+            // 4 Inputs: Position X, Position Y, Angle, Distance Normalized
+            // 5 Outputs: Accelerate, TurnLeft, TurnRight, Dash, Skill 
+            NN = new NeuralNetwork(input, hidden, output);
+            Logger.Info("Created new NN");
+        }
+
+        totalEpisodes = 0;
+    }
+```
+
+This method runs when the bot is initialized.  
+1. Store the API reference.
+2. Build the model path.
+3. If `loadModel` is `true`, load a saved network from Unity `Resources`.
+4. Otherwise, create a new network with random weights.
+5. Reset the episode counter.
+
+Visualization:
+
+```text
+OnBotInit
+   |
+   +-- save API reference
+   |
+   +-- loadModel ?
+       |
+       +-- yes -> load saved model
+       |
+       +-- no  -> create new random network
+```
+
+> [!NOTE]  
+> A neural network starts with random weights if there is no saved model. At that point, its decisions are basically guesses.
+
+**Important detail**
+
+The load path is:
+
+```text
+ML/Models/NN/NN_Model
+```
+
+This matches how Unity `Resources.Load` works, where you usually omit the `.json` extension when loading a `TextAsset` from the `Resources` folder.
+
+---
+
+**Part 5: Per-Frame Update Loop**
+
+```csharp
+    public override void OnBotUpdate()
+    {
+        ThinkAndAct();
+
+        Submit();
+
+        timer += 0.1f;
+        if (timer >= maxEpisodeTime)
+        {
+            ResetEpisode();
+            Logger.Info($"Angle: {api.Angle()}, Dist: {api.Distance().magnitude} {api.Distance()}, DistN: {api.DistanceNormalized()}");
+            Logger.Info($"MyPos: {api.MyRobot.Position}, MyRot: {api.MyRobot.Rotation}, EnemyPos: {api.EnemyRobot.Position}, EnemyRotation: {api.EnemyRobot.Rotation}");
+        }
+    }
+```
+
+This method runs repeatedly during the match.
+1. Call `ThinkAndAct()` to decide what to do.
+2. Call `Submit()` to send the queued actions to the game.
+3. Increase the timer.
+4. If the timer reaches the maximum episode time, reset the episode and log debug information.
+
+Visualization: 
+
+```text
+Each update tick
+   |
+   +-- ThinkAndAct()
+   +-- Submit()
+   +-- timer += 0.1
+   +-- if timer >= maxEpisodeTime
+          |
+          +-- ResetEpisode()
+          +-- print debug info
+```
+
+### Beginner note
+
+An "episode" is a chunk of experience. Here, it is time-based rather than ending only when the battle finishes.
+
+### Technical note
+
+The timer increases by a fixed `0.1f` each update instead of using Unity time like `Time.deltaTime`. That means episode length depends on how often `OnBotUpdate` is called by the game framework.
+
+---
+
+**Part 6: Handling Battle State Changes**
+
+```csharp
+    public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+    {
+        Logger.Info($"{state}. Winner: {winner}");
+
+        if (state == BattleState.Battle_End)
+        {
+            ClearCommands();
+#if UNITY_EDITOR
+            if (saveModel)
+            {
+                string path = "Assets/Resources/ML/Models/NN/" + modelFileName + ".json";
+                NN.Save(path);
+                Logger.Info($"Saved NN to {path}");
+            }
+#endif
+        }
+    }
+```
+
+This method reacts when the battle state changes.
+- Log the current battle state and winner.
+- If the battle ended:
+  - clear queued commands
+  - save the model if running in the Unity Editor and `saveModel` is enabled
+
+Why the `UNITY_EDITOR` check exists?
+
+The save operation is only compiled in the editor. This is often done to avoid platform-specific file handling issues in builds.
+
+Visualization:
+
+```text
+Battle state changes
+   |
+   +-- log state
+   +-- if Battle_End
+          |
+          +-- clear commands
+          +-- if saveModel
+                 |
+                 +-- save JSON model file
+```
+
+---
+
+**Part 7: Collision Handling**
+
+```csharp
+    public override void OnBotCollision(BounceEvent bounceEvent)
+    {
+        ClearCommands();
+    }
+```
+When the bot collides with something, it clears queued commands.
+
+If the bot is already committed to actions and a collision changes the situation suddenly, clearing commands helps prevent stale actions from continuing. This is a simple safety behavior rather than machine learning.
+
+---
+
+**Part 8: The Main AI Method - `ThinkAndAct()`**
+
+This is the most important part of the script.
+
+**Part 8.1: Reading Inputs From the Game**
+
+```csharp
+    private void ThinkAndAct()
+    {
+        float posX = api.MyRobot.Position.x / api.BattleInfo.ArenaRadius;
+        float posY = api.MyRobot.Position.y / api.BattleInfo.ArenaRadius;
+        float angle = api.Angle();
+        float distanceNormalized = api.DistanceNormalized();
+        float isDashCD = api.MyRobot.IsDashOnCooldown ? 1f : 0f;
+        float isSkillCD = api.MyRobot.Skill.IsSkillOnCooldown ? 1f : 0f;
+```
+
+This section gathers the current state of the bot.
+
+**Input meanings**
+
+- `posX`
+  Bot X position, normalized by arena radius.
+
+- `posY`
+  Bot Y position, normalized by arena radius.
+
+- `angle`
+  The angle difference used for aiming or steering.
+
+- `distanceNormalized`
+  The distance to the target in normalized form.
+
+- `isDashCD`
+  `1` if dash is on cooldown, otherwise `0`.
+
+- `isSkillCD`
+  `1` if skill is on cooldown, otherwise `0`.
+
+Normalization keeps values in a smaller and more consistent range. Neural networks usually train better when inputs are not wildly different in scale.
+
+Visualization: 
+
+```text
+Raw game data
+   |
+   +-- position x
+   +-- position y
+   +-- angle
+   +-- distance
+   +-- dash cooldown
+   +-- skill cooldown
+   |
+   v
+Normalized numeric features
+```
+
+**Part 8.2: Building the Input Array and Running the Network**
+
+```csharp
+        // Get inputs and outputs for NN
+        // [Edit later] Consider to use IsDashCD and IsSkillCD as inputs too
+        float[] inputs = new float[] { posX, posY, angle, distanceNormalized, isDashCD, isSkillCD };
+
+        float[] outputs = NN.Forward(inputs);
+```
+
+This creates the input vector and passes it through the neural network.
+
+The comment says cooldown inputs may be used later, but they are already being used now.
+
+**Interpretation**
+
+The array `inputs` is the feature vector.
+
+The line:
+
+```csharp
+float[] outputs = NN.Forward(inputs);
+```
+
+means:
+
+> "Take the current game state and let the neural network produce action scores."
+
+Visualization:
+
+```text
+inputs = [posX, posY, angle, distance, dashCD, skillCD]
+                     |
+                     v
+             NeuralNetwork.Forward
+                     |
+                     v
+outputs = [accel, left, right, dash, skill]
+```
+
+**Part 8.3: Reading the Output Values**
+
+```csharp
+        float accelerate = outputs[0];      // 0 to 1
+        float turnLeft = outputs[1];        // -1 to 1
+        float turnRight = outputs[2];       // -1 to 1
+        float dash = outputs[3];          // 0 or 1
+        float skill = outputs[4];         // 0 or 1
+
+        float angleInDur = Mathf.Abs(angle) / api.MyRobot.RotateSpeed;
+```
+
+This translates the neural network output array into named variables.
+
+Meaning of outputs: 
+
+- `accelerate`
+  How strongly the bot wants to move forward.
+
+- `turnLeft`
+  How strongly the bot wants to turn left.
+
+- `turnRight`
+  How strongly the bot wants to turn right.
+
+- `dash`
+  Whether the bot wants to dash.
+
+- `skill`
+  Whether the bot wants to use its skill.
+
+- `angleInDur`
+  This estimates turn duration from angle difference and rotate speed.
+
+> [!NOTE]  
+> The network does not directly return action objects. It only returns numbers. The script still needs to convert those numbers into actual game commands.
+
+**Part 8.4: Turning Logic**
+
+```csharp
+        if (angle > 0 && turnLeft > 0.05f)
+        {
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, Mathf.Max(0.1f, Mathf.Clamp01(angleInDur))));
+        }
+        else if (angle < 0 && turnRight > 0.05f)
+        {
+            Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, Mathf.Max(0.1f, Mathf.Clamp01(angleInDur))));
+        }
+```
+
+This decides whether to turn left or right.  
+- If the angle is positive and the network gives a sufficiently strong `turnLeft` output, the bot turns left.
+- If the angle is negative and the network gives a sufficiently strong `turnRight` output, the bot turns right.
+
+The script uses the angle sign to decide the correct direction. The network output acts more like a permission or confidence value.
+
+Visualization: 
+
+```text
+if angle > 0
+   and network says left strongly enough
+      -> turn left
+
+if angle < 0
+   and network says right strongly enough
+      -> turn right
+```
+
+This means the network is not fully free to control turning direction. Some decision logic is still hard-coded.
+
+---
+
+**Part 8.5: Forward Movement Logic**
+
+```csharp
+        if (Mathf.Abs(angle) < angleThreshold && accelerate > 0.05f)
+        {
+            Enqueue(new AccelerateAction(InputType.Script, Mathf.Max(0.1f, Mathf.Clamp01(accelerate))));
+        }
+```
+
+The bot only accelerates when:  
+- it is roughly facing the correct direction
+- the network output says acceleration should happen
+
+If the bot accelerates while facing the wrong direction, it may move badly or waste time.
+
+Visualization: 
+
+```text
+Is angle close enough?
+   |
+   +-- no  -> do not accelerate
+   +-- yes -> check network accelerate output
+                |
+                +-- strong enough -> accelerate
+```
+
+**Part 8.6: Dash and Skill Logic**
+
+```csharp
+        if (!api.MyRobot.IsDashOnCooldown && dash > 0.05f)  // && angle < dashSkillAngle
+        {
+            Enqueue(new DashAction(InputType.Script));
+        }
+        if (!api.MyRobot.Skill.IsSkillOnCooldown && skill > 0.05f) // && angle < dashSkillAngle
+        {
+            if (DefaultSkillType == SkillType.Boost || (DefaultSkillType == SkillType.Stone && api.DistanceNormalized(api.MyRobot.Position, api.BattleInfo.ArenaPosition) > 0.8f))
+            {
+                Enqueue(new SkillAction(InputType.Script));
+            }
+        }
+```
+
+This block decides whether to dash or use the skill.
+
+**Dash conditions**  
+- dash must not be on cooldown
+- neural output for dash must be above threshold
+
+**Skill conditions**  
+- skill must not be on cooldown
+- neural output for skill must be above threshold
+- skill-specific rules must allow it
+
+**About the skill rule**
+
+The bot allows skill use if:  
+- the default skill is `Boost`
+- or the default skill is `Stone` and the bot is near the arena edge
+
+Again, the neural network does not have full control. Rule-based checks still decide whether an output can become a real action.
+
+This kind of hybrid design is common in game AI.
+
+---
+
+**Part 8.7: Creating the Target Outputs for Training**
+
+```csharp
+        // Train 
+        float[] targetOutputs = new float[5]; //{ accelerate, turnLeft, turnRight, dash, skill };
+        targetOutputs[0] = Mathf.Clamp01(accelerate);
+        targetOutputs[1] = angle > 0 ? Mathf.Abs(angle) / 180f : 0f;
+        targetOutputs[2] = angle < 0 ? Mathf.Abs(angle) / 180f : 0f;
+        targetOutputs[3] = !api.MyRobot.IsDashOnCooldown && Mathf.Abs(angle) < angleThreshold ? 1f : 0f;
+        targetOutputs[4] = !api.MyRobot.Skill.IsSkillOnCooldown && Mathf.Abs(angle) < angleThreshold ? 1f : 0f;
+```
+
+This creates the desired answer that the network should learn from.
+
+**Target meanings**
+
+- `targetOutputs[0]`
+  Uses the current acceleration output but clamps it to `0..1`.
+
+- `targetOutputs[1]`
+  If the target is to the left, produce a left-turn target based on angle size.
+
+- `targetOutputs[2]`
+  If the target is to the right, produce a right-turn target based on angle size.
+
+- `targetOutputs[3]`
+  Suggest dash if dash is available and the bot is facing close enough.
+
+- `targetOutputs[4]`
+  Suggest skill if skill is available and the bot is facing close enough.
+
+This target is not coming from player labels or match rewards. It is created by rules.
+
+So the network is learning to imitate the logic expressed in the target formulas.
+
+Visualization: 
+
+```text
+Current state
+   |
+   +-- rule formulas
+   |
+   v
+targetOutputs
+   |
+   +-- desired accelerate
+   +-- desired turn left
+   +-- desired turn right
+   +-- desired dash
+   +-- desired skill
+```
+
+This is useful when you already know some reasonable behavior rules and want the network to approximate them.
+
+---
+
+**Part 8.8: Training the Neural Network**
+
+```csharp
+        NN.Train(inputs, targetOutputs, learningRate);
+```
+
+This is the actual learning step.
+
+The network:  
+1. looks at the current input
+2. compares its output with `targetOutputs`
+3. changes internal weights slightly to reduce the error
+
+Visualization: 
+
+```text
+Prediction
+   |
+   +-- compare with target
+   |
+   +-- compute error
+   |
+   +-- update weights
+```
+
+---
+
+**Part 8.9: Optional Logging**
+
+```csharp
+#if UNITY_EDITOR
+        if (saveModel)
+            LogNNLearning(inputs, outputs, targetOutputs, CalculateLoss(outputs, targetOutputs));
+#endif
+    }
+```
+
+If enabled in the editor, the bot logs its training data and loss values.
+
+Logging helps you inspect whether the network is:  
+- producing stable outputs
+- getting closer to targets
+- learning too slowly or too noisily
+
+---
+
+**Part 9: Episode Reset**
+
+```csharp
+    void ResetEpisode()
+    {
+        timer = 0f;
+        totalEpisodes++;
+    }
+```
+
+This resets the episode timer and increments the episode count.
+
+This does not reset the neural network itself. It only resets the timing counter.
+
+---
+
+**Part 10: Saving on Application Quit**
+
+```csharp
+    void OnApplicationQuit()
+    {
+#if UNITY_EDITOR
+        if (saveModel)
+        {
+            string path = "Assets/Resources/ML/Models/NN/" + modelFileName + ".json";
+            NN.Save(path);
+            Logger.Info($"Saved NN to {path}");
+        }
+#endif
+    }
+```
+
+When the application closes, the model is saved if saving is enabled.
+
+Without saving, all training progress from the session would be lost.
+
+---
+
+**Part 11: Logging Training Data to CSV**
+
+```csharp
+    private void LogNNLearning(float[] inputs, float[] outputs, float[] targets, float loss)
+    {
+        string csvPath = "ML/Models/NN/" + csvLogFileName;
+        string path = Path.Combine(Application.streamingAssetsPath, csvPath);
+        bool writeHeader = !File.Exists(path);
+        using (StreamWriter sw = new StreamWriter(path, true))
+        {
+            if (writeHeader)
+            {
+                sw.WriteLine("Episode,Timer,Input_PosX,Input_PosY,Input_Angle,Input_DistNorm,Output_Accelerate,Output_TurnLeft,Output_TurnRight,Output_IsDashCD,Output_IsSkillCD,Target_Accelerate,Target_TurnLeft,Target_TurnRight,Target_IsDashCD,Target_IsSkillCD,Loss");
+            }
+            sw.WriteLine($"{totalEpisodes},{timer:F2},{inputs[0]:F4},{inputs[1]:F4},{inputs[2]:F4},{inputs[3]:F4},{outputs[0]:F4},{outputs[1]:F4},{outputs[2]:F4},{outputs[3]:F4},{outputs[4]:F4},{targets[0]:F4},{targets[1]:F4},{targets[2]:F4},{targets[3]:F4},{targets[4]:F4},{loss:F6}");
+        }
+    }
+```
+
+This writes learning data to a CSV file.
+
+What gets logged?  
+- episode number
+- timer
+- input values
+- network outputs
+- target outputs
+- loss value
+
+CSV logs are useful for later analysis in spreadsheets or Python notebooks.
+
+The column names `Output_IsDashCD` and `Output_IsSkillCD` are misleading.
+
+Those columns actually store:  
+- dash output
+- skill output
+
+The same issue exists for target column names. So the headers do not accurately describe the data.
+
+---
+
+**Part 12: Loss Calculation**
+
+```csharp
+    private float CalculateLoss(float[] outputs, float[] targets)
+    {
+        // MSE loss (for logging purposes)
+        float loss = 0f;
+        int len = Math.Min(outputs.Length, targets.Length);
+        for (int i = 0; i < len; i++)
+        {
+            float diff = outputs[i] - targets[i];
+            loss += diff * diff;
+        }
+        return loss / len;
+    }
+```
+
+This computes mean squared error, or MSE.
+
+**Formula**
+
+$$
+\text{MSE} = \frac{1}{N} \sum_{i=1}^{N}(output_i - target_i)^2
+$$
+
+MSE is a common way to measure how far predictions are from targets.
+
+A lower loss usually means the network outputs are getting closer to the desired outputs.
+
+---
+
+**NeuralNetwork Class Tutorial**
+
+Now we move to the second class in the file.
+
+**Part 13: Neural Network Fields**
+
+```csharp
+public class NeuralNetwork
+{
+    #region NN Properties
+    private float[,] weights1; // Input to hidden
+    private float[] bias1;
+    private float[,] weights2; // Hidden to output
+    private float[] bias2;
+
+    private int inputSize;
+    private int hiddenSize;
+    private int outputSize;
+
+    [Serializable]
+    private class NetworkData
+    {
+        public int inputSize, hiddenSize, outputSize;
+        public float[] w1, w2, b1, b2;
+    }
+    #endregion
+```
+
+This block stores the neural network parameters.
+
+Meaning of each field: 
+
+- `weights1`
+  Connection weights from input layer to hidden layer.
+
+- `bias1`
+  Bias values for hidden neurons.
+
+- `weights2`
+  Connection weights from hidden layer to output layer.
+
+- `bias2`
+  Bias values for output neurons.
+
+- `inputSize`, `hiddenSize`, `outputSize`
+  Store the layer sizes.
+
+- `NetworkData`
+  A serializable helper class used when saving and loading the model.
+
+Visualization:
+
+```text
+Input layer ---- weights1 ----> Hidden layer ---- weights2 ----> Output layer
+                  + bias1                         + bias2
+```
+
+Weights are the learned numbers inside the network. Training mostly means adjusting these values.
+
+---
+
+**Part 14: Constructor**
+
+```csharp
+    public NeuralNetwork(int inputSize, int hiddenSize, int outputSize)
+    {
+        this.inputSize = inputSize;
+        this.hiddenSize = hiddenSize;
+        this.outputSize = outputSize;
+
+        weights1 = new float[inputSize, hiddenSize];
+        bias1 = new float[hiddenSize];
+        weights2 = new float[hiddenSize, outputSize];
+        bias2 = new float[outputSize];
+
+        Randomize(weights1);
+        Randomize(weights2);
+    }
+```
+
+This creates a new neural network with the given layer sizes.
+
+Step-by-step: 
+1. Save the layer sizes.
+2. Allocate arrays for weights and biases.
+3. Randomize the weights.
+
+If all neurons started with exactly the same weights, they would learn the same thing. Random initialization helps neurons specialize.
+
+---
+
+**Part 15: Randomizing Weights**
+
+```csharp
+    private void Randomize(float[,] weights)
+    {
+        System.Random rand = new System.Random();
+
+        for (int i = 0; i < weights.GetLength(0); i++)
+            for (int j = 0; j < weights.GetLength(1); j++)
+                weights[i, j] = (float)(rand.NextDouble() * 2 - 1);
+    }
+```
+
+This fills a weight matrix with random values from `-1` to `1`.
+
+This gives the network a random starting point before training begins.
+
+---
+
+**Part 16: Activation and Forward Computation**
+
+```csharp
+    private float[] Activate(float[] input)
+    {
+        float[] hidden = new float[hiddenSize];
+        for (int i = 0; i < hiddenSize; i++)
+        {
+            hidden[i] = bias1[i];
+            for (int j = 0; j < inputSize; j++)
+                hidden[i] += input[j] * weights1[j, i];
+            hidden[i] = MathF.Tanh(hidden[i]);
+        }
+
+        float[] output = new float[outputSize];
+        for (int i = 0; i < outputSize; i++)
+        {
+            output[i] = bias2[i];
+            for (int j = 0; j < hiddenSize; j++)
+                output[i] += hidden[j] * weights2[j, i];
+            output[i] = MathF.Tanh(output[i]);
+        }
+
+        return output;
+    }
+```
+
+This performs the forward pass.
+
+Each hidden neuron computes:
+
+$$
+h_i = \tanh\left(b_i + \sum_j x_j w_{ji}\right)
+$$
+
+Each output neuron computes:
+
+$$
+o_i = \tanh\left(b_i + \sum_j h_j w_{ji}\right)
+$$
+
+`MathF.Tanh` squashes values into the range `-1` to `1`.
+
+Visualization: 
+
+```text
+Input values
+   |
+   +-- multiply by weights1
+   +-- add bias1
+   +-- tanh
+   |
+   v
+Hidden values
+   |
+   +-- multiply by weights2
+   +-- add bias2
+   +-- tanh
+   |
+   v
+Output values
+```
+
+---
+
+**Part 17: Forward Wrapper**
+
+```csharp
+    public float[] Forward(float[] input) => Activate(input);
+```
+
+This is a small wrapper method that exposes the forward pass to the bot code.
+
+It provides a clean public method name: `Forward`.
+
+---
+
+**Part 18: Training With Backpropagation**
+
+```csharp
+    public void Train(float[] input, float[] target, float learningRate = 0.01f)
+    {
+        // Forward pass
+        float[] hidden = new float[hiddenSize];
+        for (int i = 0; i < hiddenSize; i++)
+        {
+            hidden[i] = bias1[i];
+            for (int j = 0; j < inputSize; j++)
+                hidden[i] += input[j] * weights1[j, i];
+            hidden[i] = MathF.Tanh(hidden[i]);
+        }
+
+        float[] output = new float[outputSize];
+        for (int i = 0; i < outputSize; i++)
+        {
+            output[i] = bias2[i];
+            for (int j = 0; j < hiddenSize; j++)
+                output[i] += hidden[j] * weights2[j, i];
+            output[i] = MathF.Tanh(output[i]);
+        }
+
+        // Backpropagation
+        float[] dOutput = new float[outputSize];
+        for (int i = 0; i < outputSize; i++)
+            dOutput[i] = (output[i] - target[i]) * (1 - output[i] * output[i]); // derivative of tanh
+
+        float[] dHidden = new float[hiddenSize];
+        for (int i = 0; i < hiddenSize; i++)
+        {
+            float error = 0f;
+            for (int j = 0; j < outputSize; j++)
+                error += dOutput[j] * weights2[i, j];
+            dHidden[i] = error * (1 - hidden[i] * hidden[i]);
+        }
+
+        // Update weights
+        for (int i = 0; i < hiddenSize; i++)
+        {
+            for (int j = 0; j < outputSize; j++)
+                weights2[i, j] -= learningRate * dOutput[j] * hidden[i];
+        }
+
+        for (int i = 0; i < outputSize; i++)
+            bias2[i] -= learningRate * dOutput[i];
+
+        for (int i = 0; i < inputSize; i++)
+        {
+            for (int j = 0; j < hiddenSize; j++)
+                weights1[i, j] -= learningRate * dHidden[j] * input[i];
+        }
+
+        for (int i = 0; i < hiddenSize; i++)
+            bias1[i] -= learningRate * dHidden[i];
+    }
+```
+
+This method trains the network on one example.
+
+**Training stages**
+
+**1. Forward pass**
+
+Compute hidden activations and output activations.
+
+**2. Output error gradient**
+
+Compute how wrong each output neuron is.
+
+```text
+prediction - target
+```
+
+Then multiply by the derivative of `tanh`.
+
+**3. Hidden error gradient**
+
+Move the error backward from output layer to hidden layer.
+
+**4. Weight update**
+
+Adjust weights and biases using:
+
+$$
+newWeight = oldWeight - learningRate \times gradient
+$$
+
+Visualization: 
+
+```text
+Forward pass
+   |
+   v
+Compute output error
+   |
+   v
+Backpropagate to hidden layer
+   |
+   v
+Update weights and biases
+```
+
+> [!NOTE]  
+> Backpropagation is the standard method used to train many neural networks. It tells each weight how much it contributed to the final error.
+
+---
+
+**Part 19: Saving the Model**
+
+```csharp
+    public void Save(string path)
+    {
+        NetworkData d = new NetworkData
+        {
+            inputSize = inputSize,
+            hiddenSize = hiddenSize,
+            outputSize = outputSize,
+            w1 = Flatten(weights1),
+            w2 = Flatten(weights2),
+            b1 = (float[])bias1.Clone(),
+            b2 = (float[])bias2.Clone()
+        };
+        string json = JsonUtility.ToJson(d, true);
+        File.WriteAllText(path, json);
+    }
+```
+
+This converts the network data into JSON and writes it to disk.
+
+Multi-dimensional arrays are often inconvenient to serialize directly, so the matrices are converted into one-dimensional arrays first.
+
+---
+
+**Part 20: Loading the Model**
+
+```csharp
+    public static NeuralNetwork Load(string path)
+    {
+        TextAsset model = Resources.Load<TextAsset>(path);
+        if (model == null)
+            throw new FileNotFoundException(path);
+
+        NetworkData d = JsonUtility.FromJson<NetworkData>(model.text);
+        NeuralNetwork nn = new NeuralNetwork(d.inputSize, d.hiddenSize, d.outputSize);
+
+        nn.Unflatten(d.w1, nn.weights1);
+        nn.Unflatten(d.w2, nn.weights2);
+        nn.bias1 = (float[])d.b1.Clone();
+        nn.bias2 = (float[])d.b2.Clone();
+        return nn;
+    }
+```
+
+This loads a saved model from Unity resources.
+
+Step-by-step:  
+1. Load the JSON text asset.
+2. Throw an error if the file is missing.
+3. Deserialize into `NetworkData`.
+4. Create a new neural network with the correct sizes.
+5. Restore weights and biases.
+
+Loading lets the bot keep what it learned from previous runs.
+
+---
+
+**Part 21: Flattening and Unflattening**
+
+```csharp
+    private float[] Flatten(float[,] m)
+    {
+        int rows = m.GetLength(0), cols = m.GetLength(1);
+        float[] flat = new float[rows * cols];
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                flat[i * cols + j] = m[i, j];
+        return flat;
+    }
+
+    private void Unflatten(float[] flat, float[,] m)
+    {
+        int rows = m.GetLength(0), cols = m.GetLength(1);
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                m[i, j] = flat[i * cols + j];
+    }
+```
+
+These methods convert between matrix form and flat array form.
+
+Simpler idea: 
+
+```text
+2D matrix <-> 1D list
+```
+
+The purpose is to rebuild the matrix row by row after loading the saved flat arrays.
+
+End-to-End Flow: 
+
+Here is the whole behavior in one view.
+
+```text
+Match starts
+   |
+   +-- OnBotInit
+   |     |
+   |     +-- load model or create new network
+   |
+   +-- OnBotUpdate repeats
+         |
+         +-- collect inputs
+         +-- run neural network
+         +-- convert outputs to actions
+         +-- enqueue actions
+         +-- submit actions
+         +-- build target outputs
+         +-- train neural network
+         +-- optionally log data
+         +-- reset episode timer when needed
+   |
+   +-- battle ends or app quits
+         |
+         +-- optionally save model
+```
+
+## Short Summary
+
+`AIBot_NN.cs` builds a neural-network-driven sumobot that:
+
+- reads arena and robot state
+- predicts action values
+- performs turns, acceleration, dash, and skill use
+- trains itself every update using rule-generated targets
+- can save and load its model as JSON
+- can log learning progress to CSV
+
+This is a compact example of a hybrid AI system: part neural network, part hand-written game logic.
+
+Even though the bot acts in a game, the training style here is closer to supervised learning because the target outputs are created directly by rules. 
+
+--- 
+
 # Outline
 ### Neural Network Bot
 ### Classification Bot
@@ -5786,8 +7115,8 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
     }
 }
 ```
-
 --- 
+
 ---
 ---
 
