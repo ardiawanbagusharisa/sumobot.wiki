@@ -21,7 +21,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | | 4. **[Fuzzy Logic Bot](#4-fuzzy-logic-bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **[Utility AI Bot](#5-utility-ai-bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
 | **Evolution-based** | 6. **[GA Bot](#6-genetic-algorithm-bot)** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
-| **Tree-based** | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **Tree-based** | 7. **[MCTS Bot](#7-monte-carlo-tree-search-bot)** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
 | **ML - Traditional** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
 | | 9. **Classification Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
 | **ML - Reinforcement Learning** | 10. **DQN Bot** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
@@ -4790,10 +4790,862 @@ Some tips.
 
 ---
 
-# Outline
-### MCTS Bot
+# 7. Monte Carlo Tree Search Bot 
 
-## Machine Learning 
+**MCTS** is a search algorithm that builds a decision tree by **simulating** possible futures and **backpropagating** results. It balances exploring new strategies with exploiting known good ones.
+
+It is a powerful decision-making method because it enables forward planning, allowing an AI to think several actions ahead before making a move. It is simulation-based, meaning it can test different strategies through simulated play before executing them in the actual environment. 
+
+MCTS also builds an asymmetric search tree, focusing computational effort on the most promising branches rather than exploring every possibility equally. Using formulas such as the Upper Confidence Bound (UCB), it balances exploration and exploitation, ensuring the algorithm both investigates new options and refines known good strategies. 
+
+As a result, the search tree gradually grows toward better strategies, making the system highly adaptive. MCTS has been used in many well-known applications, including systems like AlphaGo that defeated a world Go champion, as well as in game AI for chess, poker, and other strategy games, and in real-time planning systems.
+
+Let's see the overview of MCTS pipeline.  
+The key insight is that each iteration makes the tree "smarter" about which actions work best. 
+
+```
+OnBotUpdate() Called
+      ↓
+┌─────────────────────────────────┐
+│   FOR 100 Iterations            │
+│                                 │
+│   1. SELECT: Pick promising     │
+│      leaf node using UCB        │
+│                                 │
+│   2. EXPAND: Add child node     │
+│      with new action            │
+│                                 │
+│   3. SIMULATE: Test action      │
+│      sequence and score it      │
+│                                 │
+│   4. BACKPROPAGATE: Update      │
+│      all ancestor nodes         │
+│                                 │
+└─────────────────────────────────┘
+      ↓
+Select Best Child (highest avg reward)
+      ↓
+Execute Its Actions
+      ↓
+Submit()
+```
+
+**Core Concepts**
+
+**1. Tree Structure**
+
+```
+                    [Root]
+                      |
+        ┌─────────────┼─────────────┐
+        |             |             |
+    [TurnLeft]  [Accelerate]   [TurnRight]
+        |             |             |
+    ┌───┴───┐     ┌───┴───┐     ┌───┴───┐
+    |       |     |       |     |       |
+ [Accel] [Dash] [TurnL] [Dash] [Accel] [Dash]
+```
+
+- **Root**: Starting position (current game state)
+- **Nodes**: Action sequences (e.g., "TurnLeft → Accelerate")
+- **Edges**: Actions that lead to new states
+- **Leaves**: Unexplored or terminal nodes
+
+**2. Node Properties**
+
+```csharp
+public class EA_MCTS_Node
+{
+    public string ID;                      // "TurnLeft:Accelerate"
+    public EA_MCTS_Node parent;            // Parent node
+    public List<EA_MCTS_Node> children;    // Child nodes
+    
+    public int visits;                     // Times visited
+    public float totalReward;              // Cumulative score
+    public List<ISumoAction> actions;      // Action sequence
+}
+```
+
+Example Node:
+```
+ID: "TurnLeft:Accelerate"
+Actions: [TurnLeft(0.1s), Accelerate(0.3s)]
+Visits: 15
+TotalReward: 42.5
+Average Reward: 42.5 / 15 = 2.83
+```
+
+**3. UCB (Upper Confidence Bound)**
+
+The **UCB formula** decides which node to explore:
+
+```
+UCB(node) = (Exploitation) + (Exploration)
+
+         = (totalReward / visits) + C * sqrt(log(parent.visits) / visits)
+            ─────────────────────   ───────────────────────────────────
+            How good is it?          How under-explored is it?
+```
+
+Components:
+- **Exploitation**: Prefer nodes with high average reward
+- **Exploration**: Prefer nodes visited less often
+- **C**: Balance parameter (default: 1.41, √2)
+
+**4. Action Sequences**
+
+Unlike GA, MCTS builds **sequences** of actions:
+
+```
+Root
+ ├─ TurnLeft (0.1s)                    ← Single action
+ │   ├─ TurnLeft:Accelerate (0.1s)    ← Sequence of 2
+ │   │   └─ TurnLeft:Accelerate:Dash  ← Sequence of 3
+ │   └─ TurnLeft:Dash
+ └─ Accelerate (0.3s)
+     └─ Accelerate:TurnRight
+```
+
+**Why Sequences?**
+- Plans multiple steps ahead
+- Combines actions for better strategies
+- Discovers synergies (e.g., "turn then dash")
+
+---
+
+**Step 1: Understanding the Tree**
+
+**Tree Growth**
+
+The tree grows more in promising directions towards the expected solution but of course it is asymetrical growth. 
+
+```
+Iteration 1:
+    [Root]
+      |
+   [TurnLeft]  ← New leaf
+
+Iteration 2:
+    [Root]
+      |
+   [TurnLeft]
+      |
+   [Accelerate]  ← Expanded from TurnLeft
+
+Iteration 3:
+    [Root]
+     / \
+[TurnLeft] [Accelerate]  ← New branch
+
+Iteration 10:
+    [Root]
+     /  |  \
+   [T] [A] [D]
+   / \  |  / \
+  ...  ...  ...
+```
+
+**Node States**
+
+| State | Description | Action |
+|-------|-------------|--------|
+| **Unexplored** | visits = 0 | Expand immediately |
+| **Leaf** | No children yet | Candidate for expansion |
+| **Internal** | Has children | Used for selection |
+| **Terminal** | Fully expanded | No more expansion |
+
+---
+
+**Step 2: The Four Phases**
+
+**1. Phase 1: SELECTION**
+
+Walk down the tree using UCB to pick the most promising leaf.
+
+```csharp
+public EA_MCTS_Node Select(AI_MCTS_Config config)
+{
+    if (children.Count == 0) return this;  // Leaf node
+    
+    float C = config.UCBConstant;
+
+    return children.OrderByDescending(child =>
+    {
+        if (child.visits == 0) return double.MaxValue;  // Prioritize unexplored
+        
+        float exploitation = child.totalReward / child.visits;
+        double exploration = C * Math.Sqrt(Math.Log(visits + 1) / child.visits);
+        
+        return exploitation + exploration;
+    }).FirstOrDefault();
+}
+```
+
+Selection Example:
+```
+Current Node: Root (visits: 100)
+
+Children:
+1. TurnLeft    (visits: 30, reward: 60) → UCB = 2.0 + 1.41*√(log(100)/30) = 2.92
+2. Accelerate  (visits: 50, reward: 80) → UCB = 1.6 + 1.41*√(log(100)/50) = 2.26
+3. TurnRight   (visits: 20, reward: 30) → UCB = 1.5 + 1.41*√(log(100)/20) = 3.22 ← BEST
+
+Select: TurnRight (highest UCB)
+```
+
+**2. Phase 2: EXPANSION**
+
+Add a new child node with an unexplored action.
+
+```csharp
+public EA_MCTS_Node Expand(Dictionary<string, EA_MCTS_Node> AllNodes)
+{
+    // Find unexplored actions
+    var unexploredActs = PossibleActions.Where(x =>
+    {
+        var newActNames = $"{ID}:{x.FullName}";
+        return !AllNodes.ContainsKey(newActNames);
+    }).ToList();
+
+    if (unexploredActs.Count == 0)
+        return null;  // Fully expanded
+
+    // Pick random unexplored action
+    var randomAction = unexploredActs[Random.Next(unexploredActs.Count)];
+    
+    // Create new node
+    var newActs = new List<ISumoAction>(actions) { randomAction };
+    string newActNames = $"{ID}:{randomAction.FullName}";
+
+    EA_MCTS_Node newNode = new(this, newActs)
+    {
+        ID = newActNames
+    };
+    
+    children.Add(newNode);
+    AllNodes.Add(newActNames, newNode);
+    
+    return newNode;
+}
+```
+
+Expansion Example:
+```
+Current Node: "TurnLeft"
+  Actions: [TurnLeft(0.1s)]
+  
+Possible Next Actions:
+- TurnLeft (0.3s)     ← Not tried yet
+- Accelerate (0.1s)   ← Already has child
+- Dash                ← Not tried yet
+
+Random Selection: Dash
+
+New Node: "TurnLeft:Dash"
+  Actions: [TurnLeft(0.1s), Dash]
+```
+
+**Phase 3: SIMULATION**
+
+Evaluate the new action sequence.
+
+```csharp
+public (float, float, float) Simulate(SumoAPI api, AI_MCTS_Config config)
+{
+    float bonusOrPenalty = 0;
+    float angleScore = 0;
+    float distScore = 0;
+
+    foreach (var action in actions)
+    {
+        // Simulate action
+        (Vector2 predPos, float predRot) = api.Simulate(new() { action });
+
+        // Calculate position quality
+        float preAngleScore = api.Angle(oriPos: predPos, oriRot: predRot, normalized: true);
+        float preDistScore = 1 - api.DistanceNormalized(oriPos: predPos);
+
+        angleScore += preAngleScore;
+        distScore += preDistScore;
+
+        // Bonuses for good actions
+        if (action is AccelerateAction && preAngleScore > 0.85f)
+        {
+            bonusOrPenalty += 3f;
+        }
+        
+        if (action is DashAction && !api.MyRobot.IsDashOnCooldown && preAngleScore > 0.95f)
+        {
+            bonusOrPenalty += 5f;
+        }
+
+        // Penalty for arena edge
+        Vector2 distanceFromArena = api.Distance(
+            targetPos: api.BattleInfo.ArenaPosition, 
+            oriPos: predPos
+        );
+
+        if (distanceFromArena.magnitude >= api.BattleInfo.ArenaRadius)
+        {
+            bonusOrPenalty -= 100f;  // Fall off = very bad
+        }
+    }
+
+    // Normalize by sequence length
+    float normAngleScore = angleScore / actions.Count;
+    float normDistScore = distScore / actions.Count;
+    float normBonusOrPenalty = bonusOrPenalty / actions.Count;
+
+    return (normAngleScore, normDistScore, normBonusOrPenalty);
+}
+```
+
+---
+
+**Phase 4: BACKPROPAGATION**
+
+Update all ancestor nodes with the simulation result.
+
+```csharp
+public void Backpropagate((float, float, float) reward)
+{
+    visits++;
+    totalReward += reward.Item1 + reward.Item2 + reward.Item3;
+    
+    // Recursively update parent chain
+    parent?.Backpropagate(reward);
+}
+```
+
+Backpropagation Example:
+```
+Simulated Node: "TurnLeft:Dash"
+  Reward: (0.9, 0.7, 2.0) = 3.6
+
+Update Node "TurnLeft:Dash":
+  visits: 0 → 1
+  totalReward: 0 → 3.6
+
+Update Parent "TurnLeft":
+  visits: 5 → 6
+  totalReward: 12.0 → 15.6
+
+Update Parent "Root":
+  visits: 30 → 31
+  totalReward: 80.0 → 83.6
+```
+
+---
+
+**Step 3: Node Structure**
+
+**Node Class**
+
+```csharp
+public class EA_MCTS_Node
+{
+    public string ID;
+    public EA_MCTS_Node parent;
+    public List<EA_MCTS_Node> children = new();
+    
+    // Statistics
+    public int visits = 0;
+    public float totalReward = 0f;
+    public float angleScore = 0f;
+    public float distScore = 0f;
+    public float bonusOrPenalty = 0f;
+    
+    // Actions
+    public List<ISumoAction> actions = new();
+    
+    // History (optional)
+    public List<ISumoAction> goodAction;   // Last successful sequence
+    public List<ISumoAction> badAction;    // Last failed sequence
+
+    public EA_MCTS_Node(EA_MCTS_Node parent, List<ISumoAction> actions)
+    {
+        this.parent = parent;
+        this.actions = actions;
+    }
+}
+```
+
+**Tree Initialization**
+
+```csharp
+private void InitNode()
+{
+    AllNodes.Clear();
+    
+    root = new EA_MCTS_Node(
+        null,
+        new List<ISumoAction>(PossibleActions),
+        goodAction: lastActionsToEnemy,     // Bias toward previous success
+        badAction: lastActionsFromEnemy     // Avoid previous failure
+    )
+    {
+        ID = "Root"
+    };
+    
+    root.Init(AllNodes);
+}
+```
+
+---
+
+**Step 4: UCB Formula**
+
+**Mathematical Breakdown**
+
+```
+UCB(node) = X̄ + C * √(ln(N) / n)
+
+Where:
+- X̄ = Average reward (totalReward / visits)
+- C = Exploration constant (default: 1.41)
+- N = Parent's visit count
+- n = Node's visit count
+```
+
+Why UCB Works? 
+
+1. Exploitation Term: `X̄`
+
+```
+Node A: visits=10, totalReward=20 → X̄ = 2.0
+Node B: visits=10, totalReward=35 → X̄ = 3.5 ← Better average
+
+Exploitation prefers Node B
+```
+
+2. Exploration Term: `C * √(ln(N) / n)`
+
+```
+Parent visits N = 100
+
+Node A: visits=50 → √(ln(100)/50) = 0.68
+Node B: visits=10 → √(ln(100)/10) = 1.48 ← Less explored
+
+Exploration prefers Node B
+```
+
+3. Combined
+
+```
+Node A: X̄=2.0, exploration=0.68 → UCB = 2.0 + 1.41*0.68 = 2.96
+Node B: X̄=3.5, exploration=1.48 → UCB = 3.5 + 1.41*1.48 = 5.59 ← WINNER
+
+Node B has both good average AND needs more exploration!
+```
+
+**Tuning C**
+
+| C Value | Behavior |
+|---------|----------|
+| **C = 0** | Pure exploitation (greedy) |
+| **C = 0.7** | Favor exploitation |
+| **C = 1.41** | Balanced (√2, recommended) |
+| **C = 2.0** | Favor exploration |
+| **C = 5.0** | Heavy exploration |
+
+---
+
+## Step 5: Simulation and Evaluation
+
+**Scoring System**
+
+```csharp
+float angleScore = 0;
+float distScore = 0;
+float bonusOrPenalty = 0;
+
+foreach (var action in actions)
+{
+    (Vector2 predPos, float predRot) = api.Simulate(new() { action });
+    
+    // ===== BASE SCORES =====
+    float preAngleScore = api.Angle(oriPos: predPos, oriRot: predRot, normalized: true);
+    float preDistScore = 1 - api.DistanceNormalized(oriPos: predPos);
+    
+    angleScore += preAngleScore;
+    distScore += preDistScore;
+    
+    // ===== SKILL BONUSES =====
+    if (action.Type == ActionType.SkillBoost)
+    {
+        if (api.CanExecute(action))
+            bonusOrPenalty += 10f;
+        else
+            bonusOrPenalty -= 0.1f;
+    }
+    
+    // ===== DASH BONUSES =====
+    if (action is DashAction && !api.MyRobot.IsDashOnCooldown)
+    {
+        if (preAngleScore > 0.95f)
+            bonusOrPenalty += 5f;  // Well-aimed dash
+    }
+    
+    // ===== TURN PENALTIES =====
+    if (action is TurnAction)
+    {
+        if (api.Angle(normalized: true) > preAngleScore)
+            bonusOrPenalty -= 5f;  // Turning away from enemy
+    }
+    
+    // ===== ACCELERATE BONUSES =====
+    if (action is AccelerateAction)
+    {
+        if (preAngleScore > 0.85f)
+            bonusOrPenalty += 3f;  // Accelerating toward enemy
+    }
+    
+    // ===== ARENA EDGE PENALTY =====
+    Vector2 distanceFromArena = api.Distance(
+        targetPos: api.BattleInfo.ArenaPosition, 
+        oriPos: predPos
+    );
+    
+    if (distanceFromArena.magnitude >= api.BattleInfo.ArenaRadius)
+    {
+        bonusOrPenalty -= 100f;  // Critical failure
+    }
+}
+
+// Normalize by sequence length
+float normAngleScore = angleScore / actions.Count;
+float normDistScore = distScore / actions.Count;
+float normBonus = bonusOrPenalty / actions.Count;
+
+return (normAngleScore, normDistScore, normBonus);
+```
+
+Example Simulation:
+
+```
+Action Sequence: [TurnLeft(0.1s), Accelerate(0.2s), Dash]
+
+Action 1: TurnLeft(0.1s)
+  Predicted Position: (2.0, 1.5), Rotation: 50°
+  Angle Score: 0.85
+  Distance Score: 0.6
+  Bonus: 0
+  
+Action 2: Accelerate(0.2s)
+  Predicted Position: (2.5, 2.0), Rotation: 50°
+  Angle Score: 0.92
+  Distance Score: 0.75
+  Bonus: +3 (well-aimed accelerate)
+  
+Action 3: Dash
+  Predicted Position: (3.5, 2.5), Rotation: 50°
+  Angle Score: 0.95
+  Distance Score: 0.9
+  Bonus: +5 (well-aimed dash)
+
+Total:
+  Angle: (0.85 + 0.92 + 0.95) / 3 = 0.91
+  Distance: (0.6 + 0.75 + 0.9) / 3 = 0.75
+  Bonus: (0 + 3 + 5) / 3 = 2.67
+
+Final Reward: 0.91 + 0.75 + 2.67 = 4.33
+```
+
+---
+
+**Step 6: Action Sequences**
+
+**Building Sequences**
+
+```
+Root (no actions)
+  ↓
+First Level (1 action)
+- TurnLeft(0.1s)
+- TurnRight(0.1s)
+- Accelerate(0.1s)
+- Dash
+  ↓
+Second Level (2 actions)
+- TurnLeft:TurnLeft
+- TurnLeft:Accelerate ← Good combo!
+- TurnLeft:Dash
+- Accelerate:Accelerate
+- Accelerate:Dash ← Good combo!
+  ↓
+Third Level (3 actions)
+- TurnLeft:Accelerate:Dash ← Even better!
+```
+
+**Selecting Best Sequence**
+
+```csharp
+public EA_MCTS_Node GetBestChild()
+{
+    if (children.Count == 0) return null;
+
+    var highest = children.OrderByDescending(child =>
+    {
+        double exploitation = child.totalReward / (child.visits + double.Epsilon);
+        return exploitation;
+    }).FirstOrDefault();
+
+    // Recursively get deepest best node
+    if (highest.children.Count == 0)
+        return highest;
+    
+    return highest.GetBestChild();
+}
+```
+
+Result: Returns the deepest node in the best branch!
+
+**Main Decision Loop**
+
+```csharp
+EA_MCTS_Node Decide()
+{
+    // Run MCTS iterations
+    for (int i = 0; i < config.Iterations; i++)
+    {
+        // 1. Select promising leaf
+        EA_MCTS_Node selected = root.Select(config);
+        
+        // 2. Expand with new action
+        var expanded = selected.Expand(AllNodes);
+        
+        if (expanded != null)
+        {
+            // 3. Simulate and evaluate
+            var result = expanded.Simulate(api, config);
+            
+            // 4. Backpropagate results
+            expanded.Backpropagate(result);
+        }
+    }
+    
+    // Get best action sequence
+    EA_MCTS_Node bestChild = root.GetBestChild();
+    
+    if (bestChild == null) return null;
+    
+    // Check if score is too low (bad strategy)
+    if (bestChild.totalReward <= config.ScoreLimit)
+    {
+        InitNode();  // Reset tree
+        return null;
+    }
+
+    // Remember for next iteration
+    lastActionsToEnemy = bestChild.actions;
+
+    // Queue actions
+    foreach (var act in bestChild.actions)
+    {
+        Enqueue(act);
+    }
+    
+    return bestChild;
+}
+```
+
+**Bot Implementation**
+
+```csharp
+using UnityEngine;
+using System.Collections.Generic;
+using SumoInput;
+using SumoCore;
+using SumoManager;
+
+namespace SumoBot.EA.MCTS
+{
+    public class AIBot_EA_MCTS : Bot
+    {
+        public AI_MCTS_Config config = new();
+        public override string ID => config.Name;
+        public override SkillType DefaultSkillType => config.DefaultSkillType;
+
+        private EA_MCTS_Node root;
+        private SumoAPI api;
+        private int elapsedInterval = 0;
+
+        public override void OnBotInit(SumoAPI botAPI)
+        {
+            api = botAPI;
+            InitNode();
+        }
+
+        public override void OnBotUpdate()
+        {
+            elapsedInterval++;
+
+            // Periodically reset tree (fresh start)
+            if (elapsedInterval >= config.ResetIterationAt)
+            {
+                elapsedInterval = 0;
+                InitNode();
+            }
+
+            Decide();
+            Submit();
+        }
+
+        public override void OnBotCollision(BounceEvent bounceEvent)
+        {
+            ClearCommands();
+            InitNode();  // Collision = reset tree
+        }
+
+        public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+        {
+            if (state == BattleState.Battle_Countdown)
+            {
+                InitNode();
+            }
+        }
+
+        // ... InitNode() and Decide() from above
+    }
+}
+```
+
+---
+
+## Next Steps
+
+Some potential improvements for MCTS bot: 
+
+1. Progressive Widening
+
+Limit expansion to focus search:
+
+```csharp
+// Only expand if node has been visited enough
+if (node.visits > Math.Pow(node.children.Count, 2))
+{
+    // Allow expansion
+}
+```
+
+2. Rapid Action Value Estimation (RAVE)
+
+Track individual action performance across tree:
+
+```csharp
+Dictionary<string, (float total, int count)> actionValues = new();
+
+// Update on backprop
+foreach (var action in node.actions)
+{
+    actionValues[action.FullName].total += reward;
+    actionValues[action.FullName].count++;
+}
+```
+
+3. Domain Knowledge
+
+Bias initial values based on heuristics:
+
+```csharp
+public EA_MCTS_Node(EA_MCTS_Node parent, List<ISumoAction> actions, 
+                     List<ISumoAction> goodAction = null)
+{
+    this.parent = parent;
+    this.actions = actions;
+    
+    // Bias toward previously successful actions
+    if (goodAction != null && SequenceMatches(actions, goodAction))
+    {
+        this.totalReward = 10;  // Optimistic initialization
+        this.visits = 1;
+    }
+}
+```
+
+4. Transposition Tables
+
+Cache node evaluations to avoid duplicate work:
+
+```csharp
+Dictionary<string, float> transpositionTable = new();
+
+string stateHash = GetStateHash(position, rotation);
+if (transpositionTable.ContainsKey(stateHash))
+{
+    return transpositionTable[stateHash];  // Reuse cached value
+}
+```
+
+5. Parallelization
+
+Run multiple MCTS iterations simultaneously (advanced):
+
+```csharp
+Parallel.For(0, config.Iterations, i =>
+{
+    // Each thread runs independent MCTS iteration
+    // Merge results at the end
+});
+```
+
+**Debugging & Tree Visualization**
+
+```csharp
+void VisualizeTree(EA_MCTS_Node node, int depth = 0)
+{
+    string indent = new string(' ', depth * 2);
+    float avgReward = node.visits > 0 ? node.totalReward / node.visits : 0;
+    
+    Logger.Info($"{indent}{node.ID} (v:{node.visits}, r:{avgReward:F2})");
+    
+    foreach (var child in node.children.OrderByDescending(c => c.totalReward))
+    {
+        VisualizeTree(child, depth + 1);
+    }
+}
+```
+
+**Output:**
+```
+Root (v:100, r:3.2)
+  TurnLeft (v:40, r:3.8)
+    TurnLeft:Accelerate (v:20, r:4.2) ← Best path
+      TurnLeft:Accelerate:Dash (v:10, r:5.1)
+    TurnLeft:Dash (v:15, r:3.5)
+  Accelerate (v:35, r:2.9)
+  TurnRight (v:25, r:2.5)
+```
+
+**Iteration Logging**
+
+```csharp
+if (i % 20 == 0)  // Every 20 iterations
+{
+    var best = root.GetBestChild();
+    Logger.Info($"Iter {i}: Best={best?.ID}, Reward={best?.totalReward:F2}");
+}
+```
+
+---
+
+Some tips. 
+
+> [!NOTE]  
+> Do:  
+> * Balance iterations and depth: More iterations = better decisions, but slower.   
+> * Cache tree between updates: Reuse previous work.   
+> * Tune UCB constant: Critical for exploration.  
+> * Prune unpromising branches early. 
+
+> [!WARNING]
+> Don't: 
+> * Complex simulation: Exceeds time budget.   
+> * Ignore terminal states: Misses critical failures.  
+> * No diversity: Gets stuck in local optima.  
+
+---
+# Outline
 ### Neural Network Bot
 ### Classification Bot
 ### DQN Bot
@@ -4802,6 +5654,8 @@ Some tips.
 ### SLM Bot
 
 ---
+
+<details>
 
 # Core Concepts
 
@@ -4961,3 +5815,4 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 ## Cloud
 * [How to Use Cloudflare Tunnel to Expose Multiple Local Services](https://tech.aufomm.com/how-to-use-cloudflare-tunnel-to-expose-multiple-local-services/)
 
+</details>
