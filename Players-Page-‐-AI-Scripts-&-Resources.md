@@ -20,7 +20,7 @@ Regardless of how advance your programming skills, start with reading the Templa
 | | 3. **[Behavior Tree Bot](#3-behavior-tree-bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
 | | 4. **[Fuzzy Logic Bot](#4-fuzzy-logic-bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
 | | 5. **[Utility AI Bot](#5-utility-ai-bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
-| **Evolution-based** | 6. **GA Bot** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
+| **Evolution-based** | 6. **[GA Bot](#6-genetic-algorithm-bot)** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
 | **Tree-based** | 7. **MCTS Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
 | **ML - Traditional** | 8. **Neural Network Bot** | ⭐⭐ | Feedforward NN from scratch. |
 | | 9. **Classification Bot** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
@@ -3991,9 +3991,806 @@ Some tips.
 > * Too many actions: Performance + hard to tune. 
 
 ---
+
+# 6. Genetic Algorithm Bot
+
+**Genetic Algorithms** or GA, are inspired by natural evolution. They create a population of potential solutions, evaluate them, and breed the best ones to create improved offspring - all happening **in real-time during each bot update**.
+
+Why Use Genetic Algorithms?
+
+Genetic Algorithms are adaptive methods that evolve strategies based on the current situation, allowing systems to improve their behavior without requiring pre-training. They learn during execution by evaluating the performance of different solutions and selecting the most effective ones. This makes them suitable for dynamic environments where conditions change frequently.
+
+They also encourage exploration by generating new variations through crossover and mutation, which can lead to unexpected yet effective solutions. Because of this, Genetic Algorithms are robust for solving complex, multi-objective problems and can support real-time evolution, enabling strategies to continuously adapt to changing environments or opponent behaviors.
+
+Natural Selection Analogy
+
+Genetic Algorithms are inspired by natural selection in biological evolution. In this analogy, individuals represent genomes (possible solutions), survival of the fittest corresponds to fitness evaluation, and reproduction is modeled through crossover. Random mutations introduce variation, helping maintain diversity in the population.
+
+Over time, these processes produce new generations of solutions that gradually improve. The environment that determines survival in nature is equivalent to the system’s context, such as the game state or opponent behavior, which influences which solutions perform best.
+
+Let's see the overview of our GA implementation. 
+
+**GA Bot Pipeline (Every Update)**
+
+```
+OnBotUpdate() Called
+      ↓
+Create Initial Population (40 genomes)
+      ↓
+┌─────────────────────────────────┐
+│   FOR Each Generation (1-7)     │
+│                                 │
+│   1. Evaluate All Genomes       │
+│      (simulate & score)         │
+│   2. Sort by Fitness            │
+│   3. Select Best 50%            │
+│   4. Breed New Generation       │
+│      - Crossover                │
+│      - Mutation                 │
+│                                 │
+└─────────────────────────────────┘
+      ↓
+Select Best Genome
+      ↓
+Execute Its Actions
+      ↓
+Submit()
+```
+
+**Core Concepts**
+
+**1. Genome**
+
+A **genome** represents a potential solution (bot strategy):
+
+```csharp
+public class AIBot_GA_Genome
+{
+    public float[] weights;    // One weight per possible action
+    public float fitness;      // How good is this genome?
+}
+```
+
+**Example Genome:**
+```
+Possible Actions:
+[0] TurnLeft (0.1s)   → weight: 0.8
+[1] TurnLeft (0.3s)   → weight: -0.3
+[2] TurnRight (0.1s)  → weight: 0.5
+[3] Accelerate (0.1s) → weight: 0.9  ← HIGHEST
+[4] Dash              → weight: 0.7
+
+Best Action: Accelerate (weight 0.9)
+```
+
+**2. Population**
+
+A **population** is a collection of genomes:
+
+```csharp
+List<AIBot_GA_Genome> population = new();
+
+// Create 40 random genomes
+for (int i = 0; i < 40; i++)
+{
+    population.Add(new AIBot_GA_Genome());
+}
+```
+
+**Why Multiple Genomes?**
+- Explore different strategies simultaneously
+- Avoid local optima (getting stuck in "good enough" solutions)
+- Increase chance of finding optimal strategy
+
+**3. Fitness Function**
+
+**Fitness** measures how good a genome is:
+
+```csharp
+fitness = angleScore + distanceScore + bonuses - penalties
+```
+
+**Higher fitness = better strategy**
+
+**4. Selection**
+
+Keep the **best performers**, discard the rest:
+
+```csharp
+population.Sort((a, b) => b.fitness.CompareTo(a.fitness));
+
+// Keep top 50%
+List<AIBot_GA_Genome> survivors = population.Take(20).ToList();
+```
+
+**5. Crossover (Breeding)**
+
+Combine two parent genomes to create offspring:
+
+```csharp
+Parent A: [0.8, -0.3,  0.5,  0.9]
+Parent B: [0.2,  0.7, -0.1,  0.4]
+          ─────────────────────────
+Child:    [0.8,  0.7,  0.5,  0.4]
+           ↑A   ↑B    ↑A    ↑B
+```
+
+**6. Mutation**
+
+Add random changes to prevent stagnation:
+
+```csharp
+weights[i] += Random.Range(-mutationRate, mutationRate);
+```
+
+**Before:** `[0.8, 0.7, 0.5, 0.4]`  
+**After:**  `[0.9, 0.6, 0.5, 0.5]` (with mutationRate = 0.5)
+
+**The Evolution Cycle**
+
+```
+Generation 1: Random population
+   ↓
+Evaluate fitness (who performs best?)
+   ↓
+Select best 50%
+   ↓
+Breed new generation (crossover + mutation)
+   ↓
+Generation 2: Mix of good parents + mutated children
+   ↓
+Repeat...
+   ↓
+Generation 7: Highly optimized population
+   ↓
+Use the BEST genome's strategy
+```
+
+Now that you have understand the concept and terms in GA, let's go deeper into the implementation. 
+
+---
+
+**1. Step1: Setup GA bot script**
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+using SumoCore;
+using SumoInput;
+using SumoManager;
+using UnityEngine;
+
+namespace SumoBot.EA.GA
+{
+    public class AIBot_EA_GA : Bot
+    {
+        public AIBot_EA_GA_Config config = new();
+
+        public override string ID => config.Name;
+        public override SkillType DefaultSkillType => config.DefaultSkillType;
+
+        private List<AIBot_GA_Genome> population = new();
+        private AIBot_GA_Genome brain;
+        private SumoAPI api;
+
+        public override void OnBotInit(SumoAPI botAPI)
+        {
+            api = botAPI;
+        }
+
+        public override void OnBotUpdate()
+        {
+            // Evolve and find best strategy
+            brain = Run();
+            
+            // Get best actions
+            List<ISumoAction> actions = brain.GetBestAction(config.ActionsPerInterval);
+            
+            // Execute
+            actions.ForEach(action => Enqueue(action));
+            Submit();
+        }
+
+        public override void OnBotCollision(BounceEvent bounceEvent)
+        {
+            ClearCommands();
+        }
+
+        public override void OnBattleStateChanged(BattleState state, BattleWinner? winner) { }
+
+        // ... Evaluate() and Run() methods from above
+    }
+}
+```
+
+Default configuration for our GA bot. 
+
+```csharp
+[System.Serializable]
+public class AIBot_EA_GA_Config
+{
+    public int PopulationSize = 40;        // Number of genomes per generation
+    public int GenerationCount = 7;        // How many evolution cycles
+    public float MutationRate = 0.5f;      // How much random change
+    public int ActionsPerInterval = 2;     // Actions to execute per update
+    public string Name = "Bot_GA";
+    public SkillType DefaultSkillType = SkillType.Boost;
+}
+```
+
+**Tuning Tips:**
+- **PopulationSize**: Larger = more exploration but slower
+- **GenerationCount**: More generations = better solutions but slower
+- **MutationRate**: Higher = more exploration, lower = more exploitation
+- **ActionsPerInterval**: How many actions to execute (1-3 recommended)
+
+---
+
+**Step 2: Genome Representation**
+
+**Genome Class**
+
+```csharp
+public class AIBot_GA_Genome
+{
+    public float[] weights = new float[PossibleActions.Count];
+    public float fitness;
+
+    // Constructor initializes with random weights
+    public AIBot_GA_Genome()
+    {
+        for (int i = 0; i < weights.Length; i++)
+        {
+            weights[i] = Random.Range(-1f, 1f);
+        }
+    }
+}
+```
+
+---
+
+**Possible Actions**
+
+```csharp
+public static List<ISumoAction> PossibleActions = new() 
+{
+    new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f),
+    new TurnAction(InputType.Script, ActionType.TurnLeft, 0.3f),
+    new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f),
+    new TurnAction(InputType.Script, ActionType.TurnRight, 0.3f),
+    new AccelerateAction(InputType.Script, 0.1f),
+    new AccelerateAction(InputType.Script, 0.2f),
+    new AccelerateAction(InputType.Script, 0.3f),
+    new DashAction(InputType.Script),
+    new SkillAction(InputType.Script),
+};
+```
+
+**Design Choice:**
+- Multiple turn durations (0.1s, 0.3s) for fine vs coarse adjustments
+- Multiple accelerate durations for distance control
+- Dash and Skill for special moves
+
+**Getting Best Action**
+
+```csharp
+public List<ISumoAction> GetBestAction(int amount = 1)
+{
+    List<ISumoAction> actions = new();
+    
+    // Find indices of highest weights
+    var sortedIndices = weights
+        .Select((weight, index) => (weight, index))
+        .OrderByDescending(x => x.weight)
+        .Select(x => x.index)
+        .Take(amount);
+    
+    foreach (var index in sortedIndices)
+    {
+        actions.Add(PossibleActions[index]);
+    }
+    
+    return actions;
+}
+```
+
+Example:
+```
+Weights: [0.8, -0.3, 0.5, 0.9, 0.7, -0.1, 0.2, 0.6, 0.4]
+         
+Top 2 Weights: 0.9 (index 3), 0.8 (index 0)
+
+Actions:
+- PossibleActions[3] = Accelerate (0.1s)
+- PossibleActions[0] = TurnLeft (0.1s)
+```
+
+---
+
+**Step 3: Fitness Evaluation**
+
+**Fitness Function**
+
+```csharp
+public float Evaluate(AIBot_GA_Genome genome)
+{
+    float fitness = 0f;
+
+    // Get the actions this genome suggests
+    List<ISumoAction> actions = genome.GetBestAction(config.ActionsPerInterval);
+
+    foreach (var action in actions)
+    {
+        // Simulate where this action would take us
+        (Vector2 aiPos, float aiDir) = api.Simulate(new() { action });
+
+        // ===== PENALTY: Falling off arena =====
+        if (api.Distance(api.BattleInfo.ArenaPosition, aiPos).magnitude 
+            > api.BattleInfo.ArenaRadius)
+        {
+            return -999f;  // Terrible strategy!
+        }
+
+        // ===== BONUS: Using abilities when available =====
+        if (action is DashAction && api.CanExecute(action))
+        {
+            fitness += 2f;
+        }
+
+        if (action is SkillAction && api.CanExecute(action))
+        {
+            fitness += 2f;
+        }
+
+        // ===== CORE SCORING: Position quality =====
+        
+        // How well aligned with enemy after action?
+        float angleScore = api.Angle(oriPos: aiPos, oriRot: aiDir, normalized: true);
+        
+        // How close to enemy after action?
+        float distScore = 1 - api.DistanceNormalized(oriPos: aiPos);
+
+        fitness += angleScore + distScore;
+    }
+
+    genome.fitness = fitness;
+    return fitness;
+}
+```
+
+**Fitness Breakdown**
+
+**1. Angle Score (0.0 - 1.0)**
+
+```csharp
+float angleScore = api.Angle(oriPos: aiPos, oriRot: aiDir, normalized: true);
+```
+
+- **1.0**: Facing directly at enemy (perfect)
+- **0.5**: 90° off from enemy
+- **0.0**: Perpendicular to enemy
+
+**2. Distance Score (0.0 - 1.0)**
+
+```csharp
+float distScore = 1 - api.DistanceNormalized(oriPos: aiPos);
+```
+
+- **1.0**: Touching the enemy (very close)
+- **0.5**: Medium distance
+- **0.0**: Far from enemy
+
+**3. Bonuses**
+
+| Condition | Bonus |
+|-----------|-------|
+| Use dash when available | +2.0 |
+| Use skill when available | +2.0 |
+
+**4. Penalties**
+
+| Condition | Penalty |
+|-----------|---------|
+| Fall off arena | -999.0 (disqualify) |
+
+Example Fitness Calculation: 
+
+```
+Genome suggests: [Accelerate(0.2s), Dash]
+
+Action 1: Accelerate(0.2s)
+  Simulate → New Position: (2.5, 1.0), New Rotation: 45°
+  Angle Score: 0.9 (facing enemy well)
+  Distance Score: 0.7 (closer to enemy)
+  Bonus: 0 (just accelerate)
+  Subtotal: 1.6
+
+Action 2: Dash
+  Simulate → New Position: (3.0, 1.5), New Rotation: 45°
+  Angle Score: 0.95 (facing enemy better)
+  Distance Score: 0.85 (very close to enemy)
+  Bonus: 2.0 (can execute dash)
+  Subtotal: 3.8
+
+Total Fitness: 1.6 + 3.8 = 5.4
+```
+
+---
+
+**Step 4: Selection and Breeding**
+
+**1. Selection (Survival of the Fittest)**
+
+```csharp
+// Evaluate all genomes
+foreach (var genome in population)
+{
+    Evaluate(genome);
+}
+
+// Sort by fitness (best first)
+population.Sort((a, b) => b.fitness.CompareTo(a.fitness));
+
+// Example sorted population:
+// population[0]  → fitness: 5.4  ← BEST
+// population[1]  → fitness: 4.8
+// ...
+// population[19] → fitness: 2.1  ← 50th percentile
+// population[20] → fitness: 1.5  ← Dies out
+// ...
+// population[39] → fitness: -2.3 ← WORST (dies out)
+```
+
+---
+
+**2. Crossover (Breeding)**
+
+```csharp
+public static AIBot_GA_Genome Crossover(AIBot_GA_Genome a, AIBot_GA_Genome b)
+{
+    var child = new AIBot_GA_Genome();
+    
+    for (int i = 0; i < child.weights.Length; i++)
+    {
+        // Randomly pick from parent A or B
+        child.weights[i] = Random.value < 0.5f ? a.weights[i] : b.weights[i];
+    }
+    
+    return child;
+}
+```
+
+Example:
+```
+Parent A: [ 0.8, -0.3,  0.5,  0.9,  0.7]
+Parent B: [ 0.2,  0.7, -0.1,  0.4,  0.3]
+          ────────────────────────────────
+Pick:     [  A    B     A     B     A  ]
+Child:    [ 0.8,  0.7,  0.5,  0.4,  0.7]
+```
+
+**Why Random Selection?**
+- Preserves good traits from both parents
+- Creates diverse offspring
+- Balances exploitation and exploration
+
+**3. Creating Next Generation**
+
+```csharp
+List<AIBot_GA_Genome> nextGen = new();
+
+// Strategy: Keep best 50%, breed new 50%
+for (int i = 0; i < config.PopulationSize / 2; i++)
+{
+    // 1. Elite: Keep the best performers unchanged
+    nextGen.Add(population[i].Clone());
+
+    // 2. Offspring: Breed two good parents
+    var child = AIBot_GA_Genome.Crossover(
+        population[i],  // Best parent
+        population[Random.Range(0, config.PopulationSize / 2)]  // Another good parent
+    );
+
+    // 3. Mutate child for diversity
+    child.Mutate(config.MutationRate);
+    
+    nextGen.Add(child);
+}
+
+population = nextGen;
+```
+
+**Result:**
+- 20 elite genomes (unchanged)
+- 20 mutated offspring (from crossover)
+
+---
+
+**Step 5: Mutation**
+
+**Mutation Function**
+
+```csharp
+public void Mutate(float rate)
+{
+    for (int i = 0; i < weights.Length; i++)
+    {
+        // Add random noise
+        weights[i] += Random.Range(-rate, rate);
+    }
+}
+```
+
+Example: 
+
+```
+Before Mutation (mutationRate = 0.5):
+[ 0.8,  0.7,  0.5,  0.4,  0.2]
+
+Random Changes:
+[+0.3, -0.2, +0.1, -0.4, +0.5]
+
+After Mutation:
+[ 1.1,  0.5,  0.6,  0.0,  0.7]
+```
+
+Why Mutation is Important? 
+
+Without mutation, a population in a genetic algorithm tends to converge quickly to a local optimum and can become stuck in a “good enough” solution with little to no diversity in strategies—for example, repeatedly discovering a simple behavior like “always turn left.” With mutation, however, the algorithm can explore new strategies and maintain genetic diversity, which increases the chance of discovering more effective behaviors, such as “turn left, then dash.” 
+
+The mutation rate also affects how the search behaves: a low mutation rate (0.1–0.3) promotes stability and focuses on exploiting known good solutions, a medium rate (0.4–0.6) balances exploration and exploitation, while a high rate (0.7–1.0) encourages aggressive exploration but can lead to unstable or inconsistent results.
+
+---
+
+**Step 6: Evolution Loop**
+
+**The Complete Run Method**
+
+```csharp
+public AIBot_GA_Genome Run()
+{
+    // 1. Initialize random population
+    for (int i = 0; i < config.PopulationSize; i++)
+    {
+        population.Add(new AIBot_GA_Genome());
+    }
+
+    // 2. Evolve for N generations
+    for (int gen = 0; gen < config.GenerationCount; gen++)
+    {
+        // Evaluate all genomes
+        foreach (var genome in population)
+        {
+            Evaluate(genome);
+        }
+
+        // Sort by fitness
+        population.Sort((a, b) => b.fitness.CompareTo(a.fitness));
+
+        // Create next generation
+        List<AIBot_GA_Genome> nextGen = new();
+
+        for (int i = 0; i < config.PopulationSize / 2; i++)
+        {
+            // Elite preservation
+            nextGen.Add(population[i].Clone());
+
+            // Crossover
+            var child = AIBot_GA_Genome.Crossover(
+                population[i],
+                population[Random.Range(0, config.PopulationSize / 2)]
+            );
+
+            // Mutation
+            child.Mutate(config.MutationRate);
+            nextGen.Add(child);
+        }
+
+        population = nextGen;
+    }
+
+    // 3. Return the best genome
+    return population[0];
+}
+```
+
+**Main Update Loop**
+
+```csharp
+public override void OnBotUpdate()
+{
+    // Run evolution and get best genome
+    brain = Run();
+    
+    // Get top N actions from best genome
+    List<ISumoAction> actions = brain.GetBestAction(config.ActionsPerInterval);
+    
+    // Queue actions
+    actions.ForEach(action => Enqueue(action));
+
+    // Execute
+    Submit();
+}
+```
+
+**Evolution Timeline**
+
+```
+Frame 1: OnBotUpdate()
+  ↓
+Generation 0: Create 40 random genomes
+  Average Fitness: 1.2
+  Best: Genome #17 (fitness 2.8)
+
+Generation 1: Evolve
+  Keep: Top 20 genomes
+  Breed: 20 children
+  Average Fitness: 2.1
+  Best: Genome #3 (fitness 4.2)
+
+Generation 2: Evolve
+  Average Fitness: 3.5
+  Best: Genome #1 (fitness 5.6)
+
+Generation 3-6: Continue evolving...
+
+Generation 7: Final
+  Average Fitness: 4.8
+  Best: Genome #0 (fitness 6.3) ← USE THIS
+  
+Execute: TurnLeft(0.1s), Accelerate(0.2s)
+Submit()
+```
+
+**Fitness Progression Graph**
+
+```
+Fitness
+  6.0 |                              * (Gen 7 Best)
+  5.0 |                      *     * *
+  4.0 |              *   * *   * *
+  3.0 |      *   * *   *
+  2.0 |  * *   *
+  1.0 |*
+      └────────────────────────────────────
+      Gen0 Gen1 Gen2 Gen3 Gen4 Gen5 Gen6 Gen7
+```
+
+Expected observation: Fitness improves as generations progress. If not, something is wrong. 
+
+---
+
+**Next Steps**
+
+You can also improve your GA bot script with the following suggestions. 
+
+1. Better Fitness Function
+
+```csharp
+// Add more factors
+float edgeAvoidance = CalculateEdgeDistance();
+float velocityScore = CalculateVelocityAlignment();
+float timeBasedUrgency = GetTimeBasedModifier();
+
+fitness += angleScore + distScore + edgeAvoidance + velocityScore + timeBasedUrgency;
+```
+
+2. Multi-Objective Fitness
+
+```csharp
+// Weighted objectives
+float offensiveFitness = angleScore + distScore;
+float defensiveFitness = edgeAvoidance + stabilityScore;
+float tacticalFitness = abilityUsageScore;
+
+fitness = (offensiveFitness * 0.6) + (defensiveFitness * 0.3) + (tacticalFitness * 0.1);
+```
+
+3. Tournament Selection
+
+Instead of always picking top 50%, use tournaments:
+
+```csharp
+AIBot_GA_Genome TournamentSelection(int tournamentSize = 3)
+{
+    var tournament = new List<AIBot_GA_Genome>();
+    
+    for (int i = 0; i < tournamentSize; i++)
+    {
+        tournament.Add(population[Random.Range(0, population.Count)]);
+    }
+    
+    return tournament.OrderByDescending(g => g.fitness).First();
+}
+```
+
+4. Adaptive Mutation
+
+Adjust mutation rate based on performance:
+
+```csharp
+float adaptiveMutationRate = config.MutationRate;
+
+if (population.Average(g => g.fitness) < targetFitness)
+{
+    // Not finding good solutions → explore more
+    adaptiveMutationRate *= 1.5f;
+}
+else
+{
+    // Found good solutions → exploit them
+    adaptiveMutationRate *= 0.8f;
+}
+```
+
+5. Elitism with Diversity
+
+Keep best N genomes AND most diverse genomes:
+
+```csharp
+// Elite (best performers)
+var elite = population.Take(5).ToList();
+
+// Diversity (genomes different from elite)
+var diverse = population
+    .OrderByDescending(g => CalculateDiversity(g, elite))
+    .Take(5)
+    .ToList();
+
+nextGen.AddRange(elite);
+nextGen.AddRange(diverse);
+```
+
+Log Evolution Progress
+
+```csharp
+for (int gen = 0; gen < config.GenerationCount; gen++)
+{
+    // ... evolution code ...
+    
+    float avgFitness = population.Average(g => g.fitness);
+    float maxFitness = population.Max(g => g.fitness);
+    
+    Logger.Info($"Gen {gen}: Avg={avgFitness:F2}, Max={maxFitness:F2}");
+}
+```
+
+**Output:**
+```
+Gen 0: Avg=1.20, Max=2.80
+Gen 1: Avg=2.10, Max=4.20
+Gen 2: Avg=3.50, Max=5.60
+Gen 3: Avg=4.10, Max=5.90
+Gen 4: Avg=4.60, Max=6.10
+Gen 5: Avg=4.80, Max=6.20
+Gen 6: Avg=4.90, Max=6.30
+```
+
+Visualize Weights
+
+```csharp
+var best = population[0];
+Logger.Info($"Best Genome Weights: {string.Join(", ", best.weights.Select(w => w.ToString("F2")))}");
+```
+
+Some tips. 
+
+> [!NOTE] 
+> Do:  
+> * Balance population size and generations: More of both = better but slower.  
+> * Tune mutation rate: Critical parameter for exploration.  
+> * Normalize fitness scores: Makes comparison meaningful.  
+> * Log evolution progress. 
+
+> [!WARNING] 
+> Don't  
+> * Too few generations: No time to evolve.  
+> * Too large population: Exceeds time budget.  
+> * Zero mutation: Gets stuck in local optima.  
+
+---
+
 # Outline
-## Evolutionary Algorithms 
-### Genetic Algorithm Bot
 ### MCTS Bot
 
 ## Machine Learning 
@@ -4163,3 +4960,4 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 ## Cloud
 * [How to Use Cloudflare Tunnel to Expose Multiple Local Services](https://tech.aufomm.com/how-to-use-cloudflare-tunnel-to-expose-multiple-local-services/)
+
