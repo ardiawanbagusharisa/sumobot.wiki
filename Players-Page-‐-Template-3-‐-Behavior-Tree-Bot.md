@@ -877,9 +877,8 @@ root = new Selector(
 
 #### Do's
 
-> [!NOTE]
-> **1. Always return Success from action nodes that complete**
->
+> [!NOTE]  
+> **1. Always return Success from action nodes that complete**  
 > Returning `Success` tells the selector "I handled this, stop." Returning `Failure` causes unexpected fallthrough to lower-priority branches.
 >
 > ```csharp
@@ -889,10 +888,8 @@ root = new Selector(
 >     return BTNode.State.Success;  // REQUIRED: Stop selector
 > }
 > ```
-
-> [!NOTE]
-> **2. Use Conditions to guard Actions in Sequences**
->
+> 
+> **2. Use Conditions to guard Actions in Sequences**  
 > Always structure as `Sequence(Condition, Action)`. The condition returns Failure to cause sequence failure, short-circuiting the action.
 >
 > ```csharp
@@ -908,10 +905,8 @@ root = new Selector(
 >     new ActionNode(AlwaysAttack)  // No check inside
 > )
 > ```
-
-> [!NOTE]
-> **3. Order Selector children by priority (most restrictive first)**
->
+> 
+> **3. Order Selector children by priority (most restrictive first)**  
 > Highest-priority behaviors should be attempted first. Attack (2500m range) before Approach (5m range) before Search.
 >
 > ```csharp
@@ -927,9 +922,8 @@ root = new Selector(
 
 #### Don'ts
 
-> [!NOTE]
-> **1. Don't return different states from action nodes inconsistently**
->
+> [!CAUTION]
+> **1. Don't return different states from action nodes inconsistently**  
 > Some actions return `Success`, some `Failure`, some `Running`. Use consistent patterns to avoid confusing selector behavior.
 >
 > ```csharp
@@ -947,9 +941,8 @@ root = new Selector(
 >     return BTNode.State.Success;
 > }
 > ```
-
-> [!NOTE]
-> **2. Don't nest Selectors within Selectors without clear purpose**
+> 
+> **2. Don't nest Selectors within Selectors without clear purpose**  
 >
 > Deep selector nesting creates confusing priority chains. Keep trees shallow (2-3 levels max) for readability.
 >
@@ -968,10 +961,8 @@ root = new Selector(
 >     idle
 > )
 > ```
-
-> [!NOTE]
-> **3. Don't forget that Sequences are AND logic (all must succeed)**
->
+> 
+> **3. Don't forget that Sequences are AND logic (all must succeed)**  
 > If any child in a sequence fails, the whole sequence fails and selector moves to next branch. This can cause unexpected fallthrough.
 >
 > ```csharp
