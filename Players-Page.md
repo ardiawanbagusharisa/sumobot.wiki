@@ -2,10 +2,8 @@
 > This page is dedicated for Sumobot players. 
 
 # Outlines 
-5. AI Templates 
-6. API 
-8. Programming Resources 
-9. Future Features 
+- Programming Resources 
+- Future Features 
 
 # 1. About 
 In Sumobot, a player controls a sumo robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-1, best-of-3, and best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There is only one mode of gameplay: real-time. There are three control modes: UI buttons, live command, and AI script. All winning converts to XP or coins, and can be used in the in-game market.  
@@ -76,6 +74,11 @@ Regardless of how advance your programming skills, you need to understand the ba
 * The `SumoAPI` interface,  
 * Action queue system.  
 
+Read our API here: . 
+
+> [!NOTE]  
+> For the detailed information, go to each of the script explanation. 
+
 **Available AI script templates**  
 | Category | Bot Script | Difficulty | Description |
 | --- | --- | --- | --- |
@@ -93,8 +96,6 @@ Regardless of how advance your programming skills, you need to understand the ba
 | | 11. **[PPO Bot]()** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
 | **Language Model** | 12. **[LLM Bot]()** | ⭐⭐⭐ | Large language model (API). |
 | | 13. **[SLM Bot]()** | ⭐⭐⭐ | Small language model (on-device). |
-
-*For the detailed information, go to each of the script explanation. 
 
 # 4. AI Script Submission & Competition 
 We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
