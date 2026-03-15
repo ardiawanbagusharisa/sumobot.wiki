@@ -494,7 +494,7 @@ where $\theta$ is the angle between facing direction and target direction.
 
 #### **Don'ts**
 
-> [!WARNING]
+> [!CAUTION]
 > 1. Don't make expensive calculations inside OnBotUpdate() without caching  
 > `OnBotUpdate()` is called ~10 times per second. Heavy computation (pathfinding, neural network inference) should be cached or moved to `OnBotInit()` or async handlers.
 >
@@ -563,6 +563,4 @@ where $\theta$ is the angle between facing direction and target direction.
 **Next Steps**:
 1. Uncomment `Submit()` to make the bot active
 2. Implement the empty `OnBattleStateChanged()` method
-3. Add more complex decision logic using state machines
-4. Integrate skill usage strategies
-5. Add collision-based defensive behaviors 
+3. Add more complex decision logic 
