@@ -64,18 +64,37 @@ Live command is one of the control mode player can use as an alternative control
 | `API` | [TBD] |
 
 ## 3.3 AI Script  
-We have provided many AI templates using various algorithms you can modify. Within the template script, you can call our API to gather game states and feed them into your AI brain. 
+
+As we mentioned, we aim to let the user gradually learning how to program a bot through game playing. Players may get into the game by using UI buttons, and once the are familiar with it, they can move to try writing a command, and ultimately write their own AI script. 
+
+We provide some AI script templates implementing various algorithms for the bots where player can easily modify and test them against each other within the game. Within the template script, you can call our API to gather game states and feed them into your AI brain. We categorize the templates into several categories. Each template script has a certain complexity (⭐). If you are new to programming, start with a template with fewer ⭐. 
+
+Each of template explanation includes an overview or flow diagrams and link to the script. Once you finish understanding a starting template, we encourage you to experiment by modifying the template to make small changes on the variables' values, or even the bot decision process. Ultimately, you can read through many templates. 
+
+Regardless of how advance your programming skills, you need to understand the basic of the game mechanics and read the [Template Bot]() and [Primitive Bot]() templates to understand: 
+* The `Bot` base class,  
+* The `SumoAPI` interface,  
+* Action queue system.  
 
 **Available AI script templates**  
-| **Categories** | **Algorithms** |
-| --- | --- | 
-| Template | `Dummy script` | 
-| Rule-based | `Primitive (if-else)`, `FSM`, `BT`, `Utility`, `Fuzzy` |
-| Computational Intelligence | `NN`, `MCTS`, `GA` |
-| Machine Learning | `NN`, `DQN`, `PPO` |
-| Language Model | `SLM-ActionGPT`, `Pre-builts` |
+| Category | Bot Script | Difficulty | Description |
+| --- | --- | --- | --- |
+| **Foundation** | 0. **[Template Bot]()**  |  | Framework fundamentals, API reference, action system. |
+| **Rule-Based** | 1. **[Primitive Bot]()** | ⭐ | If-else logic, simple decision making → new to AI programming. |
+| | 2. **[FSM Bot]()** | ⭐ | Finite state machines, state transitions → easy to debug. |
+| | 3. **[Behavior Tree Bot]()** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
+| | 4. **[Fuzzy Logic Bot]()** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
+| | 5. **[Utility AI Bot]()**  | ⭐ | Score-based action selection → maximum flexibility . |
+| **Evolution-based** | 6. **[GA Bot]()** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
+| **Tree-based** | 7. **[MCTS Bot]()** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **ML - Traditional** | 8. **[Neural Network Bot]()** | ⭐⭐ | Feedforward NN from scratch. |
+| | 9. **[Classification Bot]()** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **ML - Reinforcement Learning** | 10. **[DQN Bot]()** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
+| | 11. **[PPO Bot]()** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
+| **Language Model** | 12. **[LLM Bot]()** | ⭐⭐⭐ | Large language model (API). |
+| | 13. **[SLM Bot]()** | ⭐⭐⭐ | Small language model (on-device). |
 
-*For the detailed information, go to [players page - AI script & resources](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-AI-Scripts-&-Resources). 
+*For the detailed information, go to each of the script explanation. 
 
 # 4. AI Script Submission & Competition 
 We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
