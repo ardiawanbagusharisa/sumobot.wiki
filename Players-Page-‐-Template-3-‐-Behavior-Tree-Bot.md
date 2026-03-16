@@ -81,15 +81,15 @@ The tree evaluates branches top-to-bottom, executing the highest-priority valid 
 
 | Class/System | Purpose |
 |---|---|
-| **BTNode** | Abstract base class for all behavior tree nodes |
-| **Selector** | Composite node: tries children until one succeeds (OR) |
-| **Sequence** | Composite node: executes all children, stops on failure (AND) |
-| **ConditionNode** | Leaf node: evaluates boolean condition, returns Success/Failure |
-| **ActionNode** | Leaf node: executes action, returns Success/Failure/Running |
-| **BTNode.State** | Enum: Success, Failure, Running (status codes) |
-| **SumoAPI** | State queries, distance/angle calculations |
-| **SumoBotAPI** | Robot state wrapper (velocity, cooldowns, position) |
-| **DashAction/SkillAction/AccelerateAction** | Action implementations executed by leaf nodes |
+| `BTNode` | Abstract base class for all behavior tree nodes |
+| `Selector` | Composite node: tries children until one succeeds (OR) |
+| `Sequence` | Composite node: executes all children, stops on failure (AND) |
+| `ConditionNode` | Leaf node: evaluates boolean condition, returns Success/Failure |
+| `ActionNode` | Leaf node: executes action, returns Success/Failure/Running |
+| `BTNode.State` | Enum: Success, Failure, Running (status codes) |
+| `SumoAPI` | State queries, distance/angle calculations |
+| `SumoBotAPI` | Robot state wrapper (velocity, cooldowns, position) |
+| `DashAction/SkillAction/AccelerateAction` | Action implementations executed by leaf nodes |
 
 ---
 
