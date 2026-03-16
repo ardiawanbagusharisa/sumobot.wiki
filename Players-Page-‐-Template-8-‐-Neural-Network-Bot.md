@@ -1,5 +1,8 @@
 # AIBot_NN
 
+> [!NOTE] 
+> This doc is an explanation of `AIBot_NN`.
+
 ## Overview
 
 ### Algorithm & Approach
