@@ -65,17 +65,24 @@ We provide some AI script templates implementing various algorithms for the bots
 
 Each of template explanation includes an overview or flow diagrams and link to the script. Once you finish understanding a starting template, we encourage you to experiment by modifying the template to make small changes on the variables' values, or even the bot decision process. Ultimately, you can read through many templates. 
 
-Regardless of how advance your programming skills, you need to understand the basic of the game mechanics and read the [Template Bot]() and [Primitive Bot]() templates to understand: 
+Regardless of how advance your programming skills, you need to understand the basic of the game mechanics and read the Template Bot and Primitive Bot templates to understand: 
 * The `Bot` base class,  
 * The `SumoAPI` interface,  
 * Action queue system.  
 
-Read our API here: . 
+Available Bot script templates:  
+1. Foundation: `Template`
+2. Rule-based `Primitive`, `Finite State Machine`, `Behavior Tree`, `Fuzzy Logic`, `Utility AI`
+3. Evolution-based: `Genetic Algorithm`
+4. Tree-based: `Monte Carlo Tree Search`
+5. Machine Learning: `Neural Network`, `Classification`, `Proximal Policy Optimization`, `Deep Q-Network`
+6. Language Model: `Small Language Model`, `Large Language Model`
+
+Read more detail here: https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Bot-Script-Templates. 
 
 > [!NOTE]  
 > For the detailed information, go to each of the script explanation. 
 
-**Available AI script templates**  
 | Category | Bot Script | Difficulty | Description |
 | --- | --- | --- | --- |
 | **Foundation** | 0. **[Template Bot]()**  |  | Framework fundamentals, API reference, action system. |
