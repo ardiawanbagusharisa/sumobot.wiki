@@ -1,8 +1,23 @@
 # AIBot_LLM_ActionGPT (Vector Database Retrieval)
 
+> [!NOTE] 
+> This doc is the exaplanation of `AIBot_LLM_ActionGPT.cs`
 ## Overview
 
 ### Algorithm Explanation
+
+We originally want to create an LLM-based bot where it can read the game data and infer the output in real-time. However, after several preliminary experiments, we found that some LLM models inferred and produced the output much longer time than our smallest game tick (0.1s). That would always result in the latest actions performed based on the outdated/ expired game data, which is too late. Therefore, we apply a trick to show you how can we handle this issue, though not perfect. 
+
+Simple flow: 
+```
+1. Collect the training data from the game logs. 
+2. Clean and compile the log to fine tune the LLM model. 
+3. Fine-tune the LLM model. 
+4. Synthesize the synthetic data and feed it into the tuned LLM. 
+5. Store the generated output into a vector database. 
+6. For the inference, we use this vector database instead of directly using LLM. 
+```
+You can see the detail below. 
 
 The **Vector Database Retrieval** approach is a memory-based decision system that learns from past gameplay by storing state-action pairs and retrieving the most similar past situations when facing new decisions.
 
