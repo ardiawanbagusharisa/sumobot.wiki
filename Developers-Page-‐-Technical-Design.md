@@ -15,7 +15,6 @@
      - API 
      - AI Templates 
      - AI Script Submission 
-5. Future Features 
 
 ---
 
@@ -179,3 +178,10 @@ Here are some vfxs that we need:
 ## 1.9 UI System 
 All UI elements on the scene should be under a panel parent depending on the functionality. All the panels should be under the same canvas root to make sure they are responsive and manageable.  
 [UI image]
+
+---
+
+# Future Features 
+- Upgradeable Bot Modules: Sensors, Brain, Cosmetic
+- Procedural Arena & obstacle 
+- Periodical tournament (quarter) 
