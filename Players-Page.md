@@ -1,10 +1,6 @@
 > [!NOTE]
 > This page is dedicated for Sumobot players. 
 
-# Outlines 
-- Programming Resources 
-- Future Features 
-
 # 1. About 
 In Sumobot, a player controls a sumo robot, compete another opponent by pushing the other opponent's robot out from the arena. The arena is circle-shaped, and there is limited timer of 60 seconds for each round. The game will be played as best-of-1, best-of-3, and best-of-5 rounds. There are 3 player modes: PvP, PvAI, and AIvAI. There is only one mode of gameplay: real-time. There are three control modes: UI buttons, live command, and AI script. All winning converts to XP or coins, and can be used in the in-game market.  
 [Header image]  
@@ -104,3 +100,26 @@ We intend to host a competition where we will open three leaderboards that are a
 3. Players submit the AI script by informing me Sumobot team through email, and then push a PR from the forked repository. Specifically, using this format: In the "`Competition`" folder, each player must create new folder "`<Developer name with no space>`". Then, put the modified script and rename it "`Bot<algorithm_name_with_no_space><version_if_any>`". 
 4. Then, the Sumobot team will validate it through semi-auto validation using LLM. 
 5. Once it reached the deadline, we will perform the simulations. We will make it as publicly available as possible. 
+
+---
+
+# Programming Resources 
+
+## AI Overview  
+* [Machine Learning Summary](https://www.youtube.com/watch?v=Fa_V9fP2tpU) 
+* [Generative AI Overview](https://www.youtube.com/watch?v=2IK3DFHRFfw)
+* [Gen AI with LLM](https://www.deeplearning.ai/courses/generative-ai-with-llms/) 
+
+## Introductory Course 
+* [AI for Everyone](https://www.deeplearning.ai/courses/ai-for-everyone/)
+* [Gen AI for Everyone](https://www.deeplearning.ai/courses/generative-ai-for-everyone/)
+* [AI powered Game](https://www.deeplearning.ai/short-courses/building-an-ai-powered-game/)
+* [ML for Games](https://huggingface.co/learn/ml-games-course/unit0/introduction)
+* [Deep RL in Games](https://huggingface.co/learn/deep-rl-course/unit0/introduction)
+* [Agent Course](https://huggingface.co/learn/agents-course/unit0/introduction)
+* [Unity ML](https://www.youtube.com/watch?v=zPFU30tbyKs&list=PLzDRvYVwl53vehwiN_odYJkPBzcqFw110)
+
+## Specialization 
+* [ML](https://www.deeplearning.ai/courses/machine-learning-specialization/)
+* [GAN](https://www.deeplearning.ai/courses/generative-adversarial-networks-gans-specialization/) 
+* [DL](https://www.deeplearning.ai/courses/deep-learning-specialization/)
