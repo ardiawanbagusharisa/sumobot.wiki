@@ -65,11 +65,6 @@ We provide some AI script templates implementing various algorithms for the bots
 
 Each of template explanation includes an overview or flow diagrams and link to the script. Once you finish understanding a starting template, we encourage you to experiment by modifying the template to make small changes on the variables' values, or even the bot decision process. Ultimately, you can read through many templates. 
 
-Regardless of how advance your programming skills, you need to understand the basic of the game mechanics and read the Template Bot and Primitive Bot templates to understand: 
-* The `Bot` base class,  
-* The `SumoAPI` interface,  
-* Action queue system.  
-
 Available Bot script templates:  
 1. Foundation: `Template`
 2. Rule-based `Primitive`, `Finite State Machine`, `Behavior Tree`, `Fuzzy Logic`, `Utility AI`
@@ -78,27 +73,28 @@ Available Bot script templates:
 5. Machine Learning: `Neural Network`, `Classification`, `Proximal Policy Optimization`, `Deep Q-Network`
 6. Language Model: `Small Language Model`, `Large Language Model`
 
-Read more detail here: https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Bot-Script-Templates. 
-
-> [!NOTE]  
-> For the detailed information, go to each of the script explanation. 
+Regardless of how advance your programming skills, start with reading the [Core Concept](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-API), [API](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-API), [Template Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-0-%E2%80%90-Template-Bot), and [Primitive Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-1-%E2%80%90-Primitive-Bot) templates to understand: 
+* The `Bot` base class. 
+* The `SumoAPI` interface. 
+* Action queue system. 
+* Basic game mechanics.  
 
 | Category | Bot Script | Difficulty | Description |
 | --- | --- | --- | --- |
-| **Foundation** | 0. **[Template Bot]()**  |  | Framework fundamentals, API reference, action system. |
-| **Rule-Based** | 1. **[Primitive Bot]()** | ⭐ | If-else logic, simple decision making → new to AI programming. |
-| | 2. **[FSM Bot]()** | ⭐ | Finite state machines, state transitions → easy to debug. |
-| | 3. **[Behavior Tree Bot]()** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
-| | 4. **[Fuzzy Logic Bot]()** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
-| | 5. **[Utility AI Bot]()**  | ⭐ | Score-based action selection → maximum flexibility . |
-| **Evolution-based** | 6. **[GA Bot]()** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
-| **Tree-based** | 7. **[MCTS Bot]()** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
-| **ML - Traditional** | 8. **[Neural Network Bot]()** | ⭐⭐ | Feedforward NN from scratch. |
-| | 9. **[Classification Bot]()** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
-| **ML - Reinforcement Learning** | 10. **[DQN Bot]()** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
-| | 11. **[PPO Bot]()** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
-| **Language Model** | 12. **[LLM Bot]()** | ⭐⭐⭐ | Large language model (API). |
-| | 13. **[SLM Bot]()** | ⭐⭐⭐ | Small language model (on-device). |
+| **Foundation** | 0. **[Template Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-0-%E2%80%90-Template-Bot)**  |  | Framework fundamentals, API reference, action system. |
+| **Rule-Based** | 1. **[Primitive Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-1-%E2%80%90-Primitive-Bot)** | ⭐ | If-else logic, simple decision making → new to AI programming. |
+| | 2. **[FSM Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-2-%E2%80%90-FSM-Bot)** | ⭐ | Finite state machines, state transitions → easy to debug. |
+| | 3. **[Behavior Tree Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-3-%E2%80%90-Behavior-Tree-Bot)** | ⭐ | Hierarchical task decomposition → reusable hierarchical components. |
+| | 4. **[Fuzzy Logic Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-4-%E2%80%90-Fuzzy-Logic-Bot)** | ⭐ | Gradual membership functions → smooth, human-like decisions. |
+| | 5. **[Utility AI Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-5--%E2%80%90-Utility-Bot)**  | ⭐ | Score-based action selection → maximum flexibility . |
+| **Evolution-based** | 6. **[GA Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-6-%E2%80%90-Template-Bot)** | ⭐⭐ | Treat actions as a gene that can evolve using Genetic Algorithm. |
+| **Tree-based** | 7. **[MCTS Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-7-%E2%80%90-Monte-Carlo-Tree-Search-Bot)** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **ML - Traditional** | 8. **[Neural Network Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-8-%E2%80%90-Neural-Network-Bot)** | ⭐⭐ | Feedforward NN from scratch. |
+| | 9. **[Classification Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-9-%E2%80%90-ML-Classification-Bot)** | ⭐⭐ | Planning the actions using Monte Carlo tree search. |
+| **ML - Reinforcement Learning** | 10. **[DQN Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-10-%E2%80%90-Deep-Q%E2%80%90Network-Bot)** | ⭐⭐⭐ | Deep Q-Learning reinforcement learning. |
+| | 11. **[PPO Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-11-%E2%80%90-Proximal-Policy-Optimization)** | ⭐⭐⭐ | Proximal Policy Optimization RL. |
+| **Language Model** | 12. **[LLM Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-12-%E2%80%90-Small-Language-Model)** | ⭐⭐⭐ | Large language model (API). |
+| | 13. **[SLM Bot](https://github.com/ardiawanbagusharisa/sumobot/wiki/Players-Page-%E2%80%90-Template-13-%E2%80%90-Large-Language-Model)** | ⭐⭐⭐ | Small language model (on-device). |
 
 # 4. AI Script Submission & Competition 
 We intend to host a competition where we will open three leaderboards that are associated with the input types (UI buttons, live command, AI script). The first initial trial will be an AI script competition in February-March 2026. Because of our limitation, this initial competitions will be held as follows: 
