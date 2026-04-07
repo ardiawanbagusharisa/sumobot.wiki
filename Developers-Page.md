@@ -36,6 +36,55 @@ If you want to do your task, follow these steps:
 7. **Team do pull or fetch**. 
 <img src="https://github.com/ardiawanbagusharisa/sumobot/blob/main/Wiki/Figure/Git%20Flow.png" width="600" title="Our Git Flow" alt="Our Git Flow"/>
 
+```mermaid
+sequenceDiagram
+    participant DevA
+    participant DevB
+    box Sumobot repo
+    participant Main as Sumobot/main
+    participant BranchA as Sumobot/branch-A
+    participant BranchB as Sumobot/branch-B
+    end
+
+    %% Clone (from main)
+    Main->>DevA: Clone repository
+    Main->>DevB: Clone repository
+
+    %% Issue (conceptual, not a system actor)
+    DevA->>DevA: Create Issue
+
+    %% Branch creation (from main → branches)
+    Main->>BranchA: Create branch-A
+    Main->>BranchB: Create branch-B
+
+    %% Checkout
+    BranchA->>DevA: Fetch & checkout branch-A
+    BranchB->>DevB: Fetch & checkout branch-B
+
+    %% Development
+    DevA->>DevA: Develop & commit (local branch-A)
+    DevB->>DevB: Develop & commit (local branch-B)
+
+    %% Push (local → remote branch)
+    DevA->>BranchA: Push commits
+    DevB->>BranchB: Push commits
+
+    %% Pull Request (branch → main)
+    BranchA->>Main: Create PR & request merge
+    BranchB->>Main: Create PR & request merge
+
+    %% Merge (main receives changes)
+    Main->>Main: Merge branch-A
+    Main->>Main: Merge branch-B
+
+    %% Sync after merge (main → devs)
+    Main->>DevA: Pull latest main
+    Main->>DevB: Pull latest main
+
+    %% Update local branches
+    DevA->>DevA: Merge/Rebase main into branch-A
+    DevB->>DevB: Merge/Rebase main into branch-B
+```
 ## 2.3 Coding Style 
 
 We are using Unity 6000f with Visual Studio 2022 as the IDE. Inspired by standards [C# conventions](https://github.com/ktaranov/naming-convention/blob/master/C%23%20Coding%20Standards%20and%20Naming%20Conventions.md), we provide our coding style you need to follow. Our intention is to provide comprehensive source code so that even beginner programmer can comprehend. 
