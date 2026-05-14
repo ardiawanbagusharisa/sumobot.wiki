@@ -105,15 +105,16 @@ This means: **Nearest neighbor in game state space ≈ near-optimal action**
 ### Workflow Pipeline (Data → Training → Serving)
 
 ```
-1️⃣ GAMEPLAY PHASE
-   └─ 6 skilled human players play Sumobot matches
-      (or game simulations)
-      Each frame records: (state_5D, action_taken)
-      Result: ~1.2 million state-action pairs
+1️⃣ DATA COLLECTION
+   └─ Public dataset: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
+      Source: Game simulations and human gameplay
+      Contains: ~1.2 million state-action pairs
+      Format: Each frame records (state_5D, action_taken)
+      Loaded via: dataset_helper.get_dataset() utility
 
 2️⃣ DATA EXPORT
    └─ Convert game logs to JSONL format
-      state: "AngleToEnemy=63.55, AngleToEnemyScore=0.45, ..."
+      state: "EnemyAngle=63.55, EnemyAngleScore=0.45, ..."
       action: "Accelerate 0.5" or "TurnRight 0.3"
 
 3️⃣ OPTIONAL: MODEL FINE-TUNING (Qwen2.5-0.5B LLM)
@@ -170,7 +171,6 @@ public class AIBot_LLM_ActionGPT : Bot
 {
     public override string ID => "Bot_LLM";
     public override SkillType DefaultSkillType => SkillType.Stone;
-    public override bool UseAsync => true;
 
     public string APIEndpoint = "http://localhost:9999/query";
     public bool isGenerating = false;
@@ -180,7 +180,6 @@ public class AIBot_LLM_ActionGPT : Bot
 **Breakdown:**
 - `ID`: Bot identifier for logging and UI
 - `DefaultSkillType`: Which ability to use (Stone costume) when `Skill` action is triggered
-- `UseAsync`: Flag telling engine this bot can handle non-blocking operations (queries that take 1+ frames)
 - `APIEndpoint`: URL where the Milvus API server listens (default: localhost for local dev, must update for deployment)
 - `isGenerating`: Prevents overlapping queries (if 1st query still pending from previous frame, don't send 2nd query)
 - `api`: Reference to game state provider (injected at runtime)
@@ -357,42 +356,82 @@ public string GenerateState()
 
     var facingToOutside = Vector2.Dot(facingDir, centerToMe);
 
-    return $"AngleToEnemy={signedAngle:F2}, AngleToEnemyScore={signedAngleScore:F2}, " +
-           $"DistanceToEnemyScore={distanceToEnemy:F2}, NearBorderArenaScore={nearArena:F2}, " +
-           $"FacingToArena={facingToOutside:F2}.";
+    // OLD FORMAT (for public Milvus container compatibility):
+    // return $"AngleToEnemy={signedAngle:F2}, AngleToEnemyScore={signedAngleScore:F2}, " +
+    //        $"DistanceToEnemyScore={distanceToEnemy:F2}, NearBorderArenaScore={nearArena:F2}, " +
+    //        $"FacingToArena={facingToOutside:F2}.";
+
+    // NEW FORMAT (standardized with SLM - Line 108):
+    return $"EnemyAngle={signedAngle:F2} EnemyAngleScore={signedAngleScore:F2} " +
+           $"EnemyDistance={distanceToEnemy:F2} BotArena={nearArena:F2} " +
+           $"FaceArena={facingToOutside:F2}";
 }
 ```
 
+> [!WARNING]
+> **Feature Name Format Change**: The feature names have been standardized across SLM and LLM implementations.
+>
+> **Old Format (Public Milvus Container - Legacy):**
+> ```
+> "AngleToEnemy=63.55, AngleToEnemyScore=0.45, DistanceToEnemyScore=0.81,
+>  NearBorderArenaScore=0.18, FacingToArena=-0.48."
+> ```
+>
+> **New Format (Current Training & Unity - Line 108 in AIBot_LLM_ActionGPT.cs):**
+> ```
+> "EnemyAngle=63.55 EnemyAngleScore=0.45 EnemyDistance=0.81
+>  BotArena=0.18 FaceArena=-0.48"
+> ```
+>
+> **Key Changes:**
+> - `AngleToEnemy` → `EnemyAngle`
+> - `AngleToEnemyScore` → `EnemyAngleScore`
+> - `DistanceToEnemyScore` → `EnemyDistance`
+> - `NearBorderArenaScore` → `BotArena`
+> - `FacingToArena` → `FaceArena`
+> - Removed commas (spaces only)
+> - Removed trailing period
+>
+> **Important for Players**:
+> - The **public Milvus container** uses the **OLD format** (with commas and old names)
+> - If you run `train_llm.ipynb` yourself and create a new Milvus database, you **MUST update Line 108** in `AIBot_LLM_ActionGPT.cs` to use the **NEW format** (without commas, new names)
+> - This ensures your Unity bot's prompt format matches your trained Milvus database
+
 **5-Feature Extraction Explained:**
 
-| Feature | Calculation | Range | Meaning |
-|---------|-------------|-------|---------|
-| **AngleToEnemy** | `api.Angle()` | -180 to +180° | Raw degrees to enemy |
-| **AngleToEnemyScore** | `api.Angle(normalized: true)` | -1.0 to +1.0 | Normalized angle |
-| **DistanceToEnemyScore** | `1 - DistanceNormalized()` | 0.0 to 1.0 | Closeness (1=touching, 0=far) |
-| **NearBorderArenaScore** | `distance_to_arena / arena_radius` | 0.0 to 1.0+ | Distance from edge (0=center, 1+=past edge) |
-| **FacingToArena** | `dot(facing_dir, center_dir)` | -1.0 to +1.0 | Alignment (1=facing center, -1=facing edge) |
+| Feature (New Name) | Old Name | Calculation | Range | Meaning |
+|---------|----------|-------------|-------|---------|
+| **EnemyAngle** | AngleToEnemy | `api.Angle()` | -180 to +180° | Raw degrees to enemy |
+| **EnemyAngleScore** | AngleToEnemyScore | `api.Angle(normalized: true)` | -1.0 to +1.0 | Normalized angle |
+| **EnemyDistance** | DistanceToEnemyScore | `1 - DistanceNormalized()` | 0.0 to 1.0 | Closeness (1=touching, 0=far) |
+| **BotArena** | NearBorderArenaScore | `distance_to_arena / arena_radius` | 0.0 to 1.0+ | Distance from edge (0=center, 1+=past edge) |
+| **FaceArena** | FacingToArena | `dot(facing_dir, center_dir)` | -1.0 to +1.0 | Alignment (1=facing center, -1=facing edge) |
 
-**Concrete Example:**
+**Concrete Example (New Format):**
 ```
 Enemy at 45° (northeast), 20 units away, we're 50 units from center
 Facing angle: 30° (slightly left of towards enemy)
 
 ↓ Extract:
 
-AngleToEnemy = 45.0°
-AngleToEnemyScore = 0.25 (45/180 normalized)
-DistanceToEnemyScore = 0.76 (1 - 0.24 normalized)
-NearBorderArenaScore = 0.50 (50 units / 100 radius = 0.5)
-FacingToArena = 0.87 (cos(15°) = facing mostly center)
+EnemyAngle = 45.0°
+EnemyAngleScore = 0.25 (45/180 normalized)
+EnemyDistance = 0.76 (1 - 0.24 normalized)
+BotArena = 0.50 (50 units / 100 radius = 0.5)
+FaceArena = 0.87 (cos(15°) = facing mostly center)
 
-↓ Format as String:
+↓ Format as String (NEW):
 
-"AngleToEnemy=45.00, AngleToEnemyScore=0.25, DistanceToEnemyScore=0.76, 
+"EnemyAngle=45.00 EnemyAngleScore=0.25 EnemyDistance=0.76
+ BotArena=0.50 FaceArena=0.87"
+
+↓ Format as String (OLD - for public Milvus container):
+
+"AngleToEnemy=45.00, AngleToEnemyScore=0.25, DistanceToEnemyScore=0.76,
  NearBorderArenaScore=0.50, FacingToArena=0.87."
 ```
 
-This string is then sent to the API server.
+This string is then sent to the API server. **Make sure the format matches your Milvus database training data!**
 
 #### GetAction - Action Type Mapping
 
@@ -497,7 +536,18 @@ def parse_state_string(state_str: str) -> Dict[str, float]:
     return state_dict
 ```
 
-**Input → Output:**
+> [!NOTE]
+> **Parser Compatibility**: The `parse_state_string` function splits by **comma** (`,`), which works for the **OLD format**.
+>
+> If you train with the **NEW format** (space-separated, no commas), you need to update the parser to split by spaces instead:
+> ```python
+> # For NEW format (space-separated):
+> for part in state_str.split():  # Split by whitespace instead of comma
+>     if "=" in part:
+>         # ... rest same
+> ```
+
+**Input → Output (OLD Format):**
 ```
 Input: "AngleToEnemy=45.00, AngleToEnemyScore=0.25, ... FacingToArena=0.87."
 
@@ -508,6 +558,19 @@ Input: "AngleToEnemy=45.00, AngleToEnemyScore=0.25, ... FacingToArena=0.87."
 ↓ split by equals
 
 {"AngleToEnemy": 45.0, "AngleToEnemyScore": 0.25, ...}
+```
+
+**Input → Output (NEW Format):**
+```
+Input: "EnemyAngle=45.00 EnemyAngleScore=0.25 ... FaceArena=0.87"
+
+↓ split by space
+
+["EnemyAngle=45.00", "EnemyAngleScore=0.25", ... ]
+
+↓ split by equals
+
+{"EnemyAngle": 45.0, "EnemyAngleScore": 0.25, ...}
 ```
 
 #### Vector Database Query
@@ -675,7 +738,9 @@ export_dataset(
 ```
 
 **Process:**
-1. Load game logs (1.2M state-action pairs from previous games)
+1. Load game logs from **HuggingFace dataset**: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
+   - 1.2M state-action pairs from game simulations
+   - Loaded via `get_dataset()` helper function
 2. Sample if too large (memory constraint)
 3. Split 90% train / 10% validation
 4. Export as JSONL:

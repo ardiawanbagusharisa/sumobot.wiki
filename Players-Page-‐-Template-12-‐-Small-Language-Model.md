@@ -43,7 +43,7 @@ INFERENCE (Transformer Forward Pass)
 │  │
 │  ├─ Embedding: Convert IDs → embedding vectors [batch, seq_len, 192]
 │  │
-│  ├─ Positional encoding: Add position information
+│  ├─ Positional encoding: Add LEARNED position embeddings
 │  │
 │  ├─ Transformer blocks (3 layers):
 │  │  ├─ Self-attention (4 heads):
@@ -83,7 +83,7 @@ AUTOREGRESSIVE GENERATION (Iterative Decoding)
 │  │  ├─ Option B: Top-K sampling (with temperature)
 │  │  │  probs = softmax(logits_last / temperature)
 │  │  │  next_token ~ probs (top-K only)
-│  │  └─ Used in code: Argmax (greedy)
+│  │  └─ Used in Unity bot: Argmax (greedy)
 │  │
 │  ├─ Step 5: Check stop conditions
 │  │  ├─ If token = "\n": Break (end of line)
@@ -129,7 +129,7 @@ Transform game decision-making into language generation
 #### Core Concepts
 
 **Small Language Model (SLM)**:
-- **Transformer architecture**: Encoder-only (or decoder-only) neural network using self-attention
+- **Transformer architecture**: Decoder-only neural network using self-attention
 - **Self-attention**: Each token attends to all previous tokens (causal masking)
 - **Autoregressive**: Generate one token at a time, using previous tokens as context
 - **Causal masking**: Future tokens masked (can't peek ahead)
@@ -162,15 +162,15 @@ Each position processes through 4 independent attention heads:
 Head 1 (Syntax):      Attends to nearby tokens only
   "Enemy" → focuses on "Bot"(far), "Pos"(medium), "="(near)
   Pattern: Grammar/syntax structure
-  
+
 Head 2 (Semantics):   Attends to semantically related tokens
   "Enemy" → focuses on action implications, relevant state
   Pattern: Meaning dependencies
-  
+
 Head 3 (Coordinates): Numeric pattern recognition
   Numbers [2,23,2,25] attend to each other
   Pattern: Coordinate relationships
-  
+
 Head 4 (Temporal):    Sequential processing
   Recent tokens attended more than distant
   Pattern: Information decay with distance
@@ -230,7 +230,7 @@ Output x₂ [128, 192]
 
 Processed through **3 identical blocks** in sequence.
 
-**Causal Masking**: 
+**Causal Masking**:
 
 ```math
 \text{mask}[i,j] =
@@ -240,11 +240,11 @@ Processed through **3 identical blocks** in sequence.
 \end{cases}
 ```
 
-$$\text{mask}[i,j] = \begin{cases} 0 & \text{if } j \leq i \\ -\infty & \text{if } j > i \end{cases}$$  
+$$\text{mask}[i,j] = \begin{cases} 0 & \text{if } j \leq i \\ -\infty & \text{if } j > i \end{cases}$$
 ​
-Applied in attention computation: 
+Applied in attention computation:
 
-$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + \text{mask}\right) V$$  
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}} + \text{mask}\right) V$$
 
 Visualization (4-token sequence):
 ```
@@ -270,7 +270,7 @@ Mask matrix (before softmax):
 
 $$P(x_{1:n}) = \prod_{t=1}^{n} P(x_t | x_{1:t-1})$$
 
-Each token probability:  
+Each token probability:
 $$P(x_t | x_{1:t-1}) = \frac{\exp(\text{logits}_t[x_t])}{\sum_v \exp(\text{logits}_t[v])}$$
 
 **Generation Process Visualization**:
@@ -280,27 +280,27 @@ Step 1: Prompt = "BotPos=[2.23,2.25] ... Result:"
         Forward pass → output logits [vocab_size]
         Argmax → token="FWD" (ID=42)
         ✓ Generated: ["FWD"]
-        
+
 Step 2: Prompt + "FWD" = "... Result: FWD"
         Tokens: [..., 456, 42]
         Forward pass → output logits [vocab_size]
         Argmax → token="0" (ID=105)
         ✓ Generated: ["FWD", "0"]
-        
+
 Step 3: Prompt + "FWD0" = "... Result: FWD0"
         Tokens: [..., 456, 42, 105]
         Forward pass → output logits [vocab_size]
         Argmax → token="." (ID=118)
         ✓ Generated: ["FWD", "0", "."]
-        
+
 Step 4: Prompt + "FWD0." = "... Result: FWD0."
         Tokens: [..., 456, 42, 105, 118]
         Forward pass → output logits [vocab_size]
         Argmax → token="5" (ID=156)
         ✓ Generated: ["FWD", "0", ".", "5"]
-        
+
 ...
-        
+
 Final: "FWD0.5 TL0.3 SK" (stop when token=newline)
 ```
 
@@ -309,10 +309,10 @@ Final: "FWD0.5 TL0.3 SK" (stop when token=newline)
 - Each step's choice affects future possibilities
 - Sampling compounds: error at step 3 influences step 4's predictions
 
-**Softmax Normalization** (Converting logits to probabilities):  
+**Softmax Normalization** (Converting logits to probabilities):
 $$\text{softmax}(z_i) = \frac{\exp(z_i)}{\sum_j \exp(z_j)}$$
 
-Numerically stable form (subtract max to prevent overflow):  
+Numerically stable form (subtract max to prevent overflow):
 $$\text{softmax}(z_i) = \frac{\exp(z_i - \max(z))}{\sum_j \exp(z_j - \max(z))}$$
 
 **Example**:
@@ -339,27 +339,29 @@ Softmax:    [20.09/24.03, 2.718/24.03, 1.221/24.03]
 
 **Positional Encoding** (Adding position information to embeddings):
 
-Transformer needs to know token positions. Use sinusoidal functions:
+```python
+self.pos_embedding = nn.Embedding(block_size, n_embed)
+```
 
-$$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{model}}}\right)$$
+**How Learned Embeddings Work**:
 
-$$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{model}}}\right)$$
+Instead of fixed sine/cosine functions, the model **learns** a unique embedding vector for each position (0 to 127) during training through backpropagation.
+
+$$PE_{learned}[pos] = E_{position}[pos]$$
 
 Where:
+- $E_{position}$ = learnable weight matrix [block_size × embed_dim] = [128 × 192]
 - $pos$ = position in sequence (0 to 127)
-- $i$ = dimension index (0 to 95, for 192-dim embeddings)
-- $d_{model}$ = embedding dimension (192)
 
 **Visualization** (4-token sequence, 8-dim embedding):
 ```
-Position 0:  [sin(0),    cos(0),    sin(0),    cos(0),   ...]  = [0.00,  1.00,  0.00,  1.00, ...]
-Position 1:  [sin(1),    cos(1),    sin(10),   cos(10),  ...]  = [0.84,  0.54,  -0.54, -0.84, ...]
-Position 2:  [sin(2),    cos(2),    sin(20),   cos(20),  ...]  = [0.91, -0.42,  0.91, -0.42, ...]
-Position 3:  [sin(3),    cos(3),    sin(30),   cos(30),  ...]  = [0.14, -0.99,  -0.99, 0.13, ...]
-             └─ oscillates at freq 1 ─┘  └─ oscillates at freq 10 ─┘
+Position 0:  E[0] = [0.23, -0.15, 0.88, ..., -0.41]  ← Learned during training
+Position 1:  E[1] = [-0.12, 0.76, -0.34, ..., 0.92]  ← Different for each position
+Position 2:  E[2] = [0.45, -0.89, 0.12, ..., 0.33]   ← No mathematical formula
+Position 3:  E[3] = [-0.67, 0.21, -0.55, ..., 0.14]  ← Optimized by gradient descent
 
-Each position gets unique "fingerprint" of sine/cosine waves
-→ Transformer learns which positions are close vs far apart
+Each position gets a learned vector that the model optimizes
+→ Model discovers which positions should be similar/different
 ```
 
 **Token Embedding** (Mapping token IDs to dense vectors):
@@ -372,16 +374,30 @@ Where $E$ is embedding matrix [vocab_size × embed_dim] = [300 × 192]
 ```
 Token ID (integer): 42 ("FWD" action)
      ↓
-Token lookup: E[42] → [0.23, -0.15, 0.88, ..., -0.41]  [192-dim embeddin]
+Token lookup: E[42] → [0.23, -0.15, 0.88, ..., -0.41]  [192-dim embedding]
      ↓ (add)
-Positional encoding: PE[pos] → [0.0, 1.0, 0.84, 0.54, ..., -0.99]  [192-dim]
+Positional embedding: PE[pos] → [0.12, 0.45, -0.22, 0.78, ..., 0.19]  [192-dim learned]
      ↓
-Input to Transformer: [0.23, 0.85, 1.72, 1.54, ...]  [pos + embedding combined]
+Input to Transformer: [0.35, 0.30, 0.66, 1.19, ...]  [token + position combined]
      ↓
 Self-attention uses these enriched vectors (encode both identity + position)
 ```
 
-**Key Insight**: Position encoding allows transformer to know "which token is 1st, 2nd, etc." without explicit position input.
+**Key Insight**: Learned embeddings allow the model to discover optimal positional representations for the specific task (game action generation), rather than using a fixed mathematical formula.
+
+**Comparison: Learned vs Sinusoidal**:
+```
+Sinusoidal (original Transformer paper):
+  ✓ No parameters to learn
+  ✓ Can extrapolate to longer sequences
+  ✗ Fixed pattern may not be optimal for all tasks
+
+Learned (this implementation):
+  ✓ Optimized specifically for game action sequences
+  ✓ Can capture task-specific positional patterns
+  ✗ Adds parameters (~25K for 128×192)
+  ✗ Cannot extrapolate beyond block_size=128
+```
 
 #### Training Overview (from train_slm.ipynb)
 
@@ -390,40 +406,57 @@ TRAINING PIPELINE:
 ──────────────────
 
 1. DATA COLLECTION:
+   - Public dataset: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
    - Gameplay logs with (game state, actions taken)
-   - Format: "BotPos=[...] BotRot=... FWD0.5 TL0.3 SK"
+   - Loaded via dataset_helper.get_dataset()
+   - Format options: txt, jsonl
+   - completion_mode="short" for compact action sequences
 
 2. TOKENIZATION TRAINING:
-   - BPE tokenizer trained on dataset
+   - BPE tokenizer trained on dataset using HuggingFace tokenizers library
+   - Tokenizer(models.BPE()) with ByteLevel pre-tokenizer
    - Learns merge operations for frequent byte pairs
-   - Vocabulary size: ~300 tokens
+   - Special tokens: ["<PAD>"]
+   - Vocabulary size: ~300 tokens (depends on training data)
+   - Saves to: Resources/ML/Tokenizer/action_tokenizer.json
 
 3. MODEL TRAINING (PyTorch):
    - Architecture:
-     ├─ Embedding: vocab_size → 192-dim vectors
+     ├─ Token Embedding: vocab_size → 192-dim vectors
+     ├─ Position Embedding: LEARNED (nn.Embedding, not sinusoidal)
      ├─ 3 transformer blocks
      │  ├─ 4 attention heads
      │  ├─ Head size: 192/4 = 48
      │  └─ MLP: 192 → 768 → 192
      └─ Output: Linear(192 → vocab_size)
-   
+
    - Training loop:
-     ├─ Load batch of sequences (block_size=128)
+     ├─ Load batch of sequences (batch_size=256, block_size=128)
+     ├─ Sequential batching via line_token_stream()
+     ├─ Pad/trim to block_size + 1 (for teacher forcing)
      ├─ Forward pass → logits [batch, seq_len, vocab_size]
      ├─ Loss = Cross-Entropy(logits, targets)
-     ├─ Backprop: ∇Loss
-     ├─ Update: θ ← θ − lr × ∇Loss
+     ├─ Backprop: ∇Loss via AdamW optimizer
+     ├─ Update: θ ← θ − lr × ∇Loss (lr=1e-4)
      └─ Repeat for 5000 iterations
+
+   - Validation:
+     ├─ Eval every 100 steps
+     └─ Monitor train vs validation loss
 
 4. EXPORT:
    - Convert PyTorch → ONNX format
-   - Quantize to FP16 (half precision)
+   - Dynamic axes for variable sequence length
+   - Opset version 13
+   - Quantize to FP16 (half precision) using onnxconverter_common
+   - Output: action_gpt_fp16.onnx
    - Load into Unity via InferenceEngine
 
 5. INFERENCE:
-   - Model runs on CPU via ONNX Runtime
-   - Generate tokens iteratively
+   - Model runs on CPU via ONNX Runtime (Unity.InferenceEngine.Worker)
+   - Generate tokens iteratively (autoregressive)
    - Decode to action string
+   - Parse and execute in game
 ```
 
 #### Related Classes & Systems
@@ -443,30 +476,34 @@ TRAINING PIPELINE:
 ### AIBot_SLM_ActionGPT Class: Bot Template Properties
 
 ```csharp
-public class AIBot_SLM_ActionGPT : Bot
+namespace ML.LanguageModels
 {
-    public override string ID => "Bot_SLM";
-    public override SkillType DefaultSkillType => SkillType;
-    public override bool UseAsync => true;
+    public class AIBot_SLM_ActionGPT : Bot
+    {
+        public override string ID => "SLM";
+        public override SkillType DefaultSkillType => SkillType;
 
-    public SkillType SkillType = SkillType.Stone;
+        public SkillType SkillType = SkillType.Stone;
 
-    public Model runtimeModel;
-    public Worker engine;
-    private SumoAPI api;
-    private ModelState modelLoadState = ModelState.Standby;
-    private BPETokenizer tokenizer;
-    private BattleState state;
-    private bool isGenerating = false;
+        public Model runtimeModel;
+        public Worker engine;
+        private SumoAPI api;
+        private ModelState modelLoadState = ModelState.Standby;
+        private BPETokenizer tokenizer;
+        private BattleState state;
+        private bool isGenerating = false;
 
-    private string prompt;
+        private string prompt;
+    }
 }
 ```
 
 **Bot Template**:
-- **`ID`** ("Bot_SLM"): Bot identifier
+- **`ID`** ("SLM"): Bot identifier
 - **`DefaultSkillType`** (Stone): Default skill ability
-- **`UseAsync`** (true): Enable async inference (non-blocking)
+
+> [!NOTE]
+> **No `UseAsync` Property**: Earlier versions may have documented a `UseAsync` property, but it **does not exist** in the current Bot base class implementation. The async behavior is handled internally via `async Task RunInference()`.
 
 **Model & Tokenizer**:
 - **`runtimeModel`**: Loaded ONNX transformer model (contains weights)
@@ -484,20 +521,20 @@ public class AIBot_SLM_ActionGPT : Bot
 ### Method: OnBotInit
 
 ```csharp
-    public override void OnBotInit(SumoAPI botAPI)
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+    string tokenizerPath = $"ML/Tokenizer/action_tokenizer";
+    TextAsset tokenizerAsset = Resources.Load<TextAsset>(tokenizerPath);
+    if (tokenizerAsset == null)
     {
-        api = botAPI;
-        string tokenizerPath = $"ML/Tokenizer/action_tokenizer";
-        TextAsset tokenizerAsset = Resources.Load<TextAsset>(tokenizerPath);
-        if (tokenizerAsset == null)
-        {
-            Logger.Error("Tokenizer JSON not found in Resources!");
-            return;
-        }
-        tokenizer = new(tokenizerAsset);
-
-        CreateEngine();
+        Logger.Error("Tokenizer JSON not found in Resources!");
+        return;
     }
+    tokenizer = new(tokenizerAsset);
+
+    CreateEngine();
+}
 ```
 
 **Purpose**: Initialize API reference, load BPE tokenizer, create inference engine.
@@ -510,17 +547,66 @@ public class AIBot_SLM_ActionGPT : Bot
 
 ---
 
+### Method: OnBattleStateChanged (State Management)
+
+```csharp
+public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+{
+    this.state = state;
+
+    if (state == BattleState.Battle_Countdown)
+    {
+        prompt = null;
+        ClearCommands();
+        isGenerating = false;
+        if (modelLoadState != ModelState.Initialzed)
+        {
+            CreateEngine();
+        }
+    }
+    else if (state == BattleState.Battle_End || state == BattleState.Battle_Reset)
+    {
+        engine?.Dispose();
+        engine = null;
+        modelLoadState = ModelState.Standby;
+    }
+}
+```
+
+**Purpose**: Manage engine lifecycle based on battle state transitions.
+
+**State Transitions**:
+
+```
+Battle_Countdown:
+  ├─ Reset prompt and commands
+  ├─ Clear generation flag
+  └─ Recreate engine if not initialized (handles rematch)
+
+Battle_End / Battle_Reset:
+  ├─ Dispose engine to free resources
+  ├─ Clear engine reference
+  └─ Reset state to Standby
+```
+
+**Why This Matters**:
+- Prevents memory leaks by disposing engine when not needed
+- Handles rematch scenarios by reinitializing engine on countdown
+- Ensures clean state transitions between battles
+
+---
+
 ### Method: OnBotUpdate (Main Loop)
 
 ```csharp
-    public override void OnBotUpdate()
-    {
-        if (isGenerating) return;
-        prompt = GeneratePrompt();
+public override void OnBotUpdate()
+{
+    if (isGenerating) return;
+    prompt = GeneratePrompt();
 
-        _ = RunInference();
-        Submit();
-    }
+    _ = RunInference();
+    Submit();
+}
 ```
 
 **Purpose**: Main per-frame loop.
@@ -539,23 +625,23 @@ public class AIBot_SLM_ActionGPT : Bot
 ### Method: GeneratePrompt
 
 ```csharp
-    public string GeneratePrompt()
-    {
-        var signedAngle = api.Angle();
-        var signedAngleScore = api.Angle(normalized: true);
-        var distanceToEnemy = 1 - api.DistanceNormalized();
-        var nearArena = api.Distance(targetPos: api.BattleInfo.ArenaPosition).magnitude / api.BattleInfo.ArenaRadius;
+public string GeneratePrompt()
+{
+    var signedAngle = api.Angle();
+    var signedAngleScore = api.Angle(normalized: true);
+    var distanceToEnemy = 1 - api.DistanceNormalized();
+    var nearArena = api.Distance(targetPos: api.BattleInfo.ArenaPosition).magnitude / api.BattleInfo.ArenaRadius;
 
-        var centerToMe = api.Distance(targetPos: api.MyRobot.Position, oriPos: api.BattleInfo.ArenaPosition).normalized;
+    var centerToMe = api.Distance(targetPos: api.MyRobot.Position, oriPos: api.BattleInfo.ArenaPosition).normalized;
 
-        var zRot = api.MyRobot.Rotation % 360f;
-        if (zRot < 0) zRot += 360f;
-        Vector2 facingDir = Quaternion.Euler(0, 0, zRot) * Vector2.up;
+    var zRot = api.MyRobot.Rotation % 360f;
+    if (zRot < 0) zRot += 360f;
+    Vector2 facingDir = Quaternion.Euler(0, 0, zRot) * Vector2.up;
 
-        var facingToOutside = Vector2.Dot(facingDir, centerToMe);
+    var facingToOutside = Vector2.Dot(facingDir, centerToMe);
 
-        return $"BotPos=[{api.MyRobot.Position.x:F2},{api.MyRobot.Position.y:F2}] BotRot={Normalize360(api.MyRobot.Rotation):F0} EnemyPos=[{api.EnemyRobot.Position.x:F2},{api.EnemyRobot.Position.y:F2}] EnemyRot={Normalize360(api.EnemyRobot.Rotation):F0} EnemyAngle={signedAngle:F2} EnemyAngleScore={signedAngleScore:F2} EnemyDistance={distanceToEnemy:F2} BotArena={nearArena:F2} FaceArena={facingToOutside:F2} Result:";
-    }
+    return $"BotPos=[{api.MyRobot.Position.x:F2},{api.MyRobot.Position.y:F2}] BotRot={Normalize360(api.MyRobot.Rotation):F0} EnemyPos=[{api.EnemyRobot.Position.x:F2},{api.EnemyRobot.Position.y:F2}] EnemyRot={Normalize360(api.EnemyRobot.Rotation):F0} EnemyAngle={signedAngle:F2} EnemyAngleScore={signedAngleScore:F2} EnemyDistance={distanceToEnemy:F2} BotArena={nearArena:F2} FaceArena={facingToOutside:F2} Result:";
+}
 ```
 
 **Purpose**: Convert game state to natural language prompt.
@@ -567,14 +653,14 @@ public class AIBot_SLM_ActionGPT : Bot
 4. **EnemyRot**: Enemy rotation
 5. **EnemyAngle**: Signed angle to enemy (−180 to +180°)
 6. **EnemyAngleScore**: Normalized alignment (0 to 1)
-7. **EnemyDistance**: Approach distance (0 to 1)
-8. **BotArena**: Arena proximity (0 = center, 1 = edge)
+7. **EnemyDistance**: Approach distance (0 to 1, inverted)
+8. **BotArena**: Arena proximity (0 = center, 1+ = edge/outside)
 9. **FaceArena**: Facing direction (−1 = outward, +1 = inward)
 
 **Example Prompt**:
 ```
-BotPos=[2.23,2.25] BotRot=228 EnemyPos=[2.87,0.39] EnemyRot=87 
-EnemyAngle=-29.68 EnemyAngleScore=0.87 EnemyDistance=0.79 
+BotPos=[2.23,2.25] BotRot=228 EnemyPos=[2.87,0.39] EnemyRot=87
+EnemyAngle=-29.68 EnemyAngleScore=0.87 EnemyDistance=0.79
 BotArena=0.42 FaceArena=0.65 Result:
 ```
 
@@ -585,76 +671,118 @@ The model learns to complete "Result:" with actions like "FWD0.5 TL0.3 SK"
 ### Method: RunInference (Async Token Generation)
 
 ```csharp
-    async Task RunInference()
+async Task RunInference()
+{
+    if (prompt != null)
     {
-        if (prompt != null)
+        Logger.Info($"prompt {prompt}");
+
+        int[] input = tokenizer.Encode(prompt);
+        int blockSize = 128;
+        int vocabSize = tokenizer.vocab.Count();
+
+        List<int> completeOutput = new(input);
+        List<int> outputTokens = new();
+
+        var currIters = 0;
+        while (currIters < 15 && state == BattleState.Battle_Ongoing)
         {
-            Logger.Info($"prompt {prompt}");
+            isGenerating = true;
 
-            int[] input = tokenizer.Encode(prompt);
-            int blockSize = 128;
-            int vocabSize = tokenizer.vocab.Count();
+            // Step 1: Slice to block size
+            int[] inputSlice = completeOutput
+                    .Skip(Mathf.Max(0, completeOutput.Count - blockSize))
+                    .ToArray();
 
-            List<int> completeOutput = new(input);
-            List<int> outputTokens = new();
+            // Step 2: Create input tensor
+            var tensor = new Tensor<int>(new TensorShape(1, inputSlice.Length), inputSlice);
 
-            var currIters = 0;
-            while (currIters < 15 && state == BattleState.Battle_Ongoing)
+            // Step 3: Schedule inference
+            engine?.SetInput("input_ids", tensor);
+            engine?.Schedule();
+            tensor?.Dispose();
+
+            // Step 4: Read output asynchronously
+            var tensorOutput = (Tensor<float>)engine.PeekOutput(0);
+            using var output = await tensorOutput.ReadbackAndCloneAsync();
+            float[] logits = output.DownloadToArray();
+
+            tensorOutput?.Dispose();
+            tensor?.Dispose();
+            output?.Dispose();
+
+            // Step 5: Sample next token (argmax)
+            int nextToken = ArgMax(logits, inputSlice.Length - 1, vocabSize);
+
+            // Step 6: Check stop conditions
+            if (tokenizer.idToToken[nextToken] == "\n" || tokenizer.idToToken[nextToken] == "<PAD>")
+                break;
+
+            // Step 7: Append token
+            completeOutput.Add(nextToken);
+            outputTokens.Add(nextToken);
+            currIters += 1;
+        }
+
+        isGenerating = false;
+
+        // Step 8: Decode and parse
+        string generated = tokenizer.Decode(outputTokens);
+        Logger.Info($"Generated Output:\n" + generated);
+
+        if (generated != null)
+        {
+            var splittedActs = generated.Trim().Split(" ");
+            foreach (var action in splittedActs)
             {
-                isGenerating = true;
-                
-                // Step 1: Slice to block size
-                int[] inputSlice = completeOutput
-                        .Skip(Mathf.Max(0, completeOutput.Count - blockSize))
-                        .ToArray();
+                string act = null;
+                float dur = 0;
 
-                // Step 2: Create input tensor
-                var tensor = new Tensor<int>(new TensorShape(1, inputSlice.Length), inputSlice);
-
-                // Step 3: Schedule inference
-                engine?.SetInput("input_ids", tensor);
-                engine?.Schedule();
-                tensor?.Dispose();
-
-                // Step 4: Read output asynchronously
-                var tensorOutput = (Tensor<float>)engine.PeekOutput(0);
-                using var output = await tensorOutput.ReadbackAndCloneAsync();
-                float[] logits = output.DownloadToArray();
-                
-                tensorOutput?.Dispose();
-                tensor?.Dispose();
-                output?.Dispose();
-
-                // Step 5: Sample next token (argmax)
-                int nextToken = ArgMax(logits, inputSlice.Length - 1, vocabSize);
-
-                // Step 6: Check stop conditions
-                if (tokenizer.idToToken[nextToken] == "\n" || tokenizer.idToToken[nextToken] == "<PAD>")
-                    break;
-
-                // Step 7: Append token
-                completeOutput.Add(nextToken);
-                outputTokens.Add(nextToken);
-                currIters += 1;
-            }
-
-            isGenerating = false;
-
-            // Step 8: Decode and parse
-            string generated = tokenizer.Decode(outputTokens);
-            Logger.Info($"Generated Output:\n" + generated);
-
-            if (generated != null)
-            {
-                var splittedActs = generated.Trim().Split(" ");
-                foreach (var action in splittedActs)
+                if (action.StartsWith("FWD"))
                 {
-                    // Parse and execute actions
-                    // ...
+                    act = "Accelerate";
+                    dur = float.Parse(action.Substring(3, action.Length - 3));
                 }
+                else if (action.StartsWith("TL"))
+                {
+                    act = "TurnLeft";
+                    dur = float.Parse(action.Substring(2, action.Length - 2));
+                }
+                else if (action.StartsWith("TR"))
+                {
+                    act = "TurnRight";
+                    dur = float.Parse(action.Substring(2, action.Length - 2));
+                }
+                else if (action.StartsWith("SK"))
+                {
+                    if (api.MyRobot.Skill.IsSkillOnCooldown)
+                        continue;
+                    act = "Skill";
+                }
+                else if (action.StartsWith("DS"))
+                {
+                    if (api.MyRobot.IsDashOnCooldown)
+                        continue;
+                    act = "Dash";
+                }
+
+                if (act == null)
+                {
+                    continue;
+                }
+
+                if (dur < 0.1)
+                {
+                    dur = 0.1f;
+                }
+
+                Logger.Info($"action: {act} {dur}");
+                var parsedAct = GetAction(act, dur);
+                Enqueue(parsedAct);
             }
         }
     }
+}
 ```
 
 **Purpose**: Autoregressive token generation loop (the core inference algorithm).
@@ -718,7 +846,20 @@ foreach (var action in splittedActs)
 {
     if (action.StartsWith("FWD"))
         // Extract duration, create AccelerateAction
+        // Clamp duration to minimum 0.1s
 }
+```
+
+**Action Duration Validation**:
+```csharp
+// Minimum duration check (hardcoded)
+if (dur < 0.1)
+{
+    dur = 0.1f;
+}
+
+// GetAction also checks MinActionTime from API
+return new AccelerateAction(InputType.Script, Mathf.Max(api.BattleInfo.MinActionTime, duration));
 ```
 
 > [!NOTE]
@@ -726,26 +867,44 @@ foreach (var action in splittedActs)
 
 ---
 
+### Method: OnBotDestroy (Cleanup)
+
+```csharp
+public override void OnBotDestroy()
+{
+    engine?.Dispose();
+}
+```
+
+**Purpose**: Clean up engine resources when bot is destroyed.
+
+**Why This Matters**:
+- Prevents memory leaks when switching bots
+- Frees ONNX runtime resources
+- Ensures proper cleanup in all scenarios (not just battle end)
+
+---
+
 ### Method: ArgMax (Greedy Token Selection)
 
 ```csharp
-    int ArgMax(float[] logits, int seqIndex, int vocabSize)
-    {
-        int start = seqIndex * vocabSize;
-        float max = float.MinValue;
-        int argmax = 0;
+int ArgMax(float[] logits, int seqIndex, int vocabSize)
+{
+    int start = seqIndex * vocabSize;
+    float max = float.MinValue;
+    int argmax = 0;
 
-        for (int i = 0; i < vocabSize; i++)
+    for (int i = 0; i < vocabSize; i++)
+    {
+        float val = logits[start + i];
+        if (val > max)
         {
-            float val = logits[start + i];
-            if (val > max)
-            {
-                max = val;
-                argmax = i;
-            }
+            max = val;
+            argmax = i;
         }
-        return argmax;
     }
+    return argmax;
+}
 ```
 
 **Purpose**: Extract logits at last sequence position, return index of maximum.
@@ -761,7 +920,7 @@ foreach (var action in splittedActs)
 seqIndex = 10 (11th token)
 vocabSize = 256
 Logits: [..., 0.1, 2.3, -0.5, 0.8, ...]
-                 ↑ 
+                 ↑
         logits[10×256 : 10×256+256]
 
 ArgMax → 1 (second token, logit=2.3)
@@ -769,27 +928,58 @@ ArgMax → 1 (second token, logit=2.3)
 
 ---
 
+### Method: GetAction (Action Parsing)
+
+```csharp
+private ISumoAction GetAction(string predictedAction, float duration)
+{
+    switch (predictedAction)
+    {
+        case "Accelerate":
+            return new AccelerateAction(InputType.Script, Mathf.Max(api.BattleInfo.MinActionTime, duration));
+        case "TurnLeft":
+            return new TurnAction(InputType.Script, ActionType.TurnLeft, Mathf.Max(api.BattleInfo.MinActionTime, duration));
+        case "TurnRight":
+            return new TurnAction(InputType.Script, ActionType.TurnRight, Mathf.Max(api.BattleInfo.MinActionTime, duration));
+        case "Dash":
+            return new DashAction(InputType.Script);
+        case "Skill":
+            return new SkillAction(InputType.Script);
+    }
+    return new AccelerateAction(InputType.Script, api.BattleInfo.MinActionTime);
+}
+```
+
+**Purpose**: Convert action strings to ISumoAction instances with validated durations.
+
+**Duration Validation**:
+- Uses `Mathf.Max(api.BattleInfo.MinActionTime, duration)`
+- Ensures actions respect game's minimum time constraint
+- Combined with earlier 0.1s hardcoded minimum in RunInference
+
+---
+
 ### Method: CreateEngine (Model Loading)
 
 ```csharp
-    private void CreateEngine()
+private void CreateEngine()
+{
+    if (modelLoadState == ModelState.Initializing)
+        return;
+
+    modelLoadState = ModelState.Initializing;
+
+    engine?.Dispose();
+
+    if (runtimeModel == null)
     {
-        if (modelLoadState == ModelState.Initializing)
-            return;
-
-        modelLoadState = ModelState.Initializing;
-
-        engine?.Dispose();
-
-        if (runtimeModel == null)
-        {
-            ModelAsset modelAsset = Resources.Load($"ML/Models/SLM/action_gpt_fp16") as ModelAsset;
-            runtimeModel = ModelLoader.Load(modelAsset);
-        }
-
-        engine = new Worker(runtimeModel, BackendType.CPU);
-        modelLoadState = ModelState.Initialzed;
+        ModelAsset modelAsset = Resources.Load($"ML/Models/SLM/action_gpt_fp16") as ModelAsset;
+        runtimeModel = ModelLoader.Load(modelAsset);
     }
+
+    engine = new Worker(runtimeModel, BackendType.CPU);
+    modelLoadState = ModelState.Initialzed;
+}
 ```
 
 **Purpose**: Load ONNX model from Resources, initialize Worker for inference.
@@ -819,7 +1009,7 @@ public class BPETokenizer
     public BPETokenizer(TextAsset tokenizerAsset)
     {
         JObject root = JObject.Parse(tokenizerAsset.text);
-        
+
         // Load vocab: "FWD" → 42, "TL" → 87, etc.
         var vocabObj = (JObject)root["model"]["vocab"];
         vocab = vocabObj.Properties().ToDictionary(p => p.Name, p => (int)p.Value);
@@ -874,37 +1064,37 @@ BPE tokenization now works on byte-level representation:
 ### Method: Encode (String → Token IDs)
 
 ```csharp
-    public int[] Encode(string text)
+public int[] Encode(string text)
+{
+    if (addPrefixSpace && !string.IsNullOrEmpty(text) && text[0] != ' ')
+        text = " " + text;
+
+    // ByteLevel: UTF-8 text → byte → unicode char mapping
+    string mapped = ByteEncodeText(text);
+    // "Hello" → [H, e, l, l, o] (ASCII)
+    // "café" → [c, a, f, ©] (byte encoding)
+
+    // Regex pre-tokenization: Split on whitespace/punctuation
+    var matches = Regex.Matches(mapped, @"\S+\s*");
+    // "Hello world" → ["Hello ", "world"]
+
+    var tokens = new List<int>();
+    foreach (Match match in matches)
     {
-        if (addPrefixSpace && !string.IsNullOrEmpty(text) && text[0] != ' ')
-            text = " " + text;
+        string part = match.Value;
+        var bpeTokens = ApplyBPE(part);  // BPE merging
+        // "Hello" → ["He", "l", "lo"]
 
-        // ByteLevel: UTF-8 text → byte → unicode char mapping
-        string mapped = ByteEncodeText(text);
-        // "Hello" → [H, e, l, l, o] (ASCII)
-        // "café" → [c, a, f, ©] (byte encoding)
-
-        // Regex pre-tokenization: Split on whitespace/punctuation
-        var matches = Regex.Matches(mapped, @"\S+\s*");
-        // "Hello world" → ["Hello ", "world"]
-
-        var tokens = new List<int>();
-        foreach (Match match in matches)
+        foreach (var subToken in bpeTokens)
         {
-            string part = match.Value;
-            var bpeTokens = ApplyBPE(part);  // BPE merging
-            // "Hello" → ["He", "l", "lo"]
-
-            foreach (var subToken in bpeTokens)
-            {
-                if (!vocab.ContainsKey(subToken))
-                    throw new Exception($"Token '{subToken}' not in vocab.");
-                tokens.Add(vocab[subToken]);
-                // ["He", "l", "lo"] → [45, 123, 89]
-            }
+            if (!vocab.ContainsKey(subToken))
+                throw new Exception($"Token '{subToken}' not in vocab.");
+            tokens.Add(vocab[subToken]);
+            // ["He", "l", "lo"] → [45, 123, 89]
         }
-        return tokens.ToArray();
     }
+    return tokens.ToArray();
+}
 ```
 
 **Encoding Pipeline**:
@@ -941,64 +1131,64 @@ BPE tokenization now works on byte-level representation:
 ### Method: ApplyBPE (Byte Pair Encoding Merges)
 
 ```csharp
-    private List<string> ApplyBPE(string token)
+private List<string> ApplyBPE(string token)
+{
+    if (token.Length == 1)
+        return new List<string> { token };
+
+    var word = token.Select(c => c.ToString()).ToList();
+    // "Hello" → ["H", "e", "l", "l", "o"]
+
+    var pairs = GetPairs(word);
+    // pairs = {("H", "e"), ("e", "l"), ("l", "l"), ("l", "o")}
+
+    while (pairs.Count > 0)
     {
-        if (token.Length == 1)
-            return new List<string> { token };
+        // Find highest-priority merge
+        var bigram = pairs
+            .OrderBy(p => ranks.ContainsKey(p) ? ranks[p] : int.MaxValue)
+            .First();
+        // bigram = ("H", "e"), rank = 0 (merged first)
 
-        var word = token.Select(c => c.ToString()).ToList();
-        // "Hello" → ["H", "e", "l", "l", "o"]
+        if (!ranks.ContainsKey(bigram))
+            break;  // No more merges available
 
-        var pairs = GetPairs(word);
-        // pairs = {("H", "e"), ("e", "l"), ("l", "l"), ("l", "o")}
+        string first = bigram.Item1;
+        string second = bigram.Item2;
+        var newWord = new List<string>();
 
-        while (pairs.Count > 0)
+        // Merge all occurrences of (first, second) → first+second
+        int i = 0;
+        while (i < word.Count)
         {
-            // Find highest-priority merge
-            var bigram = pairs
-                .OrderBy(p => ranks.ContainsKey(p) ? ranks[p] : int.MaxValue)
-                .First();
-            // bigram = ("H", "e"), rank = 0 (merged first)
-
-            if (!ranks.ContainsKey(bigram))
-                break;  // No more merges available
-
-            string first = bigram.Item1;
-            string second = bigram.Item2;
-            var newWord = new List<string>();
-
-            // Merge all occurrences of (first, second) → first+second
-            int i = 0;
-            while (i < word.Count)
+            int j = word.IndexOf(first, i);
+            if (j == -1)
             {
-                int j = word.IndexOf(first, i);
-                if (j == -1)
-                {
-                    newWord.AddRange(word.Skip(i));
-                    break;
-                }
-                newWord.AddRange(word.Skip(i).Take(j - i));
-                i = j;
-
-                if (i < word.Count - 1 && word[i] == first && word[i + 1] == second)
-                {
-                    newWord.Add(first + second);
-                    i += 2;
-                }
-                else
-                {
-                    newWord.Add(word[i]);
-                    i++;
-                }
+                newWord.AddRange(word.Skip(i));
+                break;
             }
+            newWord.AddRange(word.Skip(i).Take(j - i));
+            i = j;
 
-            word = newWord;
-            if (word.Count == 1) break;
-            pairs = GetPairs(word);
+            if (i < word.Count - 1 && word[i] == first && word[i + 1] == second)
+            {
+                newWord.Add(first + second);
+                i += 2;
+            }
+            else
+            {
+                newWord.Add(word[i]);
+                i++;
+            }
         }
 
-        return word;
+        word = newWord;
+        if (word.Count == 1) break;
+        pairs = GetPairs(word);
     }
+
+    return word;
+}
 ```
 
 **Purpose**: Apply BPE merge operations in priority order (learned during tokenizer training).
@@ -1006,21 +1196,21 @@ BPE tokenization now works on byte-level representation:
 
 **BPE Algorithm Formula** (Step-by-step):
 
-Given: 
+Given:
 - Word split into characters: $w = [c_1, c_2, ..., c_n]$
 - Learned merge ranks: $\text{rank}[p]$ for each pair $p = (c_i, c_{i+1})$
 
-Algorithm:  
+Algorithm:
 
-Step 1: Find highest priority pair  
+Step 1: Find highest priority pair
 
 $$\quad p^* = \arg\min_p \text{rank}[p]$$
 
-Step 2: Merge all occurrences  
+Step 2: Merge all occurrences
 
 $$\quad w' = \text{merge}(w, p^*)$$
 
-Step 3: Repeat  
+Step 3: Repeat
 
 $$\quad \text{if any mergeable pairs remain, go to Step 1}$$
 
@@ -1040,13 +1230,13 @@ $$\quad \text{if any mergeable pairs remain, go to Step 1}$$
 3. Update list of possible pairs
 4. Repeat until no more pairs can be merged or only single character remains
 
-**Key Insight**: Rank 1 pairs merge first, then rank 2, etc. This priority order was learned during tokenizer training based on frequency in the training data.
+**Key Insight**: Rank 0 pairs merge first, then rank 1, etc. This priority order was learned during tokenizer training based on frequency in the training data.
 
 Where `merge(word, pair)` replaces all occurrences of pair in word with their concatenation.
 
 **Complexity Analysis**:
 - Iterations: $O(\text{vocabulary\\_size})$ at most
-- Per iteration: $O(n)$ where $n$ = current token length  
+- Per iteration: $O(n)$ where $n$ = current token length
 - Overall: $O(n \cdot V)$ → typically $O(n)$ in practice (few merges per word)
 
 **Example Walkthrough** (learning common patterns):
@@ -1070,7 +1260,7 @@ Iteration 1:
 Iteration 2:
   pairs now = {("F","W"), ("W","D"), ("0.","5"), ...}
   Next lowest: (".",  "5") with rank=2
-  Merge: ["F", "W", "D", "0.", "5"] → ["F", "W", "D", "0.5"]  
+  Merge: ["F", "W", "D", "0.", "5"] → ["F", "W", "D", "0.5"]
   ✓ Complete decimal number now single token!
 
 Iteration 3:
@@ -1092,6 +1282,7 @@ This efficiency is why BPE works well:
 - Fast: $O(n)$ instead of learning full vocabulary
 - Flexible: Handles OOV (out-of-vocabulary) words via character fallback
 - Learnable: Only needs frequency counts from training data
+
 ```
 Input: "Hello"
 word = ["H", "e", "l", "l", "o"]
@@ -1123,14 +1314,14 @@ Final: ["He", "llo"]  (or similar, depending on merge ranks)
 ### Method: Decode (Token IDs → String)
 
 ```csharp
-    public string Decode(List<int> ids)
-    {
-        var mapped = string.Concat(ids.Select(id => idToToken[id]));
-        // [45, 123, 89] → ["He", "ll", "o"] → "Hello"
+public string Decode(List<int> ids)
+{
+    var mapped = string.Concat(ids.Select(id => idToToken[id]));
+    // [45, 123, 89] → ["He", "ll", "o"] → "Hello"
 
-        return ByteDecodeText(mapped);
-        // "Hello" (char-mapped) → "Hello" (UTF-8)
-    }
+    return ByteDecodeText(mapped);
+    // "Hello" (char-mapped) → "Hello" (UTF-8)
+}
 ```
 
 **Purpose**: Reverse tokenization — convert IDs back to text.
@@ -1144,6 +1335,34 @@ Final: ["He", "llo"]  (or similar, depending on merge ranks)
 
 ## Transformer Training Architecture (from train_slm.ipynb)
 
+### Dataset Preparation
+
+```python
+# Load public dataset from HuggingFace
+# https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
+from dataset_helper import export_dataset, get_dataset
+
+df, dir = get_dataset(prefer_local=False)
+
+# Optional: Limit dataset size for testing
+if max_dataset > -1:
+    df = df.sample(max_dataset)
+
+# Export to text format for training
+export_dataset(df, dataset_output_path, format="txt", completion_mode="short")
+```
+
+**Dataset Source**:
+- **Public Repository**: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
+- Contains gameplay logs with game states and corresponding actions
+- Loaded via `dataset_helper.get_dataset()` utility
+- Can use local copy or download from remote
+
+**Data Format**:
+- `format="txt"`: Plain text, one training example per line
+- `completion_mode="short"`: Compact action sequences (vs verbose descriptions)
+- Each line: prompt (game state) + completion (actions taken)
+
 ### Model Architecture
 
 ```
@@ -1151,7 +1370,8 @@ INPUT TOKENS [batch=1, seq_len=128]
   ↓
 TOKEN EMBEDDING [batch, seq_len, embed_dim=192]
   ↓ (add)
-POSITIONAL EMBEDDING [batch, seq_len, embed_dim=192]
+POSITIONAL EMBEDDING (LEARNED, not sinusoidal!) [batch, seq_len, embed_dim=192]
+  nn.Embedding(block_size, n_embed)
   ↓
 ──────────────────────────────────────────
 │ TRANSFORMER BLOCK 1                      │
@@ -1185,21 +1405,22 @@ LOGITS [batch, seq_len, vocab_size]
 - **batch_size**: 256
 - **learning rate**: 1e-4
 - **max_iters**: 5000
+- **eval_interval**: 100
 
 **Efficiency Analysis** (Parameter Breakdown):
 
 **Embedding & Positioning**:
 ```
 Token Embedding:    E[vocab_size, embed_dim]
-                  = E[300, 192]
-                  = 57,600 parameters
+                  = E[~300, 192]
+                  = ~57,600 parameters
 
-Positional Encoding: PE[block_size, embed_dim]  
-                   = PE[128, 192]
-                   = 24,576 parameters
-                   (Note: Fixed, not learned)
+Positional Embedding: PE[block_size, embed_dim]  (LEARNED, not fixed!)
+                    = PE[128, 192]
+                    = 24,576 parameters
+                    (Learned via backprop, unlike sinusoidal)
 
-Subtotal: 82,176 params
+Subtotal: ~82,176 params
 ```
 
 **Per Transformer Block** (repeated 3× for n_layers=3):
@@ -1209,7 +1430,7 @@ Query, Key, Value projections:
   W_q: [embed_dim, embed_dim] = [192, 192] = 36,864
   W_k: [embed_dim, embed_dim] = [192, 192] = 36,864
   W_v: [embed_dim, embed_dim] = [192, 192] = 36,864
-  
+
   Subtotal: 110,592 params
 
 Output projection:
@@ -1228,7 +1449,7 @@ Layer Normalization:
   Gain + Bias per layer: 2 × 192 = 384
   LN after Attention: 384
   LN after FFN: 384
-  
+
 LayerNorm Subtotal: 1,152 params
 
 Per Block Total: 147,456 + 295,872 + 1,152 = 444,480 params
@@ -1236,11 +1457,11 @@ Per Block Total: 147,456 + 295,872 + 1,152 = 444,480 params
 
 **Full Model**:
 ```
-Embeddings & Positions:        82,176
+Embeddings & Positions:        ~82,176
 Transformer Blocks (×3):       444,480 × 3 = 1,333,440
-Output Projection:             57,600 (vocab logits)
+Output Projection:             ~57,600 (vocab logits)
 
-Total Parameters ≈ 82,176 + 1,333,440 + 57,600 = 1,473,216 ≈ 1.47M
+Total Parameters ≈ 82,176 + 1,333,440 + 57,600 = ~1,473,216 ≈ 1.47M
 
 Actual with all biases ≈ 2.5M parameters
 (Much smaller than GPT-2 (1.5B) or GPT-3 (175B)!)
@@ -1262,7 +1483,7 @@ $$L = -\frac{1}{N} \sum_{i=1}^{N} \sum_{c=1}^{C} y_{ic} \log(p_{ic})$$
 Where:
 - $y_{ic}$ = 1 if true class, 0 otherwise (one-hot vector)
 - $p_{ic}$ = predicted probability, $p_c = \frac{\exp(\text{logit}_c)}{\sum_v \exp(\text{logit}_v)}$ (softmax)
-- Expected optimization via SGD: $\theta ← \theta - \alpha \nabla_\theta L$
+- Optimized via AdamW: $\theta ← \theta - \alpha \nabla_\theta L$
 
 **Concrete Example** (predicting next token):
 ```
@@ -1271,23 +1492,23 @@ Tokenized: [FWD, 0, ., 5, TL, 0, ., 3, SK, EOS]
 
 Step 1 Loss (predict "0" after "FWD"):
   Forward output logits: [0.2, 1.5, -0.3, 0.8, 0.1, ...]
-                          [vocab_size=300]
-  
+                          [vocab_size=~300]
+
   Softmax:               [0.08, 0.42, 0.05, 0.18, 0.07, ...]
-  
+
   True label ("0" is ID=105): y = [0, 0, 0, 0, 0, ..., 1, ..., 0]  (ID 105 = 1)
                                       Position 105 ↑
-  
+
   Cross-entropy:
     L = -log(p[105])
     If p[105] = 0.42 → L = -log(0.42) ≈ 0.867
     If p[105] = 0.05 → L = -log(0.05) ≈ 2.996
     If p[105] = 0.98 → L = -log(0.98) ≈ 0.020
-    
+
   Gradient: ∂L/∂logit[c] = p[c] - y[c]
     For c=105: ∂L/∂logit[105] = 0.42 - 1.0 = -0.58 (large gradient, update strongly)
     For c=45:  ∂L/∂logit[45] = 0.08 - 0 = 0.08   (small gradient, minor adjustment)
-    
+
 Step 2-10: Repeat for remaining tokens in sequence
 
 Batch loss: Average loss over 256 sequences (batch_size)
@@ -1334,10 +1555,10 @@ int SampleWithTemperature(float[] logits, float temperature, int topK)
     // Convert logits to probabilities with temperature
     // Lower T = sharper (argmax-like)
     // Higher T = softer (more random)
-    
+
     for (int i = 0; i < logits.Length; i++)
         logits[i] /= temperature;
-    
+
     // Softmax
     float maxLogit = logits.Max();
     float sumExp = 0f;
@@ -1347,7 +1568,7 @@ int SampleWithTemperature(float[] logits, float temperature, int topK)
         sumExp += logits[i];
     }
     float[] probs = logits.Select(x => x / sumExp).ToArray();
-    
+
     // Top-K filtering: zero out low-probability actions
     var topKIndices = probs
         .Select((p, i) => (p, i))
@@ -1355,16 +1576,16 @@ int SampleWithTemperature(float[] logits, float temperature, int topK)
         .Take(topK)
         .Select(x => x.i)
         .ToHashSet();
-    
+
     for (int i = 0; i < probs.Length; i++)
         if (!topKIndices.Contains(i))
             probs[i] = 0f;
-    
+
     // Renormalize
     sumExp = probs.Sum();
     for (int i = 0; i < probs.Length; i++)
         probs[i] /= sumExp;
-    
+
     // Sample from categorical distribution
     float r = UnityEngine.Random.value;
     float cumSum = 0f;
@@ -1373,7 +1594,7 @@ int SampleWithTemperature(float[] logits, float temperature, int topK)
         cumSum += probs[i];
         if (r <= cumSum) return i;
     }
-    
+
     return probs.Length - 1;
 }
 
@@ -1419,13 +1640,13 @@ Low entropy (T=0.1):
   Bot always takes same actions in same situations
   → Predictable, exploitable by opponent
   Example: Always accelerate when facing = BORING
-  
+
 Medium entropy (T=0.7-1.0):
   Bot sometimes explores alternatives
   → Less predictable, more adaptive
   Example: 80% accelerate, 20% turn = STRATEGIC
-  
-High entropy (T=2.0):  
+
+High entropy (T=2.0):
   Bot tries diverse actions
   → Discovers new strategies, finds bugs
   Example: 50-50 actions randomly = EXPERIMENTAL
@@ -1437,9 +1658,9 @@ Temperature divides logits before softmax:
 $$p_c^T = \frac{\exp(\text{logit}_c / T)}{\sum_v \exp(\text{logit}_v / T)}$$
 
 Where:
-- $T = 0.1$ → High entropy (sharp distribution, greedy-like)
+- $T = 0.1$ → Low entropy (sharp distribution, greedy-like)
 - $T = 1.0$ → Normal softmax
-- $T = 2.0$ → Low entropy (flat distribution, explorative)
+- $T = 2.0$ → High entropy (flat distribution, explorative)
 
 **Effect Visualization**:
 ```
@@ -1476,6 +1697,9 @@ T = 1.5-2.0:  Exploration-heavy (discover new strategies)
 - Tunable exploration (temperature parameter)
 - Better for stochastic gameplay
 
+> [!NOTE]
+> **Training vs Inference Discrepancy**: The training notebook uses `torch.multinomial()` (stochastic sampling) for generation testing, but the Unity bot uses argmax (greedy). Consider using temperature sampling in Unity for more varied behavior.
+
 ---
 
 #### Improvement 2: Prompt Context Caching (Reduce Redundant Computation)
@@ -1491,7 +1715,7 @@ private int[] cachedPromptTokens = null;
 async Task RunInferenceWithCaching()
 {
     if (prompt == null) return;
-    
+
     // Only re-encode if prompt changed
     if (prompt != lastPrompt)
     {
@@ -1503,7 +1727,7 @@ async Task RunInferenceWithCaching()
     {
         Logger.Info("Prompt cache hit, reusing tokens");
     }
-    
+
     int[] input = cachedPromptTokens;
     int blockSize = 128;
     int vocabSize = tokenizer.vocab.Count();
@@ -1543,15 +1767,15 @@ async Task RunBatchInference(int numBeams = 3)
 {
     // Beam search: maintain top-K candidate sequences
     List<(List<int> sequence, float score)> beams = new();
-    
+
     // Initialize with prompt
     int[] promptTokens = tokenizer.Encode(prompt);
     beams.Add((new List<int>(promptTokens), 1.0f));
-    
+
     for (int step = 0; step < 15; step++)
     {
         List<(List<int>, float)> nextBeams = new();
-        
+
         foreach (var (sequence, score) in beams)
         {
             // Forward pass for this sequence
@@ -1560,16 +1784,16 @@ async Task RunBatchInference(int numBeams = 3)
             engine?.SetInput("input_ids", tensor);
             engine?.Schedule();
             tensor?.Dispose();
-            
+
             var output = await (engine.PeekOutput(0) as Tensor<float>).ReadbackAndCloneAsync();
             float[] logits = output.DownloadToArray();
-            
+
             // Get top-K next tokens
             var topKTokens = logits
                 .Select((logit, i) => (logit, i))
                 .OrderByDescending(x => x.logit)
                 .Take(numBeams);
-            
+
             foreach (var (logit, token) in topKTokens)
             {
                 var newSeq = new List<int>(sequence);
@@ -1577,14 +1801,14 @@ async Task RunBatchInference(int numBeams = 3)
                 nextBeams.Add((newSeq, score * Mathf.Exp(logit)));
             }
         }
-        
+
         // Keep top-K beams
         beams = nextBeams
             .OrderByDescending(x => x.score)
             .Take(numBeams)
             .ToList();
     }
-    
+
     // Decode best sequence
     string bestActions = tokenizer.Decode(beams[0].sequence);
 }
@@ -1608,7 +1832,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 
 [1] GAME STATE EXTRACTION
     ├─ Bot position (X, Y)
-    ├─ Bot rotation (0-360°)  
+    ├─ Bot rotation (0-360°)
     ├─ Enemy position (X, Y)
     ├─ Enemy rotation
     ├─ Angle to enemy (-180 to +180°)
@@ -1620,7 +1844,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 [2] PROMPT GENERATION (Feature → Text)
     BotPos=[2.23,2.25] BotRot=228 EnemyPos=[2.87,0.39] ... Result:
          ↓
-    
+
 [3] TOKENIZATION (Text → Token IDs)
     ┌─────────────────────────────────────┐
     │ Byte-encode (UTF-8 → Unicode)       │
@@ -1629,13 +1853,13 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
     │ Vocab lookup: string → ID           │
     └─────────────────────────────────────┘
          ↓
-    Token sequence: [T₁, T₂, T₃, ..., T_n] where T_i ∈ {0..299}
+    Token sequence: [T₁, T₂, T₃, ..., T_n] where T_i ∈ {0..~299}
          ↓
 
 [4] EMBEDDING (Token IDs → Dense Vectors)
     For each token T_i:
       E[T_i] ∈ ℝ^192  (lookup in embedding table)
-      PE[pos] ∈ ℝ^192  (sinusoidal positional encoding)
+      PE[pos] ∈ ℝ^192  (LEARNED positional embedding, not sinusoidal!)
       Input[i] = E[T_i] + PE[i]  (combine embedding + position)
          ↓
     Sequence: [V₁, V₂, ..., V_n] where V_i ∈ ℝ^192
@@ -1643,7 +1867,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 
 [5] TRANSFORMER BLOCKS (3x: Attention + MLP)
     For each block k ∈ {1, 2, 3}:
-    
+
     ┌─ Multi-Head Self-Attention (4 heads) ───────┐
     │                                             │
     │  For each head h ∈ {1, 2, 3, 4}:            │
@@ -1658,7 +1882,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
     │                                             │
     │  Concat all heads: [n × 192]                │
     │  Output projection: out @ W_out [n × 192]   │
-    │  Residual: out ← out + LayerNorm(input+out) │
+    │  Residual: out ← LayerNorm(input + out)     │
     └─────────────────────────────────────────────┘
          ↓
     ┌─ Feed-Forward Network (MLP) ────────────────┐
@@ -1666,7 +1890,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
     │  Hidden:  out @ W1 [n × 768]                │
     │  Activate: ReLU(hidden)                     │
     │  Output:  hidden @ W2 [n × 192]             │
-    │  Residual: out ← out + LayerNorm(input+out) │
+    │  Residual: out ← LayerNorm(input + out)     │
     │                                             │
     └─────────────────────────────────────────────┘
          ↓
@@ -1675,31 +1899,27 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 
 [6] OUTPUT PROJECTION (Embedding → Logits)
     Logits = embeddings @ W_output + b    [n × vocab_size]
-                                          [n × 300]
+                                          [n × ~300]
          ↓
-    
-[7] AUTOREGRESSIVE GENERATION LOOP (for 15 iterations)
-    
+
+[7] AUTOREGRESSIVE GENERATION LOOP (for 15 iterations max)
+
     Step t:
       input_tokens = keep last 128 tokens (block_size)
       logits = Transformer_forward(input_tokens)
-      logits_last = logits[-1, :]  # Last position [300]
-      
-      Option A (Greedy):
+      logits_last = logits[-1, :]  # Last position [~300]
+
+      Used in Unity (Greedy):
         next_token = argmax(logits_last)  # Highest logit
-      
-      Option B (Stochastic with temperature):
+
+      Alternative (Stochastic, used in training tests):
         probs = softmax(logits_last / T)  # Scale by temperature
         next_token ~ Categorical(probs)   # Sample
-      
-      Option C (Top-K sampling):
-        top_k_probs = filter_top_k(softmax(logits_last), k=50)
-        next_token ~ Categorical(top_k_probs)
-      
+
       Check stop condition:
         if token == newline or token == <PAD>:
           break
-      
+
       Append to sequence:
         input_tokens.append(next_token)
          ↓
@@ -1711,6 +1931,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 
 [9] ACTION PARSING & EXECUTION
     Parse: "FWD0.5 TL0.3 SK" → [AccelerateAction(0.5s), TurnLeftAction(0.3s), SkillAction()]
+    Validate: Check cooldowns, clamp durations (min 0.1s, max MinActionTime)
          ↓
     Enqueue actions for next frame
          ↓
@@ -1718,7 +1939,7 @@ Comprehensive diagram showing the full mathematical and computational pipeline:
 [10] GAME EXECUTION
      Frame N+1: Execute queued actions
                 ├─ Accelerate for 0.5 seconds
-                ├─ Turn left for 0.3 seconds  
+                ├─ Turn left for 0.3 seconds
                 ├─ Execute skill (if available)
                 └─ Get new game state
                      ↓ (back to [1])
@@ -1738,13 +1959,13 @@ Numerical values (game state)
 
 **Key Formulas at Each Stage**:
 ```
-Embedding:       e = E[i] + PE[pos]
+Embedding:       e = E[i] + PE[pos]  (PE is learned, not sinusoidal!)
 Attention:       α = softmax(QK^T/√d_k + mask), out = αV
 MLP:             y = max(0, xW₁)W₂
 Logits:          z = xW_out
 Softmax:         p = exp(z)/Σexp(z)
 Temperature:     p_T = exp(z/T)/Σexp(z/T)
-Sampling:        token ~ Categorical(p)
+Sampling:        token ~ Categorical(p) (or argmax for greedy)
 ```
 
 ---
@@ -1754,7 +1975,7 @@ Sampling:        token ~ Categorical(p)
 #### Do's
 
 > [!NOTE]
-> **1. Always validate tokenizer loaded successfully before inference**  
+> **1. Always validate tokenizer loaded successfully before inference**
 > Missing tokenizer causes silent failures or exception crashes.
 >
 > ```csharp
@@ -1772,8 +1993,8 @@ Sampling:        token ~ Categorical(p)
 > tokenizer = new BPETokenizer(Resources.Load<TextAsset>("..."));
 > // Crashes if not found
 > ```
-> 
-> **2. Always dispose tensors after inference to prevent GPU/CPU memory leaks**  
+>
+> **2. Always dispose tensors after inference to prevent GPU/CPU memory leaks**
 > Tensors hold device memory. Forgetting disposal accumulates leaks.
 >
 > ```csharp
@@ -1794,8 +2015,8 @@ Sampling:        token ~ Categorical(p)
 > engine.SetInput("input_ids", tensor);
 > // Memory leaked! Tensor never freed
 > ```
-> 
-> **3. Always check game state before inference (skip if battle not ongoing)**  
+>
+> **3. Always check game state before inference (skip if battle not ongoing)**
 > Inference on invalid states produces garbage actions.
 >
 > ```csharp
@@ -1811,11 +2032,34 @@ Sampling:        token ~ Categorical(p)
 >     // Could generate during countdown, end state, etc.
 > }
 > ```
+>
+> **4. Always manage engine lifecycle properly across battle state changes**
+>
+> ```csharp
+> // GOOD: Proper lifecycle management
+> public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
+> {
+>     if (state == BattleState.Battle_End)
+>     {
+>         engine?.Dispose();
+>         engine = null;
+>         modelLoadState = ModelState.Standby;
+>     }
+> }
+>
+> public override void OnBotDestroy()
+> {
+>     engine?.Dispose();  // Final cleanup
+> }
+>
+> // BAD: No cleanup
+> // Engine stays in memory even when not needed
+> ```
 
 #### Don'ts
 
 > [!CAUTION]
-> **1. Don't use greedy argmax without exploration for production gameplay**  
+> **1. Don't use greedy argmax without exploration for production gameplay**
 > Greedy selection → identical actions in identical states → predictable, beatable bot.
 >
 > ```csharp
@@ -1827,8 +2071,8 @@ Sampling:        token ~ Categorical(p)
 > int nextToken = SampleWithTemperature(logits, temperature: 1.0f, topK: 50);
 > // Different actions possible even in same state → robust
 > ```
-> 
-> **2. Don't ignore stopping conditions (newline, padding tokens)**  
+>
+> **2. Don't ignore stopping conditions (newline, padding tokens)**
 > Bad stopping logic → generates garbage tokens → parses as invalid actions.
 >
 > ```csharp
@@ -1842,12 +2086,12 @@ Sampling:        token ~ Categorical(p)
 > // GOOD: Check for stop tokens
 > while (currIters < 15 && state == BattleState.Battle_Ongoing)
 > {
->     if (tokenizer.idToToken[nextToken] == "\n" || 
+>     if (tokenizer.idToToken[nextToken] == "\n" ||
 >         tokenizer.idToToken[nextToken] == "<PAD>")
 >         break;  // Clean exit
 > }
 > ```
-> 
+>
 > **3. Don't block on async inference (use fire-and-forget pattern)**
 >
 > Awaiting inference freezes frame → stuttering gameplay.
@@ -1864,6 +2108,19 @@ Sampling:        token ~ Categorical(p)
 > // Frame executes instantly, inference runs in background
 > // Actions execute next frame (1-frame latency)
 > ```
+>
+> **4. Don't forget prompt format consistency between training and inference**
+>
+> ```csharp
+> // BAD: Training uses one format, bot uses another
+> // Training: "BotPos=[...], EnemyPos=[...], Suggested Action:"
+> // Unity Bot: "BotPos=[...] EnemyPos=[...] Result:"
+> // → Model performs poorly due to mismatch
+>
+> // GOOD: Match training data format exactly
+> // Ensure prompt generation in Unity matches training examples
+> // Or retrain with new format
+> ```
 
 ---
 
@@ -1874,21 +2131,23 @@ Sampling:        token ~ Categorical(p)
 - ✅ Convert game state → natural language prompt
 - ✅ Use pre-trained GPT transformer to generate action sequences
 - ✅ Efficiently decode tokens back to executable game commands
-- ✅ Achieve <100ms inference on CPU via ONNX quantization
-- ✅ Learn from human gameplay demonstrations
+- ✅ Achieve <100ms inference on CPU via ONNX quantization (FP16)
+- ✅ Learn from human gameplay demonstrations via public dataset
 
 **Strengths**:
 - **Interpretable**: Can read prompts and generated text directly
 - **Sample-efficient**: Learns from logs, no reward engineering needed
-- **Fast**: Small model (2.5M params), FP16 quantization, CPU inference
+- **Fast**: Small model (~2.5M params), FP16 quantization, CPU inference
 - **Flexible**: Adjustable architecture parameters (depth, width, attention heads)
+- **Open Data**: Public dataset available at https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
 
 **Limitations**:
 - **Greedy generation**: Deterministic (no exploration in vanilla form)
-- **No lookahead**: Token-by-token generation can suboptimal
+- **No lookahead**: Token-by-token generation can be suboptimal
 - **Exposure bias**: Trained on correct history, generates on its own mistakes
 - **Pure imitation**: Only learns from training data, can't improve beyond demonstrations
 - **Single strategy**: Doesn't adapt to novel opponent behavior
+- **Prompt format sensitivity**: Performance depends on matching training data format
 
 **Comparison to Other Architectures**:
 - **vs. RL (DQN/PPO/MCTS)**: LM learns from demonstrations; RL learns from rewards
@@ -1897,3 +2156,19 @@ Sampling:        token ~ Categorical(p)
 - **vs. Classification (ONNX)**: Classification fixed outputs; LM generates variable sequences
 - **vs. NN**: Both neural networks, but LM has attention (sees context), NN local neurons
 - **vs. Rule-based**: LM black-box pattern matcher; rules explicit but hand-crafted
+
+**Dataset**:
+- Public gameplay logs: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data
+- Contains game states and corresponding expert actions
+- Can be used to train your own models or retrain existing ones
+
+---
+
+## Resources
+
+- **Training Notebook**: `Assets/Resources/Bot/Example/ML/SLM/train_slm.ipynb`
+- **Bot Implementation**: `Assets/Resources/Bot/Example/ML/SLM/AIBot_SLM_ActionGPT.cs`
+- **Tokenizer**: `Assets/Resources/Bot/Example/ML/SLM/BPETokenizer.cs`
+- **Model File**: `Assets/Resources/ML/Models/SLM/action_gpt_fp16.onnx`
+- **Tokenizer Config**: `Assets/Resources/ML/Tokenizer/action_tokenizer.json`
+- **Dataset**: https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data

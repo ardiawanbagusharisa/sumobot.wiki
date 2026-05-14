@@ -1,26 +1,59 @@
-# SumoBot Framework - Core Concepts
+# SumoBot Player API Documentation
 
-## Introduction 
+## Table of Contents
 
-This page is for you who want to implement your own bot either by modifying our existing template or write from scratch. 
+1. [Introduction](#introduction)
+2. [Quick Start](#quick-start)
+3. [Core Components](#core-components)
+   - [Bot Base Class](#bot-base-class)
+   - [SumoAPI](#sumoapi)
+   - [Actions System](#actions-system)
+   - [Logging System](#logging-system)
+4. [Bot Implementation Guide](#bot-implementation-guide)
+   - [Required Properties](#required-properties)
+   - [Lifecycle Methods](#lifecycle-methods)
+   - [Decision Making](#decision-making)
+5. [SumoAPI Reference](#sumoapi-reference)
+   - [Battle Information](#battle-information)
+   - [Robot State](#robot-state)
+   - [Utility Functions](#utility-functions)
+   - [Logging API](#logging-api)
+6. [Actions Reference](#actions-reference)
+   - [Movement Actions](#movement-actions)
+   - [Skill Actions](#skill-actions)
+   - [Action Queue Management](#action-queue-management)
+7. [Advanced Techniques](#advanced-techniques)
+   - [Physics Simulation](#physics-simulation)
+   - [State Prediction](#state-prediction)
+   - [Pattern Recognition](#pattern-recognition)
+8. [Example Bots](#example-bots)
+   - [Simple Reactive Bot](#simple-reactive-bot)
+   - [Neural Network Bot](#neural-network-bot)
+   - [State Machine Bot](#state-machine-bot)
+9. [Best Practices](#best-practices)
+10. [Debugging Tips](#debugging-tips)
 
-Think of it like building an autonomous vehicle driver:
-- **Bot class** = Your decision-making algorithm
-- **SumoAPI** = Sensors (cameras, distance meters, angle gauges)
-- **Actions** = Actuators (accelerate, turn, dash, use skill)
-- **Logging** = Black box recorder (track why you made decisions)
+---
+
+## Introduction
+
+Welcome to the SumoBot Framework! This guide will help you create your own AI bot to compete in sumo battles. Think of your bot as an autonomous vehicle driver that needs to:
+- **Observe** the game state through sensors (SumoAPI)
+- **Decide** what action to take (your algorithm)
+- **Act** by executing movements and skills (Actions)
+- **Learn** from the results (Logging)
+
+### Architecture Overview
 
 ```
 ┌─────────────────────────────────────┐
 │        Your Bot Implementation      │
 │         (Decision Algorithm)        │
 ├─────────────────────────────────────┤
-│                                     │
-│  OnBotInit()            ← Setup     │
-│  OnBotUpdate()          ← Decisions │
-│  OnBotCollision()       ← Events    │
+│  OnBotInit()      ← Setup           │
+│  OnBotUpdate()    ← Decisions       │
+│  OnBotCollision() ← Events          │
 │  OnBattleStateChanged() ← Status    │
-│                                     │
 └─────────────────┬───────────────────┘
                   │ Reads via SumoAPI
                   │ Executes via Actions
@@ -33,212 +66,214 @@ Think of it like building an autonomous vehicle driver:
 
 ---
 
-## Part 1: Bot Base Class
+## Quick Start
 
-### What is Bot?
+### Minimal Bot Implementation
 
-`Bot` is an abstract base class that defines the interface for all decision-making algorithms in Sumobot. It provides:
-
-1. **Lifecycle hooks** - Called at specific moments during gameplay
-2. **Action submission** - Way to queue up movements/skills
-3. **Properties** - Metadata about your bot
-
-### The Bot Lifecycle
-
-```
-               Game Starts
-                    ↓
-            OnBotInit(SumoAPI)    ← Called ONCE when bot spawns
-                    │               (Setup, pre-allocate memory, load models)
-                    │
-┌───────────────────┴─────────────────────┐
-│ Battle Loop (Every ~100ms)              │
-│                                         │
-├─ OnBattleStateChanged(state, winner)    │ (When battle phase changes)
-│                                         │
-├─ OnBotUpdate()                          │ (Make decisions)
-│   ├─ Read game state via SumoAPI        │
-│   ├─ Decide action                      │
-│   └─ Enqueue action                     │
-│                                         │
-├─ OnBotCollision(bounceEvent)            │ (When collision happens)
-│                                         │
-└─────────────────────────────────────────┘
-                    ↻ (Loop repeats until battle ends)
-                    ↓
-              OnBotDestroy()      ← Called ONCE when bot is destroyed
-                                    (Cleanup, save state, release resources)
-```
-
-### Core Methods to Implement
-
-#### 1. OnBotInit(SumoAPI botAPI)
-
-**When it's called:** Once, at bot spawn during battle preparation.
-
-**Purpose:** Initialize your bot's internal state.
-
-**Example: Save API reference**
 ```csharp
-public class MyBot : Bot
+using SumoBot;
+using SumoCore;
+using SumoInput;
+using UnityEngine;
+
+public class MyFirstBot : Bot
 {
+    public override string ID => "MyBot_v1";
+    public override SkillType DefaultSkillType => SkillType.Boost;
+
     private SumoAPI api;
-    
+
     public override void OnBotInit(SumoAPI botAPI)
     {
         api = botAPI;
-        Debug.Log($"✅ Bot initialized at position {api.MyRobot.Position}");
+        Logger.Info($"Bot initialized at {api.MyRobot.Position}");
     }
-}
-```
 
-**Common initialization tasks:**
-- Store the `SumoAPI` reference (needed later in OnBotUpdate)
-- Load machine learning models (neural networks, decision trees)
-- Pre-compute lookup tables
-- Initialize game state trackers (history, patterns)
-- Set up logging
+    public override void OnBotUpdate()
+    {
+        // Simple aggressive strategy
+        float angle = api.Angle();
 
-**Example: Neural Network Bot**
-```csharp
-public override void OnBotInit(SumoAPI botAPI)
-{
-    api = botAPI;
-    
-    // Load pre-trained neural network
-    neuralNetwork = NeuralNetwork.Load("path/to/model.bin");
-    
-    // Initialize hidden state for recurrent layers
-    hiddenState = Vector128.Zeros;
-    
-    // Prepare logger for tracking decisions
-    decisionLog = new List<(float, string)>();
+        if (Mathf.Abs(angle) < 30f)
+        {
+            // Enemy ahead - charge!
+            Enqueue(new AccelerateAction(InputType.Script, 0.2f));
+        }
+        else
+        {
+            // Turn towards enemy
+            var turnDir = angle > 0 ? ActionType.TurnRight : ActionType.TurnLeft;
+            Enqueue(new TurnAction(InputType.Script, turnDir, 0.1f));
+        }
+
+        Submit(); // CRITICAL: Always submit actions
+    }
 }
 ```
 
 ---
 
-#### 2. OnBotUpdate()
+## Core Components
 
-**When it's called:** Every battle tick (~100ms default), as long as battle is ongoing.
+### Bot Base Class
 
-**Purpose:** Main decision loop. Read state, decide action, enqueue.
+The `Bot` class is your entry point. All bots must inherit from this abstract class.
 
-**Pattern:**
+```csharp
+public abstract class Bot
+{
+    // Required Properties
+    public abstract string ID { get; }
+    public virtual SkillType DefaultSkillType { get; }
+
+    // Lifecycle Methods
+    public abstract void OnBotInit(SumoAPI botAPI);
+    public abstract void OnBotUpdate();
+    public virtual void OnBotCollision(BounceEvent bounceEvent) { }
+    public virtual void OnBattleStateChanged(BattleState state, BattleWinner? winner) { }
+
+    // Action Management
+    protected void Enqueue(ISumoAction action);
+    protected void Submit();
+    protected void ClearCommands();
+}
+```
+
+### SumoAPI
+
+Your window into the game world. Provides read-only access to all game state.
+
+```csharp
+public class SumoAPI
+{
+    public BattleInfoAPI BattleInfo { get; }    // Match metadata
+    public SumoBotAPI MyRobot { get; }          // Your robot's state
+    public SumoBotAPI EnemyRobot { get; }       // Enemy robot's state
+    public LogAPI Log { get; }                  // Historical events
+
+    // Utility Methods
+    public Vector2 Distance(...);               // Displacement vector
+    public float DistanceNormalized(...);       // Distance ratio (0-1)
+    public float Angle(...);                    // Angle to target
+    public (Vector2, float) Simulate(...);      // Physics prediction
+    public bool CanExecute(ISumoAction);        // Action validation
+}
+```
+
+---
+
+## Bot Implementation Guide
+
+### Required Properties
+
+#### ID Property
+```csharp
+public override string ID => "MyBot_v1";
+```
+Unique identifier for your bot. Used in logs and UI.
+
+#### DefaultSkillType Property
+```csharp
+public override SkillType DefaultSkillType => SkillType.Boost;
+```
+Options:
+- `SkillType.None` - No skill
+- `SkillType.Stone` - Creates stun zone
+- `SkillType.Boost` - Speed multiplier
+
+### Lifecycle Methods
+
+#### OnBotInit(SumoAPI botAPI)
+
+Called once when bot spawns. Use for initialization.
+
+```csharp
+public override void OnBotInit(SumoAPI botAPI)
+{
+    api = botAPI;
+
+    // Load resources
+    neuralNetwork = LoadModel("model.bin");
+
+    // Initialize state
+    stateHistory = new Queue<GameState>();
+
+    // Setup logging
+    Logger.Info($"Bot {ID} initialized");
+}
+```
+
+#### OnBotUpdate()
+
+Main decision loop. Called every ~100ms during battle.
+
 ```csharp
 public override void OnBotUpdate()
 {
-    // 1. Extract game state
-    var myPos = api.MyRobot.Position;
-    var enemyPos = api.EnemyRobot.Position;
-    var angleToEnemy = api.Angle();
-    
-    // 2. Run decision algorithm
-    var action = DecideNextAction(myPos, enemyPos, angleToEnemy);
-    
+    // 1. Read game state
+    var state = ExtractState();
+
+    // 2. Make decision
+    var action = DecideAction(state);
+
     // 3. Queue action
     Enqueue(action);
-    
-    // 4. Submit queued actions
+
+    // 4. Submit queue (REQUIRED!)
     Submit();
 }
 ```
 
 **Important Rules:**
-- `Enqueue()` can be called multiple times per frame (adds to queue)
-- `Submit()` MUST be called exactly once per `OnBotUpdate()` (flushes the queue to game)
-- If you don't call `Submit()`, no actions execute
-- `Submit()` can only be called inside `OnBotUpdate()`
+- Must call `Submit()` exactly once per update
+- Can call `Enqueue()` multiple times
+- Actions execute in order queued
 
-**Example: Simple reactive bot**
-```csharp
-public override void OnBotUpdate()
-{
-    // Check if enemy is ahead
-    float angleToEnemy = api.Angle();
-    
-    if (Mathf.Abs(angleToEnemy) < 15f)
-    {
-        // Enemy ahead: accelerate towards them
-        Enqueue(new AccelerateAction(InputType.Script, duration: 0.1f));
-    }
-    else if (angleToEnemy > 0)
-    {
-        // Enemy to the right: turn left
-        Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, duration: 0.1f));
-    }
-    else
-    {
-        // Enemy to the left: turn right
-        Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, duration: 0.1f));
-    }
-    
-    // Always submit to execute queued actions
-    Submit();
-}
-```
+#### OnBotCollision(BounceEvent)
 
----
+React to collisions.
 
-#### 3. OnBotCollision(BounceEvent bounceEvent)
-
-**When it's called:** When your bot collides with an obstacle or enemy.
-
-**Purpose:** React to unexpected physical events.
-
-**What BounceEvent contains:**
-- Which bots collided
-- Impact velocity
-- Surface normal
-- Bounce direction
-
-**Example: Log collisions**
 ```csharp
 public override void OnBotCollision(BounceEvent bounceEvent)
 {
-    var otherBot = bounceEvent.Other;
-    var impactForce = bounceEvent.ImpactForce;
-    
-    Logger.Info($"⚠️  Collided with {otherBot.ID} at force {impactForce:F2}");
-    
-    // Optional: trigger special behavior on collision
-    if (impactForce > 100f)
+    if (bounceEvent.MyInfo.IsActor)
     {
-        // High-impact collision - might want to dash away
-        Enqueue(new DashAction(InputType.Script));
+        Logger.Info("I hit the enemy!");
+    }
+    else
+    {
+        Logger.Info("Enemy hit me!");
+        // Defensive reaction
+        if (!api.MyRobot.IsDashOnCooldown)
+        {
+            ClearCommands();
+            Enqueue(new DashAction(InputType.Script));
+        }
     }
 }
 ```
 
----
+#### OnBattleStateChanged(BattleState, BattleWinner?)
 
-#### 4. OnBattleStateChanged(BattleState state, BattleWinner? winner)
+Track battle phases.
 
-**When it's called:** When battle phase changes (Setup → Ongoing → Finished).
-
-**Purpose:** Adapt behavior to match game phase.
-
-**Example: Different strategies per phase**
 ```csharp
 public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
 {
     switch (state)
     {
-        case BattleState.Preparing:
-            Logger.Info("📋 Battle preparing... no actions yet");
+        case BattleState.Battle_Preparing:
+            Logger.Info("Preparing for battle");
             break;
-            
+
         case BattleState.Battle_Ongoing:
-            Logger.Info("⚔️  Battle started! Begin decision-making");
-            battleInProgress = true;
+            Logger.Info("Battle started!");
+            battleActive = true;
             break;
-            
+
         case BattleState.Battle_End:
-            Logger.Info($"🏆 Battle ended. Winner: {winner?.Side}");
-            battleInProgress = false;
-            
-            // Save training data (if learning-based bot)
-            SaveTrainingData();
+            Logger.Info($"Battle ended. Winner: {winner?.Side}");
+            SaveLearningData();
             break;
     }
 }
@@ -246,930 +281,816 @@ public override void OnBattleStateChanged(BattleState state, BattleWinner? winne
 
 ---
 
-#### 5. Abstract Properties
+## SumoAPI Reference
+
+### Battle Information
+
+Access match metadata through `api.BattleInfo`:
 
 ```csharp
-public abstract string ID { get; }
+// Timing
+float timeLeft = api.BattleInfo.TimeLeft;           // Seconds remaining
+float duration = api.BattleInfo.Duration;           // Total round time
+float actionInterval = api.BattleInfo.ActionInterval; // Update frequency
+
+// Score
+int leftWins = api.BattleInfo.LeftWinCount;
+int rightWins = api.BattleInfo.RightWinCount;
+int bestOf = api.BattleInfo.BestOf;                 // Rounds to win
+
+// Arena
+Vector2 arenaCenter = api.BattleInfo.ArenaPosition;
+float arenaRadius = api.BattleInfo.ArenaRadius;
+
+// State
+BattleState state = api.BattleInfo.CurrentState;
+BattleWinner? winner = api.BattleInfo.GetBattleWinner();
 ```
-**Unique identifier** for your bot. Used in logs and UI.
+
+### Robot State
+
+Access robot properties through `api.MyRobot` and `api.EnemyRobot`:
 
 ```csharp
-public virtual SkillType DefaultSkillType { get; }
+// Position & Movement
+Vector2 position = api.MyRobot.Position;
+float rotation = api.MyRobot.Rotation;              // Degrees
+Vector2 velocity = api.MyRobot.LinearVelocity;
+float angularVelocity = api.MyRobot.AngularVelocity;
+
+// Capabilities
+float moveSpeed = api.MyRobot.MoveSpeed;            // Units/second
+float dashSpeed = api.MyRobot.DashSpeed;
+float rotateSpeed = api.MyRobot.RotateSpeed;        // Degrees/second
+
+// Dash State
+bool dashReady = !api.MyRobot.IsDashOnCooldown;
+bool isDashing = api.MyRobot.IsDashActive;
+float dashDuration = api.MyRobot.DashDuration;
+float dashCooldown = api.MyRobot.DashCooldown;
+
+// Skill State
+SumoSkillAPI skill = api.MyRobot.Skill;
+bool skillReady = skill.IsActive && !skill.IsSkillOnCooldown;
+float skillCooldown = skill.Cooldown;
+float boostMultiplier = skill.BoostMultiplier;
+
+// Status
+bool isOutOfBounds = api.MyRobot.IsOutFromArena;
+bool movementLocked = api.MyRobot.IsMovementDisabled;
+
+// Active Actions (what's currently executing)
+Dictionary<ActionType, float> activeActions = api.MyRobot.ActiveActions;
 ```
-**Which skill to use** when `Skill` action is triggered. Options: `None`, `Stone`, `Boost`.
+
+### Utility Functions
+
+#### Distance Calculation
 
 ```csharp
-public virtual bool UseAsync { get; } = false;
-```
-**Whether your bot uses async** operations (e.g., HTTP requests, async file I/O). If true, actions can take multiple frames to complete.
+// Displacement vector (enemy - me)
+Vector2 toEnemy = api.Distance();
+float distance = toEnemy.magnitude;
 
-**Example: Complete property setup**
+// Custom positions
+Vector2 toArena = api.Distance(
+    oriPos: api.MyRobot.Position,
+    targetPos: api.BattleInfo.ArenaPosition
+);
+
+// Normalized distance (0 = touching, 1 = far)
+float distRatio = api.DistanceNormalized();
+```
+
+#### Angle Calculation
+
 ```csharp
-public class MyMLBot : Bot
-{
-    public override string ID => "Bot_ML_v2";
-    public override SkillType DefaultSkillType => SkillType.Stone;
-    public override bool UseAsync => true;  // Use async for API calls
-    
-    // ... rest of implementation
-}
-```
-
----
-
-## Part 2: SumoAPI - Your Sensors
-
-### What is SumoAPI?
-
-`SumoAPI` is your **sensor interface** to the game state. It provides read-only access to:
-- Your robot's state (position, velocity, rotation)
-- Enemy robot's state
-- Battle information (time remaining, round number, winner)
-- Utility functions (distance calculation, angle calculation, physics simulation)
-- Historical log data
-
-### Core API Structure
-
-```
-SumoAPI
-├── MyRobot : SumoBotAPI          (Your robot state)
-│   ├── Position : Vector2
-│   ├── Rotation : float
-│   ├── LinearVelocity : Vector2
-│   ├── MoveSpeed : float
-│   ├── DashSpeed : float
-│   ├── IsDashOnCooldown : bool
-│   └── Skill : SumoSkillAPI
-│
-├── EnemyRobot : SumoBotAPI       (Enemy robot state)
-│   └── (same as MyRobot)
-│
-├── BattleInfo : BattleInfoAPI    (Match data)
-│   ├── TimeLeft : float
-│   ├── CurrentState : BattleState
-│   ├── LeftWinCount : int
-│   ├── RightWinCount : int
-│   ├── ArenaRadius : float
-│   └── ArenaPosition : Vector2
-│
-├── Log : LogAPI                  (Historical events)
-│
-├── Distance() : Vector2          (Utility: displacement vector)
-├── DistanceNormalized() : float  (Utility: distance as 0-1 ratio)
-├── Angle() : float               (Utility: angle to target)
-└── Simulate() : (Vector2, float) (Utility: predict future position)
-```
-
-### Reading Robot State
-
-**Your Robot:**
-```csharp
-public override void OnBotUpdate()
-{
-    // Position and rotation
-    Vector2 myPos = api.MyRobot.Position;
-    float myRotation = api.MyRobot.Rotation;  // 0-360 degrees
-    
-    // Velocity and movement
-    Vector2 myVelocity = api.MyRobot.LinearVelocity;
-    float myAngularVelocity = api.MyRobot.AngularVelocity;
-    
-    // Movement capabilities
-    float moveSpeed = api.MyRobot.MoveSpeed;      // units/second
-    float dashSpeed = api.MyRobot.DashSpeed;      // units/second
-    float rotateSpeed = api.MyRobot.RotateSpeed;  // degrees/second
-    
-    // Skill state
-    bool canDash = !api.MyRobot.IsDashOnCooldown;
-    bool isDashing = api.MyRobot.IsDashActive;
-    bool canAttack = api.MyRobot.Skill.IsActive;
-}
-```
-
-**Enemy Robot:**
-```csharp
-public override void OnBotUpdate()
-{
-    Vector2 enemyPos = api.EnemyRobot.Position;
-    float enemyRotation = api.EnemyRobot.Rotation;
-    
-    // Check if enemy is using their skill
-    bool enemySkillActive = api.EnemyRobot.Skill.IsActive;
-    
-    // Check if enemy is dashing
-    bool enemyDashing = api.EnemyRobot.IsDashActive;
-}
-```
-
-### Distance & Angle Calculations
-
-**Distance vector (displacement):**
-```csharp
-Vector2 displacement = api.Distance();
-// Returns: enemyPos - myPos
-
-// Example: Enemy is 50 units away at 45° northeast
-Vector2 displacement = api.Distance();
-// displacement = (35.4, 35.4)  ← components in x,y
-```
-
-**Normalized distance (0 to 1 scale):**
-```csharp
-float distanceRatio = api.DistanceNormalized();
-// Returns: actual_distance / (2 * arena_radius)
-// 0.0 = very close, 1.0 = far edge, 2.0 = outside arena
-
-if (distanceRatio < 0.3f)
-    Debug.Log("🔴 Enemy very close!");
-else if (distanceRatio < 0.7f)
-    Debug.Log("🟡 Enemy at medium range");
-else
-    Debug.Log("🟢 Enemy far away");
-```
-
-**Angle to enemy (signed):**
-```csharp
-float angleRaw = api.Angle(normalized: false);
-// Returns: -180 to +180 degrees
+// Signed angle to enemy (-180 to +180)
+float angleToEnemy = api.Angle(normalized: false);
 // Negative = enemy to left
 // Positive = enemy to right
 // 0 = enemy directly ahead
 
-// Normalized angle (cosine):
+// Normalized angle (cosine, -1 to +1)
 float angleNorm = api.Angle(normalized: true);
-// Returns: -1.0 to +1.0
 // -1.0 = enemy behind
-// 0.0 = enemy to side
-// +1.0 = enemy directly ahead
-// Good for neural network input (bounded)
+//  0.0 = enemy to side
+// +1.0 = enemy ahead
 
-if (angleRaw < -90f)
-    Debug.Log("Enemy far behind and to the left");
-else if (angleRaw < -45f)
-    Debug.Log("Enemy behind and to the left");
-else if (angleRaw < 45f)
-    Debug.Log("Enemy roughly ahead");
+// Custom target
+float angleToArena = api.Angle(
+    oriPos: api.MyRobot.Position,
+    oriRot: api.MyRobot.Rotation,
+    targetPos: api.BattleInfo.ArenaPosition
+);
 ```
 
-**Example: Complete state extraction**
+#### Physics Simulation
+
+Predict future position after actions:
+
+```csharp
+var actions = new List<ISumoAction>
+{
+    new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f),
+    new AccelerateAction(InputType.Script, 0.2f)
+};
+
+// Simulate my robot
+var (futurePos, futureRot) = api.Simulate(actions, isEnemy: false);
+
+// Check if safe
+float distFromCenter = Vector2.Distance(futurePos, api.BattleInfo.ArenaPosition);
+bool wouldFallOff = distFromCenter > api.BattleInfo.ArenaRadius;
+```
+
+#### Action Validation
+
+```csharp
+var dashAction = new DashAction(InputType.Script);
+if (api.CanExecute(dashAction))
+{
+    Enqueue(dashAction);
+}
+
+var skillAction = new SkillAction(InputType.Script, ActionType.SkillBoost);
+if (api.CanExecute(skillAction))
+{
+    Enqueue(skillAction);
+}
+```
+
+### Logging API
+
+Access match history through `api.Log`:
+
+```csharp
+// Get recent events
+var recentEvents = api.Log.GetLastEvents(
+    count: 10,
+    side: PlayerSide.Left,
+    category: EventCategory.Action
+);
+
+// Get current round events
+var currentRound = api.Log.GetCurrentRound();
+var allEvents = currentRound?.PlayerEvents;
+
+// Filter by time
+var eventsInRange = api.Log.GetEventsInTimeRange(
+    start: 0f,
+    end: 5f,
+    gameIndex: 0,
+    roundIndex: 0
+);
+
+// Get player statistics
+var myStats = api.Log.GetPlayerStats(PlayerSide.Left);
+int actionCount = myStats.ActionTaken;
+int winCount = myStats.WinPerGame;
+```
+
+---
+
+## Actions Reference
+
+### Movement Actions
+
+#### AccelerateAction
+
+Move forward in current facing direction.
+
+```csharp
+// Move forward for 0.3 seconds
+Enqueue(new AccelerateAction(
+    inputType: InputType.Script,
+    duration: 0.3f  // Seconds
+));
+```
+
+Properties:
+- Speed: `api.MyRobot.MoveSpeed`
+- Can be boosted by skill
+- Stops when duration expires
+
+#### TurnAction
+
+Rotate left or right.
+
+```csharp
+// Turn left for 0.1 seconds
+Enqueue(new TurnAction(
+    inputType: InputType.Script,
+    direction: ActionType.TurnLeft,  // or TurnRight
+    duration: 0.1f
+));
+```
+
+Properties:
+- Speed: `api.MyRobot.RotateSpeed` degrees/second
+- Can combine with movement
+
+#### DashAction
+
+Quick burst forward.
+
+```csharp
+// Dash (fixed duration)
+Enqueue(new DashAction(InputType.Script));
+```
+
+Properties:
+- Speed: `api.MyRobot.DashSpeed` (5-10x normal)
+- Duration: `api.MyRobot.DashDuration` (fixed)
+- Cooldown: `api.MyRobot.DashCooldown`
+
+### Skill Actions
+
+```csharp
+// Use equipped skill
+Enqueue(new SkillAction(
+    inputType: InputType.Script,
+    type: ActionType.SkillBoost  // or SkillStone
+));
+```
+
+Skill Types:
+- **Stone**: Stuns nearby enemies, locks movement
+- **Boost**: Multiplies move/dash speed
+
+### Action Queue Management
+
+#### Sequential Actions
+
 ```csharp
 public override void OnBotUpdate()
 {
-    // Relative geometry
-    Vector2 toEnemy = api.Distance();
-    float distance = toEnemy.magnitude;
-    float angle = api.Angle();
-    
-    // Own state
-    Vector2 myPos = api.MyRobot.Position;
-    Vector2 myVel = api.MyRobot.LinearVelocity;
-    float mySpeed = myVel.magnitude;
-    
-    // Battle info
-    float timeLeft = api.BattleInfo.TimeLeft;
-    bool amIWinning = api.BattleInfo.LeftWinCount > api.BattleInfo.RightWinCount;
-    
-    // Example decision logic
-    if (distance < 20f && Mathf.Abs(angle) < 30f && api.MyRobot.IsDashActive == false)
+    // Turn, then move
+    Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f));
+    Enqueue(new AccelerateAction(InputType.Script, 0.2f));
+    Submit();
+}
+// Result: Turn for 0.1s, then accelerate for 0.2s
+```
+
+#### Clear Queue
+
+```csharp
+public override void OnBotUpdate()
+{
+    if (emergency)
     {
-        // Enemy close + I'm facing them + dash available
+        ClearCommands();  // Discard queued actions
         Enqueue(new DashAction(InputType.Script));
+        Submit();
     }
 }
 ```
+
+---
+
+## Advanced Techniques
 
 ### Physics Simulation
 
-**Predict future position:**
+#### Lookahead Planning
+
 ```csharp
-public override void OnBotUpdate()
+ISumoAction SelectBestAction()
 {
-    var actions = new List<ISumoAction>
+    var candidates = new[]
     {
-        new AccelerateAction(InputType.Script, 0.1f),
-        new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f),
-    };
-    
-    // What will my position be after these actions?
-    var (predictedPos, predictedRot) = api.Simulate(actions, isEnemy: false);
-    
-    // Is the predicted position out of bounds?
-    float distFromCenter = Vector2.Distance(predictedPos, api.BattleInfo.ArenaPosition);
-    if (distFromCenter > api.BattleInfo.ArenaRadius)
-    {
-        Debug.Log("❌ This sequence would push me out!");
-        // Don't execute, choose different action
-    }
-    else
-    {
-        Debug.Log("✅ Safe to execute");
-        foreach (var action in actions)
-            Enqueue(action);
-    }
-    
-    Submit();
-}
-```
-
-### Battle Information
-
-```csharp
-public override void OnBotUpdate()
-{
-    // Time info
-    float timeRemaining = api.BattleInfo.TimeLeft;
-    float totalDuration = api.BattleInfo.Duration;
-    float progress = 1f - (timeRemaining / totalDuration);
-    
-    // Scoring
-    int myWins = api.BattleInfo.LeftWinCount;
-    int enemyWins = api.BattleInfo.RightWinCount;
-    int roundsNeeded = api.BattleInfo.BestOf;
-    
-    // Current phase
-    BattleState state = api.BattleInfo.CurrentState;
-    
-    // Arena geometry
-    Vector2 arenaCenter = api.BattleInfo.ArenaPosition;
-    float arenaRadius = api.BattleInfo.ArenaRadius;
-    
-    // Example: Adjust strategy if losing
-    if (progress > 0.8f && myWins < enemyWins)
-    {
-        Debug.Log("⚠️  Late game and losing - play aggressively!");
-        // Switch to risky/aggressive tactics
-    }
-}
-```
-
----
-
-## Part 3: Actions - Your Actuators
-
-### What are Actions?
-
-Actions are **commands** you send to control your robot. They translate your decisions into game movements.
-
-### Action Types
-
-```
-ISumoAction
-├── AccelerateAction     (Move forward at moveSpeed)
-├── DashAction           (Quick burst forward at dashSpeed)
-├── TurnAction           (Rotate left or right)
-│   ├── TurnLeft
-│   └── TurnRight
-└── SkillAction          (Use equipped skill - Stone or Boost)
-    ├── SkillStone       (Stun zone)
-    └── SkillBoost       (Speed multiplier)
-```
-
-### Creating and Enqueueing Actions
-
-**Pattern: Enqueue → Submit**
-```csharp
-public override void OnBotUpdate()
-{
-    // Method 1: Create and enqueue in one line
-    Enqueue(new AccelerateAction(InputType.Script, duration: 0.1f));
-    
-    // Method 2: Create, store, enqueue later
-    var turnAction = new TurnAction(InputType.Script, ActionType.TurnLeft, duration: 0.05f);
-    Enqueue(turnAction);
-    
-    // Multiple enqueues per frame are OK
-    Enqueue(new AccelerateAction(InputType.Script, duration: 0.15f));
-    Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, duration: 0.05f));
-
-    // MUST submit once at the end
-    Submit();
-}
-```
-
-### Action Details
-
-#### AccelerateAction
-**Purpose:** Move forward in your current facing direction.
-
-```csharp
-public void Accelerate(float duration)
-{
-    Enqueue(new AccelerateAction(
-        inputType: InputType.Script,  // "Script" = automated, not player input
-        duration: duration             // How long to accelerate (seconds)
-    ));
-    Submit();
-}
-
-// Example: Accelerate for 0.5 seconds
-Accelerate(0.5f);
-// Effect: Bot moves forward at MyRobot.MoveSpeed for 0.5 seconds
-```
-
-**Key Points:**
-- Only moves in direction you're currently facing
-- Use `TurnAction` first to face the right direction
-- Movement stops after duration OR if another action overrides it
-
-#### DashAction
-**Purpose:** Burst forward quickly (5-10x faster than normal movement).
-
-```csharp
-public void Dash()
-{
-    // Dash has fixed duration (no parameter)
-    Enqueue(new DashAction(InputType.Script));
-    Submit();
-}
-
-// Example: Check if dash is available first
-if (!api.MyRobot.IsDashOnCooldown)
-{
-    Dash();
-}
-```
-
-**Key Points:**
-- Fixed duration (~0.5-1s depending on game settings)
-- Has cooldown timer (can't dash again immediately)
-- Much faster than acceleration
-
-#### TurnAction
-**Purpose:** Rotate left or right.
-
-```csharp
-public void TurnLeft(float duration)
-{
-    Enqueue(new TurnAction(
-        inputType: InputType.Script,
-        direction: ActionType.TurnLeft,  // or TurnRight
-        duration: duration
-    ));
-    Submit();
-}
-
-// Example: Turn left for 0.2 seconds
-TurnLeft(0.2f);
-// Effect: Rotates at RotateSpeed for 0.2 seconds
-```
-
-**Key Points:**
-- Rotation speed: `api.MyRobot.RotateSpeed`
-- Can combine with movement (turn + accelerate simultaneously)
-
-#### SkillAction
-**Purpose:** Activate equipped skill (Stone or Boost).
-
-```csharp
-public void UseSkill()
-{
-    // Skill type determined by bot's DefaultSkillType
-    Enqueue(new SkillAction(InputType.Script));
-    Submit();
-}
-
-// Check skill readiness first
-if (api.MyRobot.Skill.IsActive && !api.MyRobot.Skill.IsSkillOnCooldown)
-{
-    UseSkill();
-}
-```
-
-**Skill Types:**
-- **Stone**: Creates a stun zone, immobilizes nearby robots
-- **Boost**: Increases move/dash speeds temporarily
-
-### Queue Management
-
-**Multiple actions in sequence:**
-```csharp
-public override void OnBotUpdate()
-{
-    // Queue 1: Turn towards enemy
-    Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f));
-    
-    // Queue 2: After turning, move forward
-    Enqueue(new AccelerateAction(InputType.Script, 0.2f));
-    
-    // Execute all queued actions
-    Submit();
-}
-// Result: Turn left for 0.1s, then accelerate for 0.2s
-```
-
-**Clear queue if needed:**
-```csharp
-public override void OnBotUpdate()
-{
-    if (api.EnemyRobot.Skill.IsActive)
-    {
-        // Enemy using skill - abort previous plan
-        ClearCommands();  // Discard all queued actions
-        
-        // New emergency response
-        Enqueue(new DashAction(InputType.Script));
-        Submit();
-    }
-}
-```
-
-### Complete Action Example
-
-```csharp
-public override void OnBotUpdate()
-{
-    float angleToEnemy = api.Angle();
-    float distanceToEnemy = api.DistanceNormalized();
-    bool canDash = !api.MyRobot.IsDashOnCooldown;
-    
-    // Decision tree: What should I do?
-    
-    if (distanceToEnemy > 0.8f)
-    {
-        // Enemy far away: chase them
-        Debug.Log("🏃 Chasing enemy");
-        
-        // First: turn to face
-        Enqueue(new TurnAction(InputType.Script, 
-            angleToEnemy > 0 ? ActionType.TurnRight : ActionType.TurnLeft, 
-            duration: 0.1f));
-        
-        // Then: accelerate
-        Enqueue(new AccelerateAction(InputType.Script, duration: 0.2f));
-    }
-    else if (distanceToEnemy < 0.2f && canDash)
-    {
-        // Enemy close & dash ready: use skill to win
-        Debug.Log("⚔️  Close combat - using skill!");
-        Enqueue(new SkillAction(InputType.Script));
-    }
-    else
-    {
-        // Medium range: circle them
-        Debug.Log("🔄 Circling enemy");
-        Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.15f));
-    }
-    
-    // CRITICAL: Always submit
-    Submit();
-}
-```
-
----
-
-## Part 4: Logging - Your Black Box Recorder
-
-### What is Logging?
-
-Logging is the **historical eventing system** that records what happened during a match. Two main purposes:
-
-1. **Debugging**: View action history to understand bot behavior
-2. **Training Data**: Export logs to train machine learning models
-
-### Types of Logs
-
-```
-Game Log
-└── GameLog (complete match data)
-    └── RoundLog (per-round data)
-        ├── PlayerEvents (list of events)
-        │   ├── EventLog (single action/collision)
-        │   │   ├── Type (Accelerate, Dash, Skill, Collision)
-        │   │   ├── Actor (Left or Right bot)
-        │   │   ├── Timestamp
-        │   │   └── Details (JSON)
-        │   └── ...
-        └── StateSnapshots (frame-by-frame game state)
-```
-
-### Reading Logs During Gameplay
-
-**Get recent events:**
-```csharp
-public override void OnBotUpdate()
-{
-    // Last 10 events from current round
-    var recentEvents = api.Log.GetLastEvents(count: 10);
-    
-    foreach (var evt in recentEvents)
-    {
-        Debug.Log($"Event: {evt.Type} by {evt.Actor} at {evt.Timestamp:F2}s");
-    }
-}
-```
-
-**Filter by side:**
-```csharp
-// Only my bot's actions (assuming I'm Left side)
-var myActions = api.Log.GetLastEvents(
-    count: 20,
-    side: PlayerSide.Left
-);
-```
-
-**Get by category:**
-```csharp
-// Only collision events
-var collisions = api.Log.GetLastEvents(
-    category: EventCategory.Collision
-);
-
-// Only movement events
-var movements = api.Log.GetLastEvents(
-    category: EventCategory.Movement
-);
-```
-
-**Check event history for patterns:**
-```csharp
-public override void OnBotUpdate()
-{
-    // How many times has enemy collided in last 5 seconds?
-    var recentCollisions = api.Log.GetLastEvents(
-        count: 100,
-        category: EventCategory.Collision,
-        side: PlayerSide.Right  // Enemy
-    );
-    
-    if (recentCollisions.Count > 5)
-    {
-        Debug.Log("⚠️  Enemy colliding repeatedly - probably panicking!");
-        // Take advantage: aggressive strategy
-    }
-}
-```
-
-### Writing Logs (From Your Bot)
-
-**Access the Logger:**
-```csharp
-using SumoManager;
-
-public override void OnBotUpdate()
-{
-    // Log at different severity levels
-    Logger.Debug("Detailed info for debugging");
-    Logger.Info("Important milestone reached");
-    Logger.Warn("Something unexpected but recoverable");
-    Logger.Error("Something went wrong");
-}
-```
-
-**Log decision reasoning:**
-```csharp
-public override void OnBotUpdate()
-{
-    float angleToEnemy = api.Angle();
-    float distance = api.DistanceNormalized();
-    
-    if (distance < 0.3f && angleToEnemy < 30f)
-    {
-        Logger.Info($"Decision: DASH (angle={angleToEnemy:F1}°, dist={distance:F2})");
-        Enqueue(new DashAction(InputType.Script));
-    }
-    else
-    {
-        Logger.Debug($"Decision: ACCELERATE (angle={angleToEnemy:F1}°, dist={distance:F2})");
-        Enqueue(new AccelerateAction(InputType.Script, 0.1f));
-    }
-    
-    Submit();
-}
-
-// Output:
-// [INFO]    Decision: DASH (angle=12.5°, dist=0.28)
-// [DEBUG]   Decision: ACCELERATE (angle=45.2°, dist=0.65)
-```
-
-**Log training data:**
-```csharp
-public List<(Vector2 state, string action)> trainingBuffer = new();
-
-public override void OnBotUpdate()
-{
-    // Capture state-action pair
-    string state = $"angle={api.Angle():F2},dist={api.DistanceNormalized():F2}";
-    string action = "Accelerate";
-    
-    trainingBuffer.Add((Vector2.zero, state));
-    
-    Enqueue(new AccelerateAction(InputType.Script, 0.1f));
-    Submit();
-}
-
-public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
-{
-    if (state == BattleState.Battle_End)
-    {
-        // Export training data when battle ends
-        string json = JsonConvert.SerializeObject(trainingBuffer);
-        System.IO.File.WriteAllText("training_data.json", json);
-        Logger.Info($"📊 Saved {trainingBuffer.Count} training examples");
-    }
-}
-```
-
----
-
-## Complete Integration Example
-
-### Step 1: Create Your Bot Class
-
-```csharp
-using System.Collections.Generic;
-using SumoBot;
-using SumoCore;
-using SumoManager;
-using UnityEngine;
-
-public class MyCustomBot : Bot
-{
-    // ===== PROPERTIES =====
-    public override string ID => "Bot_Custom_v1";
-    public override SkillType DefaultSkillType => SkillType.Stone;
-    public override bool UseAsync => false;
-    
-    // ===== STATE =====
-    private SumoAPI api;
-    private List<string> decisionLog = new();
-    
-    // ===== INITIALIZATION =====
-    public override void OnBotInit(SumoAPI botAPI)
-    {
-        api = botAPI;
-        Logger.Info($"✅ Bot initialized at {api.MyRobot.Position}");
-    }
-    
-    // ===== MAIN DECISION LOOP =====
-    public override void OnBotUpdate()
-    {
-        if (api.BattleInfo.CurrentState != BattleState.Battle_Ongoing)
-            return;
-        
-        // Extract state
-        float angleToEnemy = api.Angle();
-        float distance = api.DistanceNormalized();
-        Vector2 myPos = api.MyRobot.Position;
-        Vector2 enemyPos = api.EnemyRobot.Position;
-        
-        // Log analysis
-        string decision = "";
-        
-        // Decision logic
-        if (distance < 0.2f)
-        {
-            // Close: use skill
-            decision = "SKILL";
-            Enqueue(new SkillAction(InputType.Script));
-        }
-        else if (distance < 0.4f && Mathf.Abs(angleToEnemy) < 45f)
-        {
-            // Medium + facing: accelerate
-            decision = "ACCELERATE";
-            Enqueue(new AccelerateAction(InputType.Script, 0.15f));
-        }
-        else if (Mathf.Abs(angleToEnemy) > 90f)
-        {
-            // Not facing: turn
-            decision = angleToEnemy > 0 ? "TURN_RIGHT" : "TURN_LEFT";
-            var turnDir = angleToEnemy > 0 ? ActionType.TurnRight : ActionType.TurnLeft;
-            Enqueue(new TurnAction(InputType.Script, turnDir, 0.1f));
-        }
-        else
-        {
-            // Default: move forward
-            decision = "MOVE_DEFAULT";
-            Enqueue(new AccelerateAction(InputType.Script, 0.1f));
-        }
-        
-        Logger.Debug($"Decision: {decision} (angle={angleToEnemy:F1}°, dist={distance:F2})");
-        decisionLog.Add(decision);
-        
-        // CRITICAL: Submit actions
-        Submit();
-    }
-    
-    // ===== EVENT HANDLERS =====
-    public override void OnBotCollision(BounceEvent bounceEvent)
-    {
-        Logger.Warn($"⚠️  Collision detected!");
-    }
-    
-    public override void OnBattleStateChanged(BattleState state, BattleWinner? winner)
-    {
-        switch (state)
-        {
-            case BattleState.Preparing:
-                Logger.Info("📋 Battle preparing");
-                break;
-            case BattleState.Battle_Ongoing:
-                Logger.Info("⚔️  Battle started");
-                break;
-            case BattleState.Battle_End:
-                Logger.Info($"🏆 Battle ended: {winner?.Side} won");
-                Logger.Info($"📊 Made {decisionLog.Count} decisions");
-                break;
-        }
-    }
-}
-```
-
-### Step 2: Register Your Bot
-
-```csharp
-// In Unity Editor:
-// 1. Right-click in Assets
-// 2. Create > Sumobot > MyCustomBot
-// 3. Asset created: select in battle settings
-```
-
-### Step 3: Debug Output
-
-```
-[DEBUG] Decision: MOVE_DEFAULT (angle=45.2°, dist=0.65)
-[DEBUG] Decision: TURN_RIGHT (angle=75.1°, dist=0.63)
-[DEBUG] Decision: ACCELERATE (angle=8.5°, dist=0.58)
-[DEBUG] Decision: ACCELERATE (angle=-12.3°, dist=0.42)
-[WARN] ⚠️  Collision detected!
-[DEBUG] Decision: SKILL (angle=-5.2°, dist=0.18)
-[INFO] 🏆 Battle ended: Left won
-[INFO] 📊 Made 47 decisions
-```
-
----
-
-## Best Practices & Common Patterns
-
-### Pattern 1: Async Decision Making (ML Inference)
-
-```csharp
-public class MLBot : Bot
-{
-    public override bool UseAsync => true;  // Enable async mode
-    
-    private Task<string> inferenceTask;
-    private SumoAPI api;
-    
-    public override void OnBotInit(SumoAPI botAPI)
-    {
-        api = botAPI;
-        inferenceTask = Task.FromResult("");
-    }
-    
-    public override void OnBotUpdate()
-    {
-        // If previous inference finished: use result
-        if (inferenceTask.IsCompleted)
-        {
-            string actionName = inferenceTask.Result;
-            Enqueue(GetActionFromName(actionName));
-            
-            // Start new inference
-            inferenceTask = InferActionAsync();
-        }
-        
-        // If inference still running: wait (don't submit)
-        // Submit will be called next frame when ready
-        
-        Submit();  // Enqueues completed action or nothing if still waiting
-    }
-    
-    private async Task<string> InferActionAsync()
-    {
-        // Call HTTP API, doesn't block game frame
-        var response = await SendHTTPRequest(api.GenerateState());
-        return response.action;
-    }
-}
-```
-
-### Pattern 2: Lookahead / Prediction
-
-```csharp
-public override void OnBotUpdate()
-{
-    // Try possible actions, see which leads to better position
-    var bestAction = BestOf(
         new AccelerateAction(InputType.Script, 0.1f),
         new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f),
-        new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f)
-    );
-    
-    Enqueue(bestAction);
-    Submit();
-}
+        new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f),
+        new DashAction(InputType.Script)
+    };
 
-private ISumoAction BestOf(params ISumoAction[] actions)
-{
     float bestScore = float.MinValue;
-    ISumoAction bestAction = actions[0];
-    
-    foreach (var action in actions)
+    ISumoAction bestAction = null;
+
+    foreach (var action in candidates)
     {
-        var (predictedPos, predictedRot) = api.Simulate(
+        var (futurePos, futureRot) = api.Simulate(
             new List<ISumoAction> { action }
         );
-        
-        float scoreForThisAction = EvaluatePosition(predictedPos, predictedRot);
-        
-        if (scoreForThisAction > bestScore)
+
+        float score = EvaluatePosition(futurePos, futureRot);
+        if (score > bestScore)
         {
-            bestScore = scoreForThisAction;
+            bestScore = score;
             bestAction = action;
         }
     }
-    
+
     return bestAction;
 }
 
-private float EvaluatePosition(Vector2 pos, float rot)
+float EvaluatePosition(Vector2 pos, float rot)
 {
-    // How good is this position?
-    // Lower distance to enemy = higher score
-    float distToEnemy = Vector2.Distance(pos, api.EnemyRobot.Position);
-    return 1f / distToEnemy;  // Closer = higher score
+    // Closer to enemy = better
+    float enemyDist = Vector2.Distance(pos, api.EnemyRobot.Position);
+
+    // Not falling off = better
+    float arenaDist = Vector2.Distance(pos, api.BattleInfo.ArenaPosition);
+    bool safe = arenaDist < api.BattleInfo.ArenaRadius * 0.9f;
+
+    return safe ? (100f / enemyDist) : -1000f;
 }
 ```
 
-### Pattern 3: State Machine
+### State Prediction
+
+#### Enemy Movement Prediction
 
 ```csharp
-public enum BotState { Idle, Chasing, Attacking, Retreating }
-
-public class StatefulBot : Bot
+Vector2 PredictEnemyPosition(float timeAhead)
 {
-    private BotState state = BotState.Idle;
-    private float stateTimer = 0;
-    
-    public override void OnBotUpdate()
+    Vector2 enemyPos = api.EnemyRobot.Position;
+    Vector2 enemyVel = api.EnemyRobot.LinearVelocity;
+
+    // Simple linear prediction
+    return enemyPos + enemyVel * timeAhead;
+}
+
+public override void OnBotUpdate()
+{
+    // Aim where enemy will be
+    Vector2 futureEnemyPos = PredictEnemyPosition(0.5f);
+    float angleToFuture = api.Angle(targetPos: futureEnemyPos);
+
+    // Turn towards predicted position
+    if (angleToFuture > 5f)
+        Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f));
+    else if (angleToFuture < -5f)
+        Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f));
+    else
+        Enqueue(new AccelerateAction(InputType.Script, 0.2f));
+
+    Submit();
+}
+```
+
+### Pattern Recognition
+
+#### Detect Enemy Patterns
+
+```csharp
+class PatternDetector
+{
+    private Queue<EventLog> enemyHistory = new Queue<EventLog>();
+    private const int PATTERN_LENGTH = 10;
+
+    public string DetectPattern(LogAPI log)
     {
-        stateTimer -= Time.deltaTime;
-        
-        // Decide next state
-        if (state == BotState.Idle)
-        {
-            if (api.DistanceNormalized() < 0.5f)
-                state = BotState.Chasing;
-        }
-        else if (state == BotState.Chasing)
-        {
-            if (api.DistanceNormalized() < 0.15f)
-                state = BotState.Attacking;
-            else if (stateTimer < 0)
-                state = BotState.Retreating;
-        }
-        // ... etc
-        
-        // Execute state behavior
-        ExecuteState(state);
-        Submit();
-    }
-    
-    private void ExecuteState(BotState state)
-    {
-        switch (state)
-        {
-            case BotState.Chasing:
-                Enqueue(new AccelerateAction(InputType.Script, 0.1f));
-                break;
-            case BotState.Attacking:
-                Enqueue(new SkillAction(InputType.Script));
-                break;
-            case BotState.Retreating:
-                Enqueue(new DashAction(InputType.Script));
-                break;
-        }
+        var recentActions = log.GetLastEvents(
+            count: PATTERN_LENGTH,
+            side: PlayerSide.Right,
+            category: EventCategory.Action
+        );
+
+        // Count action types
+        var actionCounts = recentActions
+            .GroupBy(e => e.Type)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        // Classify behavior
+        if (actionCounts.GetValueOrDefault("Dash", 0) > 3)
+            return "Aggressive";
+        if (actionCounts.GetValueOrDefault("Turn", 0) > 5)
+            return "Evasive";
+        if (actionCounts.GetValueOrDefault("Skill", 0) > 2)
+            return "Skill-Heavy";
+
+        return "Balanced";
     }
 }
 ```
 
 ---
 
-## Summary Table
+## Example Bots
 
-| Component | Purpose | When to Use |
-|-----------|---------|-------------|
-| `OnBotInit` | Setup & initialization | Once at start, load models |
-| `OnBotUpdate` | Main decision loop | Every frame, make decisions |
-| `OnBotCollision` | React to impacts | Optional, special behaviors |
-| `OnBattleStateChanged` | Adapt to phases | Phase transitions |
-| `SumoAPI.MyRobot` | Read your state | Every update |
-| `SumoAPI.EnemyRobot` | Read enemy state | Every update |
-| `SumoAPI.BattleInfo` | Read match data | Every update |
-| `AccelerateAction` | Move forward | Basic movement |
-| `DashAction` | Quick burst | Offensive/defensive |
-| `TurnAction` | Rotate | Change facing |
-| `SkillAction` | Use ability | Strategic moments |
-| `Logger` | Record events | Debug & training data |
-| `api.Simulate` | Predict outcome | Lookahead planning |
+### Simple Reactive Bot
+
+```csharp
+public class SimpleBot : Bot
+{
+    public override string ID => "Simple_v1";
+    public override SkillType DefaultSkillType => SkillType.Boost;
+
+    private SumoAPI api;
+
+    public override void OnBotInit(SumoAPI botAPI)
+    {
+        api = botAPI;
+    }
+
+    public override void OnBotUpdate()
+    {
+        float angle = api.Angle();
+        float distance = api.DistanceNormalized();
+
+        // State machine
+        if (distance < 0.2f && !api.MyRobot.IsDashOnCooldown)
+        {
+            // Close range: dash attack
+            Enqueue(new DashAction(InputType.Script));
+        }
+        else if (Mathf.Abs(angle) > 45f)
+        {
+            // Not facing: turn
+            var dir = angle > 0 ? ActionType.TurnRight : ActionType.TurnLeft;
+            Enqueue(new TurnAction(InputType.Script, dir, 0.1f));
+        }
+        else
+        {
+            // Facing: charge
+            Enqueue(new AccelerateAction(InputType.Script, 0.2f));
+        }
+
+        Submit();
+    }
+}
+```
+
+### Neural Network Bot
+
+```csharp
+public class NeuralBot : Bot
+{
+    public override string ID => "Neural_v1";
+    public override SkillType DefaultSkillType => SkillType.Stone;
+
+    private SumoAPI api;
+    private NeuralNetwork network;
+
+    public override void OnBotInit(SumoAPI botAPI)
+    {
+        api = botAPI;
+        network = NeuralNetwork.Load("Assets/Models/bot_model.nn");
+    }
+
+    public override void OnBotUpdate()
+    {
+        // Extract features
+        float[] inputs = new float[]
+        {
+            api.MyRobot.Position.x / 100f,
+            api.MyRobot.Position.y / 100f,
+            api.Angle(normalized: true),
+            api.DistanceNormalized(),
+            api.MyRobot.LinearVelocity.magnitude / 10f,
+            api.EnemyRobot.LinearVelocity.magnitude / 10f,
+            api.MyRobot.IsDashOnCooldown ? 0f : 1f,
+            api.MyRobot.Skill.IsSkillOnCooldown ? 0f : 1f
+        };
+
+        // Get network output
+        float[] outputs = network.Forward(inputs);
+        int actionIndex = GetMaxIndex(outputs);
+
+        // Execute action
+        switch (actionIndex)
+        {
+            case 0:
+                Enqueue(new AccelerateAction(InputType.Script, 0.1f));
+                break;
+            case 1:
+                Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f));
+                break;
+            case 2:
+                Enqueue(new TurnAction(InputType.Script, ActionType.TurnRight, 0.1f));
+                break;
+            case 3:
+                if (!api.MyRobot.IsDashOnCooldown)
+                    Enqueue(new DashAction(InputType.Script));
+                break;
+            case 4:
+                if (api.CanExecute(new SkillAction(InputType.Script)))
+                    Enqueue(new SkillAction(InputType.Script));
+                break;
+        }
+
+        Submit();
+    }
+
+    private int GetMaxIndex(float[] array)
+    {
+        int maxIndex = 0;
+        for (int i = 1; i < array.Length; i++)
+            if (array[i] > array[maxIndex])
+                maxIndex = i;
+        return maxIndex;
+    }
+}
+```
+
+### State Machine Bot
+
+```csharp
+public class StateMachineBot : Bot
+{
+    public override string ID => "FSM_v1";
+    public override SkillType DefaultSkillType => SkillType.Boost;
+
+    private enum BotState
+    {
+        Searching,
+        Approaching,
+        Attacking,
+        Retreating
+    }
+
+    private SumoAPI api;
+    private BotState currentState = BotState.Searching;
+    private float stateTimer = 0f;
+
+    public override void OnBotInit(SumoAPI botAPI)
+    {
+        api = botAPI;
+    }
+
+    public override void OnBotUpdate()
+    {
+        UpdateState();
+        ExecuteState();
+        Submit();
+    }
+
+    private void UpdateState()
+    {
+        float distance = api.DistanceNormalized();
+        float angle = Mathf.Abs(api.Angle());
+
+        switch (currentState)
+        {
+            case BotState.Searching:
+                if (angle < 45f)
+                    ChangeState(BotState.Approaching);
+                break;
+
+            case BotState.Approaching:
+                if (distance < 0.2f)
+                    ChangeState(BotState.Attacking);
+                else if (angle > 90f)
+                    ChangeState(BotState.Searching);
+                break;
+
+            case BotState.Attacking:
+                if (distance > 0.5f)
+                    ChangeState(BotState.Approaching);
+                else if (stateTimer > 3f)
+                    ChangeState(BotState.Retreating);
+                break;
+
+            case BotState.Retreating:
+                if (stateTimer > 2f)
+                    ChangeState(BotState.Searching);
+                break;
+        }
+
+        stateTimer += 0.1f; // Approximate frame time
+    }
+
+    private void ExecuteState()
+    {
+        switch (currentState)
+        {
+            case BotState.Searching:
+                // Spin to find enemy
+                Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.1f));
+                break;
+
+            case BotState.Approaching:
+                // Move towards enemy
+                float angle = api.Angle();
+                if (Mathf.Abs(angle) > 10f)
+                {
+                    var dir = angle > 0 ? ActionType.TurnRight : ActionType.TurnLeft;
+                    Enqueue(new TurnAction(InputType.Script, dir, 0.05f));
+                }
+                Enqueue(new AccelerateAction(InputType.Script, 0.15f));
+                break;
+
+            case BotState.Attacking:
+                // Use skills and dash
+                if (api.CanExecute(new SkillAction(InputType.Script)))
+                    Enqueue(new SkillAction(InputType.Script));
+                else if (!api.MyRobot.IsDashOnCooldown)
+                    Enqueue(new DashAction(InputType.Script));
+                else
+                    Enqueue(new AccelerateAction(InputType.Script, 0.1f));
+                break;
+
+            case BotState.Retreating:
+                // Back away
+                Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.2f));
+                break;
+        }
+    }
+
+    private void ChangeState(BotState newState)
+    {
+        currentState = newState;
+        stateTimer = 0f;
+        Logger.Info($"State changed to: {newState}");
+    }
+}
+```
 
 ---
 
-## Next Steps
+## Best Practices
 
-Now that you understand the core concepts:  
-1. **Read the individual bot documentations** to see how each paradigm applies these concepts. 
-2. **Implement your own bot** using one of the approaches (rule-based, search, neural network, reinforcement learning, language model, etc.).
-3. **Export logs** and use them as training data for machine learning models.
-4. **Iterate**: Improve your bot by analyzing what decisions led to wins vs. losses. 
+### 1. Always Call Submit()
 
+```csharp
+public override void OnBotUpdate()
+{
+    // Your logic here
+    Enqueue(someAction);
+
+    Submit(); // NEVER FORGET THIS!
+}
+```
+
+### 2. Validate Actions Before Execution
+
+```csharp
+if (!api.MyRobot.IsDashOnCooldown)
+{
+    Enqueue(new DashAction(InputType.Script));
+}
+
+if (api.CanExecute(skillAction))
+{
+    Enqueue(skillAction);
+}
+```
+
+### 3. Check Boundaries
+
+```csharp
+var (futurePos, _) = api.Simulate(actions);
+float distFromCenter = Vector2.Distance(futurePos, api.BattleInfo.ArenaPosition);
+bool isSafe = distFromCenter < api.BattleInfo.ArenaRadius * 0.9f;
+```
+
+### 4. Use Appropriate Action Durations
+
+```csharp
+// Short turns for precision
+Enqueue(new TurnAction(InputType.Script, ActionType.TurnLeft, 0.05f));
+
+// Longer acceleration for distance
+Enqueue(new AccelerateAction(InputType.Script, 0.3f));
+```
+
+### 5. Handle Edge Cases
+
+```csharp
+public override void OnBotUpdate()
+{
+    // Safety check
+    if (api.MyRobot.IsOutFromArena)
+    {
+        Logger.Error("Bot out of bounds!");
+        return;
+    }
+
+    if (api.BattleInfo.CurrentState != BattleState.Battle_Ongoing)
+    {
+        return; // Don't act outside battle
+    }
+
+    // Normal logic
+    // ...
+    Submit();
+}
+```
+
+---
+
+## Debugging Tips
+
+### 1. Use Logging Extensively
+
+```csharp
+Logger.Info($"State: angle={angle:F1}, dist={distance:F2}");
+Logger.Info($"Decision: {actionName}");
+Logger.Debug($"Detailed state: {JsonConvert.SerializeObject(state)}");
+```
+
+### 2. Track Decision History
+
+```csharp
+private List<string> decisionHistory = new List<string>();
+
+public override void OnBotUpdate()
+{
+    string decision = MakeDecision();
+    decisionHistory.Add($"{Time.time}: {decision}");
+
+    if (decisionHistory.Count % 10 == 0)
+    {
+        Logger.Info($"Last 10 decisions: {string.Join(", ", decisionHistory.TakeLast(10))}");
+    }
+}
+```
+
+### 3. Visualize State
+
+```csharp
+public override void OnBotUpdate()
+{
+    // Create state string for visualization
+    string state = $@"
+    === BOT STATE ===
+    Position: {api.MyRobot.Position}
+    Angle to Enemy: {api.Angle():F1}°
+    Distance: {api.DistanceNormalized():F2}
+    Dash Ready: {!api.MyRobot.IsDashOnCooldown}
+    Skill Ready: {!api.MyRobot.Skill.IsSkillOnCooldown}
+    =================";
+
+    Logger.Info(state);
+}
+```
+
+### 4. Test Edge Cases
+
+```csharp
+void TestSimulation()
+{
+    // Test falling off
+    var pushActions = new List<ISumoAction>
+    {
+        new AccelerateAction(InputType.Script, 5f) // Long acceleration
+    };
+
+    var (pos, rot) = api.Simulate(pushActions);
+    Logger.Info($"Would end up at: {pos}, safe: {IsInBounds(pos)}");
+}
+```
+
+### 5. Profile Performance
+
+```csharp
+private System.Diagnostics.Stopwatch stopwatch = new System.Diagnostics.Stopwatch();
+
+public override void OnBotUpdate()
+{
+    stopwatch.Restart();
+
+    // Your logic
+    var action = ComplexAlgorithm();
+
+    stopwatch.Stop();
+    if (stopwatch.ElapsedMilliseconds > 50)
+    {
+        Logger.Warn($"Update took {stopwatch.ElapsedMilliseconds}ms - too slow!");
+    }
+
+    Enqueue(action);
+    Submit();
+}
+```
+
+---
+
+## Summary
+
+You now have all the tools to create a competitive SumoBot! Remember:
+
+1. **Inherit from Bot** and implement required methods
+2. **Use SumoAPI** to read game state
+3. **Queue Actions** to control your robot
+4. **Always Submit()** to execute actions
+5. **Log everything** for debugging
+6. **Test thoroughly** with different strategies
+
+Good luck in the arena!
+
+---
+
+## Quick Reference
+
+| Component | Purpose | Usage |
+|-----------|---------|-------|
+| `OnBotInit` | Setup | Load models, initialize state |
+| `OnBotUpdate` | Main loop | Read state, decide, act |
+| `api.MyRobot` | Your state | Position, velocity, skills |
+| `api.EnemyRobot` | Enemy state | Track opponent |
+| `api.Distance()` | Measure | Get displacement vector |
+| `api.Angle()` | Aim | Get angle to target |
+| `api.Simulate()` | Predict | Test action outcomes |
+| `AccelerateAction` | Move | Forward movement |
+| `TurnAction` | Rotate | Change facing |
+| `DashAction` | Burst | Quick charge |
+| `SkillAction` | Special | Use abilities |
+| `Submit()` | Execute | Run queued actions |
+
+---
+
+*For more examples and advanced techniques, explore the example bots in `Assets/Resources/Bot/Example/`*
