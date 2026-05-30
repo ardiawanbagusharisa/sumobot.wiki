@@ -1,6 +1,6 @@
 We held a micro-competition in which five participants contributed. Thanks to all participations of our Sumobot micro-competition, regardless of the results. The contributions mean a lot for us for further study. 
 
-We simulate the battles using the following details: 
+We simulate the competition battles using the following details: 
 
 ## Experiment Configurations
 ```
@@ -18,6 +18,7 @@ bots: [DAPPO_Cimin, FSM_Anandan, NN_Hasan, PPO_Lungky, PPO_Nunu, PPO (baseline),
 ```
 
 ## Results 
+
 <html>
 <body>
 <!--StartFragment-->
@@ -32,11 +33,13 @@ Rank | Bot | Win-rate | Action Duration | Actions | Collisions
 6 | PPO | 0.35 (0.37) | 5.55 (7.43) | 23.23 (24.11) | 4.58 (4.06)
 7 | FSM | 0.25 (0.35) | 6.85 (4.08) | 87.74 (72.49) | 3.73 (3.27)
 8 | PPO_Nunu | 0.08 (0.14) | 3.86 (3.04) | 22.84 (16.1) | 2.9 (1.52)
-
-
 <!--EndFragment-->
 </body>
 </html>
+
+Highlight video: https://youtu.be/-HNPaIH-jzk 
+
+Note: In the highlight video, we use `timescale 3` and `1 round`, and only `boost skill` for each match. 
 
 ### Win-rate Matrix
 <p align="center">
