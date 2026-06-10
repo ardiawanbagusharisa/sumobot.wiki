@@ -1,23 +1,6 @@
 > [!NOTE]
 > This page is dedicated to developers who want to contribute in building this platform. 
 
-[Delete later]
-# Outlines 
-4. Technical Design 
-   - Architecture 
-     - System Overview 
-     - Battle System 
-     - Input System 
-     - Log System 
-     - Replay System 
-     - SFX System 
-     - UI System 
-     - API 
-     - AI Templates 
-     - AI Script Submission 
-
----
-
 # 1. Architecture 
 ## 1.1 System Overview 
 If you haven't see our [game flow](https://github.com/ardiawanbagusharisa/sumobot/wiki/Developers-Page-%E2%80%90-Game-Design#2-game-flow), please read it first. In this section, we define some sub-systems (or modules) for more modular and comprehensible read, including: battle system, input system, log system, replay system, sfx system, UI system, API, AI templates, and AI script submission.  
@@ -182,6 +165,15 @@ All UI elements on the scene should be under a panel parent depending on the fun
 ---
 
 # Future Features 
+- Visual Scripting input 
+- Campaign 
+- Leaderboards 
+- In-game Market & Inventory 
+- Chat 
+
+# Long-term Features 
 - Upgradeable Bot Modules: Sensors, Brain, Cosmetic
-- Procedural Arena & obstacle 
+- Online Multiplayer 
+- Advance analytic tools 
 - Periodical tournament (quarter) 
+- Procedural Arena & obstacle 
