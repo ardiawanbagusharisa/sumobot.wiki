@@ -108,6 +108,10 @@ We intend to host a competition where we will open three leaderboards that are a
 
 # Programming Resources 
 
+## Introduction to Programming 
+* [Introduction to Programming With C#](https://www.coursera.org/learn/introduction-to-programming-with-c-sharp/)
+* [Learn C# Programming](https://www.programiz.com/csharp-programming) 
+
 ## AI Overview  
 * [Machine Learning Summary](https://www.youtube.com/watch?v=Fa_V9fP2tpU) 
 * [Generative AI Overview](https://www.youtube.com/watch?v=2IK3DFHRFfw)
