@@ -1,5 +1,7 @@
 We held a micro-competition in which five participants contributed. Thanks to all participations of our Sumobot micro-competition, regardless of the results. The contributions mean a lot for us for further study. 
 
+Note: All participants of micro-competition, user study, or experiments within this platform have given the their concern for us to record their gameplay data and use it for research purposes. 
+
 We simulate the competition battles using the following details: 
 
 ## Experiment Configurations
