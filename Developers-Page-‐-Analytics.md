@@ -24,15 +24,22 @@ Sumobot records every simulated match as JSON logs. To turn those logs into numb
 ```mermaid
 flowchart LR
     A[Sumobot Unity project<br/>BattleSimulator] -->|game_*.json logs| B[sumobot-analytic<br/>compile/]
-    B -->|Parquet / CSV| C[Batched summaries<br/>summary_*.csv]
+    H[Hugging Face dataset<br/>sumobot-simulation-data] -->|pre-converted Parquet| P
+    B -->|Parquet / CSV| P[Converted data]
+    P --> C[Batched summaries<br/>summary_*.csv]
+    P --> F[Arena heatmaps]
     C --> D[Jupyter notebooks<br/>analysis*.ipynb]
     C --> E[Streamlit dashboard<br/>streamlit_plot.py]
-    B --> F[Arena heatmaps]
 ```
 
-1. **Simulate** bot matches in the Sumobot Unity project. This produces raw logs.
-2. **Compile** the logs with sumobot-analytic into Parquet/CSV files and summary tables.
+1. **Get match data**, in one of two ways:
+   - **Simulate** your own bot matches in the Sumobot Unity project, then **convert** the raw logs to Parquet/CSV with sumobot-analytic, or
+   - **Download** the existing reference simulation from Hugging Face. It is already converted to Parquet ([section 4.1b](#41b-alternative-use-existing-simulation-data-from-hugging-face)).
+2. **Summarize** the converted data into summary tables and heatmaps.
 3. **Analyze** the summaries in the notebooks or the dashboard.
+
+> [!TIP]
+> You don't need to run your own simulation to start analyzing. If you just want to explore the data, or compare against the reference bots, use the Hugging Face dataset and skip [section 2](#2-generating-simulation-logs-sumobot-side) and [section 4.1](#41-convert-logs-to-parquet--csv).
 
 # 2. Generating Simulation Logs (Sumobot side)
 
@@ -58,6 +65,9 @@ Each batch folder is organized by matchup and configuration:
 ```
 
 This batch folder is what you point the analytics toolkit at (`SIMULATION_DIR`).
+
+> [!NOTE]
+> Skip this section if you use the Hugging Face dataset instead ([section 4.1b](#41b-alternative-use-existing-simulation-data-from-hugging-face)).
 
 # 3. Setting Up sumobot-analytic
 
@@ -85,6 +95,8 @@ python -m ipykernel install --user --name=sumobot-env --display-name "Python (su
 
 Then select the **Python (sumobot-env)** kernel when you open a notebook.
 
+`requirements.txt` includes `huggingface_hub`, which you need to download the existing simulation data from Hugging Face ([section 4.1b](#41b-alternative-use-existing-simulation-data-from-hugging-face)).
+
 ## 3.3 Configure paths
 
 Copy `.env.example` to `.env` in the project root and set `SIMULATION_DIR` to your batch folder from [section 2](#2-generating-simulation-logs-sumobot-side):
@@ -99,6 +111,8 @@ BATCH_CHECKPOINT_DIR=batched
 SUMMARIZED_TARGET_DIR=result
 ARENA_HEATMAP_TARGET_DIR=result/arena_heatmaps
 ```
+
+If you only use the Hugging Face dataset, you don't need `SIMULATION_DIR`. The download step returns the converted data path for you.
 
 Arena geometry and per-bot plot markers and line styles are set in `config.json`. Add an entry for your bot there if you want it to have its own marker in the plots.
 
@@ -115,6 +129,48 @@ convert_all_configs(simulation_root, converted_dir)
 ```
 
 We recommend Parquet because it is faster to process and produces smaller files.
+
+## 4.1b Alternative: use existing simulation data from Hugging Face
+
+If you don't have your own match logs, or you want to analyze the reference simulation, download the pre-converted dataset **[`ardiawanbagus/sumobot-simulation-data`](https://huggingface.co/datasets/ardiawanbagus/sumobot-simulation-data)** instead. It contains matches between 13 agents, stored as Parquet in the same folder layout that [section 4.1](#41-convert-logs-to-parquet--csv) produces. **Skip the conversion step** and continue from [section 4.2](#42-generate-summaries), using the returned path as `converted_dir`.
+
+```python
+from compile.hf_dataset import pull_simulation_dataset
+
+# Full dataset (13 agents, ~20GB)
+converted_dir = pull_simulation_dataset()
+
+# Or download only what you need
+converted_dir = pull_simulation_dataset(
+    bots=["Bot_NN", "Bot_MCTS"],          # matchups where these bots play (left or right)
+    # matchups=["Bot_NN_vs_Bot_MCTS"],    # exact matchup folders
+    timers=[60],                          # only Timer_60 configs
+)
+```
+
+You can also run it from the command line:
+
+```bash
+python3 -m compile.hf_dataset                                    # full dataset
+python3 -m compile.hf_dataset --bots Bot_NN Bot_MCTS --timers 60
+python3 -m compile.hf_dataset --matchups Bot_NN_vs_Bot_MCTS
+```
+
+| Option (Python / CLI) | Description |
+| --- | --- |
+| `bots` / `--bots` | Download every matchup where any of these bots plays, on the left or right side |
+| `matchups` / `--matchups` | Download exact matchup folders, e.g. `Bot_NN_vs_Bot_MCTS` |
+| `timers` / `--timers` | Only download configurations with these match timers, e.g. `30 60` |
+| `output_dir` / `--output-dir` | Download location. Default: `.analytic-cache/converted/hf` |
+
+Notes:
+- By default, files go to `.analytic-cache/converted/hf/simulated-13agents`. Git ignores this folder.
+- Re-running only downloads missing files, so you can safely call it again or widen the filters later.
+- `bots` and `matchups` are combined (union), and `timers` narrows both.
+- The dataset is public, so you don't need to log in. When you pull the full dataset, you can optionally set `HF_TOKEN` (or run `huggingface-cli login`) to get higher rate limits.
+
+> [!TIP]
+> To compare your own bot against the reference agents, simulate only your bot's matchups (section 2 and 4.1), download the reference matchups you need from Hugging Face, and put both under the same `converted_dir` before you run [section 4.2](#42-generate-summaries).
 
 ## 4.2 Generate summaries
 
@@ -217,12 +273,14 @@ sumobot-analytic/
 ├── compile/                    # Data processing
 │   ├── log_to_parquet.py       # Logs -> Parquet (recommended)
 │   ├── log_to_csv.py           # Logs -> CSV
+│   ├── hf_dataset.py           # Download pre-converted simulation data from Hugging Face
 │   ├── generator.py            # Summary statistics, time bins, pacing
 │   └── arena_generator.py      # Arena heatmaps
 ├── plotting/                   # Visualization
 │   ├── overall_analyzer.py     # Cross-bot plots
 │   ├── individual_analyzer.py  # Per-bot plots
 │   └── ...
+├── .analytic-cache/            # (auto-created) Hugging Face downloads
 ├── converted/                  # (auto-created) Parquet/CSV
 ├── batched/                    # (auto-created) batch checkpoints
 └── result/                     # (auto-created) summaries & heatmaps
